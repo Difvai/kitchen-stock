@@ -7,6 +7,9 @@ import useDemoSnapshot from '../mocks/useDemoSnapshot.js';
 import './stock.css';
 
 const batchStatus = { valid: 'Годна', expiring: 'Истекает срок', expired: 'Просрочена' };
+const expiryDate = new Intl.DateTimeFormat('ru-RU', {
+  day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC'
+});
 const measures = [
   { field: 'totalQuantity', label: 'Всего' },
   { field: 'availableQuantity', label: 'Доступно' },
@@ -20,16 +23,20 @@ function BatchDate({ value }) {
 
 function BatchCard({ batch, unit }) {
   return (
-    <li className="batch-card">
-      <header>
-        <strong>Партия № {batch.id}</strong>
-        <span className={'batch-status status-' + batch.status}>{batchStatus[batch.status]}</span>
-      </header>
-      <dl>
-        <div><dt>Поступила</dt><dd><BatchDate value={batch.receivedDate} /></dd></div>
-        <div><dt>Годна до</dt><dd><BatchDate value={batch.expiryDate} /></dd></div>
-        <div className="batch-remaining"><dt>Остаток</dt><dd>{quantity(batch.quantityRemaining, unit)}</dd></div>
-      </dl>
+    <li className={'batch-card batch-' + batch.status}>
+      <strong className="batch-id">Партия № {batch.id}</strong>
+      <div className="batch-expiry">
+        <small>Годна до</small>
+        <time dateTime={batch.expiryDate}>
+          {expiryDate.formatToParts(new Date(batch.expiryDate)).map(part =>
+            part.type === 'day' ? <b key="day">{part.value}</b> : part.value)}
+        </time>
+      </div>
+      <span className="batch-status">{batchStatus[batch.status]}</span>
+      <div className="batch-foot">
+        <span>Остаток <b>{quantity(batch.quantityRemaining, unit)}</b></span>
+        <small>Поступила <BatchDate value={batch.receivedDate} /></small>
+      </div>
     </li>
   );
 }
@@ -44,7 +51,9 @@ function ProductRow({ product, batches }) {
             <span className="stock-placeholder"><Icon name="box" size={20} /></span>}
           <span>
             <strong>{product.name}</strong>
-            <small>{counted(batches.length, 'партия', 'партии', 'партий')}</small>
+            <small className="stock-tab">
+              {counted(batches.length, 'партия', 'партии', 'партий')} <Icon name="chevron" size={13} />
+            </small>
           </span>
         </span>
         {measures.map(({ field, label }) => (
@@ -55,7 +64,6 @@ function ProductRow({ product, batches }) {
             </span>
           </span>
         ))}
-        <span className="stock-chevron"><Icon name="chevron" /></span>
       </summary>
       {batches.length > 0 ? (
         <ul className="batch-cards" aria-label={'Партии продукта «' + product.name + '»'}>
@@ -97,7 +105,7 @@ function StockList({ stock, batches }) {
 export default function Stock() {
   const { data, failed, retry } = useDemoSnapshot();
   return (
-    <>
+    <div className="stock-page">
       <PageHeading title="Склад">
         {data && <p className="snapshot-date"><Icon name="calendar" size={15} />
           <time dateTime={data.snapshotDate}>{calendarDate(data.snapshotDate, true)}</time>
@@ -109,6 +117,6 @@ export default function Stock() {
           <button type="button" onClick={retry}>Повторить</button>
         </div>
       ) : data ? <StockList stock={data.stock} batches={data.batches} /> : <p role="status">Загружаем остатки…</p>}
-    </>
+    </div>
   );
 }
