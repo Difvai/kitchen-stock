@@ -21,7 +21,7 @@ export default function Header({ activeId }) {
   return (
     <header className="top">
       <div className="container top-inner">
-        <a className="brand" href="#/overview">
+        <a className="brand" href="#/overview" onClick={() => setOpen(false)}>
           <img src="/brand.svg" alt="" width="32" height="32" />KitchenStock
         </a>
         <span className="demo-label">Демоданные</span>
@@ -33,7 +33,10 @@ export default function Header({ activeId }) {
         <nav id="sections" aria-label="Разделы" className={open ? 'is-open' : ''}>
           {sections.map(({ id, label }) => (
             <a key={id} href={'#/' + id} aria-current={id === activeId ? 'page' : undefined}
-              onClick={() => setOpen(false)}>{label}</a>
+              onClick={() => {
+                if (open && id === activeId) toggle.current.focus();
+                setOpen(false);
+              }}>{label}</a>
           ))}
         </nav>
       </div>

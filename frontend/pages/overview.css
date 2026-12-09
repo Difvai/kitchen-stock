@@ -1,0 +1,81 @@
+.snapshot-date, .section-heading, .product, .recent li, .operation-icon {
+  display: flex;
+  align-items: center;
+}
+.snapshot-date { gap: 7px; color: var(--muted); font-size: 14px; margin-top: 12px; }
+.snapshot-date time::first-letter { text-transform: uppercase; }
+.overview-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: clamp(32px, 4vw, 70px); }
+.overview-grid section, .overview-grid aside { min-width: 0; }
+.overview-grid h2 { font-size: 22px; font-weight: 560; letter-spacing: -.032em; line-height: 1.2; }
+.section-heading { gap: 12px; justify-content: space-between; }
+.section-heading a { flex-shrink: 0; }
+.count { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; min-width: 22px; height: 22px; padding-inline: 4px; margin-left: 3px; border: 1px solid var(--line); border-radius: 20px; font-size: 12px; font-weight: 500; letter-spacing: 0; }
+.attention table { width: 100%; margin-top: 22px; border-collapse: collapse; text-align: left; }
+.attention th { padding: 0 0 10px; font-size: 12px; color: var(--muted); font-weight: 450; }
+.attention td { padding: 12px 0; border-top: 1px solid var(--line); }
+.attention th:last-child, .attention td:last-child { text-align: right; }
+.attention :is(th, td):not(:first-child) { padding-left: 8px; }
+.attention td:last-child { white-space: nowrap; }
+.attention small { display: block; font-size: 12px; }
+.product { gap: 13px; overflow-wrap: anywhere; }
+.product img { flex: none; border-radius: 8px; }
+.product strong { font-size: 17px; font-weight: 560; letter-spacing: -.015em; }
+.product small, .recent small, .recent time { color: var(--muted); }
+.status-expired { color: #f1a697; }
+.status-expiring { color: #e4c78c; }
+
+.stock-summary { background: #30332f; border: 1px solid #454941; border-radius: 8px; padding: 21px 23px 20px; }
+.stock-summary h2, .recent h2 { font-size: 20px; }
+.stock-summary p { color: var(--muted); font-size: 13px; margin-top: 6px; }
+.stock-bar { display: flex; height: 28px; margin: 20px 0 14px; }
+.stock-bar span { flex-basis: 0; background-image: linear-gradient(to right, var(--tone) calc(100% - 3px), transparent 0); }
+.tone-valid { --tone: #a2b3a0; }
+.tone-expiring { --tone: #e4c78c; }
+.tone-expired { --tone: #dc8c7d; }
+.stock-summary dl div { display: flex; justify-content: space-between; gap: 12px; padding-top: 5px; font-size: 13px; }
+.stock-summary dt i { display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 2px; background: var(--tone); }
+.stock-summary dd { font-weight: 620; }
+.recent { margin-top: 26px; }
+.recent ul { list-style: none; padding: 0; margin-top: 10px; }
+.recent li { gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.recent li:last-child { border-bottom: none; }
+.operation-icon { flex: none; width: 31px; height: 31px; justify-content: center; border-radius: 6px; color: #d4ddce; background: #343832; }
+.recent strong, .recent small, .recent time { display: block; }
+.recent strong { font-size: 14px; font-weight: 550; }
+.recent small, .recent time { font-size: 12px; }
+.operation-subject { min-width: 0; overflow-wrap: anywhere; }
+.operation-amount { margin-left: auto; text-align: right; }
+.empty-note { color: var(--muted); margin-top: 16px; }
+.load-error button { background: #393d38; border: 1px solid var(--line); border-radius: 5px; padding: 8px 12px; margin-top: 10px; }
+
+@media (max-width: 1050px) {
+  .overview-grid { gap: 24px; }
+  .stock-summary { padding: 17px; }
+  .recent .section-heading { flex-wrap: wrap; gap: 4px; }
+}
+@media (max-width: 830px) {
+  .overview-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .product { gap: 8px; }
+  .product img { width: 37px; height: 37px; }
+  .product strong { font-size: 15px; }
+}
+@media (max-width: 740px) {
+  .overview-grid { display: block; }
+  .overview-grid aside { margin-top: 20px; }
+  .overview-grid h2 { font-size: 19px; }
+  .snapshot-date { font-size: 12px; margin-top: 6px; }
+  .count { min-width: 19px; height: 19px; margin-left: 2px; }
+  .attention table { margin-top: 16px; }
+  .attention td { padding-block: 10px; font-size: 13px; }
+  .attention small { font-size: 11px; }
+  .stock-bar { height: 21px; }
+}
+@media (max-width: 420px) {
+  .product { gap: 6px; }
+  .product img { width: 32px; height: 32px; }
+  .section-heading { gap: 4px; }
+}
+@media (max-width: 360px) {
+  .product img { width: 27px; height: 27px; }
+  .product strong { font-size: 13px; }
+}
