@@ -40,7 +40,7 @@ function AttentionBatches({ batches, products }) {
               <tr key={batch.id}>
                 <td><div className="product">
                   {image && <img src={image} alt="" width="47" height="47" />}
-                  <div><strong>{product?.name ?? ('Продукт № ' + batch.productId)}</strong><small>Партия <span className="data-value">№ {batch.id}</span></small></div>
+                  <div><strong>{product?.name ?? ('Продукт № ' + batch.productId)}</strong><small>Партия <span className="identifier">№ {batch.id}</span></small></div>
                 </div></td>
                 <td className="data-value">{quantity(batch.quantityRemaining, product?.unit)}</td>
                 <td><time dateTime={batch.expiryDate}>{calendarDate(batch.expiryDate)}</time>

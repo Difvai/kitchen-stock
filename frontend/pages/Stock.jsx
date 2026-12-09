@@ -24,7 +24,7 @@ function BatchDate({ value }) {
 function BatchCard({ batch, unit }) {
   return (
     <li className={'batch-card batch-' + batch.status}>
-      <strong className="batch-id">Партия <span className="data-value">№ {batch.id}</span></strong>
+      <strong className="batch-id">Партия <span className="identifier">№ {batch.id}</span></strong>
       <div className="batch-expiry">
         <small>Годна до</small>
         <time dateTime={batch.expiryDate}>

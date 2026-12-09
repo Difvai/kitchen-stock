@@ -2,7 +2,6 @@
   --stock-ease: cubic-bezier(.23, 1, .32, 1);
 }
 .stock-page .page-heading { border-bottom: 0; padding-bottom: 0; }
-.stock-list h2 { font-size: 23px; font-weight: 600; letter-spacing: -.025em; }
 .stock-columns {
   display: grid;
   grid-template-columns: minmax(12rem, 2fr) repeat(3, minmax(5rem, 1fr));
@@ -10,7 +9,7 @@
   column-gap: clamp(12px, 2.4vw, 36px);
   padding-inline: 18px;
 }
-.stock-labels { margin-top: 20px; padding-block-end: 6px; font-size: 14px; color: var(--muted); }
+.stock-labels { margin-top: 20px; padding-block-end: 6px; font-size: 14px; font-weight: 500; color: var(--muted); }
 .stock-labels span:not(:first-child), .stock-amount { text-align: right; }
 .stock-item { border-radius: 9px; margin-block: 4px; }
 .stock-item summary { list-style: none; padding-block: 10px; cursor: pointer; border-radius: inherit; }
@@ -23,7 +22,7 @@
 .stock-placeholder { display: grid; place-items: center; background: #333731; color: var(--muted); }
 .stock-tab {
   display: inline-flex; align-items: center; gap: 6px; margin-top: 4px;
-  padding: 2px 9px 2px 6px; font-size: 13px; line-height: 1.2;
+  padding: 2px 9px 2px 6px; font-size: 14px; font-weight: 500; line-height: 1.25;
   color: #d4d7cb; background: #363b33;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%);
 }
@@ -32,7 +31,7 @@
 .stock-amount { min-width: 0; overflow-wrap: anywhere; font-size: 18px; }
 .stock-amount.availableQuantity { font-weight: 600; }
 .stock-amount.expiredQuantity { color: var(--muted); }
-.stock-amount small { display: block; font-weight: 400; font-size: 13px; color: #bdc3b6; }
+.stock-amount small { display: block; font-weight: 500; font-size: 14px; color: #bdc3b6; }
 .stock-item[open] summary { padding-block: 17px; }
 .stock-item[open] .availableQuantity > span { font-size: clamp(24px, 2.4vw, 35px); line-height: 1.1; letter-spacing: -.035em; }
 
@@ -50,14 +49,14 @@
 .batch-expiring { background: #eee5c9; }
 .batch-id { font-size: 15px; font-weight: 600; line-height: 1.15; }
 .batch-expiry { margin-block-start: 13px; }
-.batch-expiry small, .batch-foot small { display: block; font-size: 13px; color: #4c5146; }
+.batch-expiry small, .batch-foot small { display: block; font-size: 14px; color: #4c5146; }
 .batch-expiry time { font-size: 15px; line-height: 1.2; }
 .batch-expiry b { font-size: clamp(34px, 3.2vw, 46px); font-weight: 400; letter-spacing: -.04em; }
 .batch-status { margin-top: 2px; font-size: 14px; font-weight: 600; color: #365336; }
 .batch-expired .batch-status { color: #853b29; }
 .batch-expiring .batch-status { color: #6d500f; }
 .batch-foot { margin-top: 14px; padding-top: 8px; border-top: 1px dashed #898777; }
-.batch-foot > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-size: 13px; }
+.batch-foot > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-size: 14px; }
 .batch-foot b { font-weight: 600; font-size: 18px; }
 .stock-no-batches { padding: 0 18px 16px; color: var(--muted); }
 
@@ -65,12 +64,12 @@
   .stock-amount small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (max-width: 640px) {
-  .stock-list h2 { font-size: 20px; margin-bottom: 12px; }
+  .stock-list h2 { margin-bottom: 12px; }
   .stock-labels { display: none; }
   .stock-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 6px; padding-inline: 12px; }
   .stock-product { grid-column: 1 / -1; gap: 9px; }
   .stock-product img, .stock-placeholder { width: 40px; height: 40px; }
-  .stock-amount { align-self: baseline; text-align: left; font-size: 16px; }
+  .stock-amount { align-self: baseline; font-size: 16px; }
   .stock-item[open] summary { padding-block: 13px; }
   .stock-item[open] .availableQuantity > span { font-size: 21px; }
   .batch-cards { padding: 0 10px 10px; gap: 6px; }
