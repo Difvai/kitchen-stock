@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import useDemoSnapshot from '../mocks/useDemoSnapshot.js';
 import { demoImages } from '../mocks/productImages.js';
 import { calendarDate, counted, quantity } from '../format.js';
@@ -19,46 +19,97 @@ function SectionHeading({ title, count, href, link }) {
   );
 }
 
-function AttentionBatches({ batches, products }) {
-  const attention = batches
-    .filter(batch => batch.status === 'expired' || batch.status === 'expiring')
-    .sort((a, b) => a.expiryDate.localeCompare(b.expiryDate) || a.id - b.id);
+const alertStatuses = [
+  { status: 'expired', title: 'Просрочены' },
+  { status: 'expiring', title: 'Истекают' }
+];
 
+function Receipt({ groups, count, activeId, highlightedGroup, onSelect, onHover }) {
   return (
     <section className="attention">
-      <SectionHeading title="Партии на контроле" count={attention.length} href="#/stock" link="На склад" />
-      {attention.length === 0 ? <p className="empty-note">Партий с предупреждениями нет.</p> : (
-        <table aria-label="Партии на контроле">
-          <thead><tr><th scope="col">Продукт</th><th scope="col">Остаток</th><th scope="col">Годен до</th></tr></thead>
-          <tbody>{attention.map(batch => {
-            const product = products.get(batch.productId);
-            const image = demoImages[batch.productId];
-            return (
-              <tr key={batch.id}>
-                <td><div className="product">
-                  {image && <img src={image} alt="" width="47" height="47" />}
-                  <div><strong>{product?.name ?? ('Продукт № ' + batch.productId)}</strong><small>Партия <span className="identifier">№ {batch.id}</span></small></div>
-                </div></td>
-                <td className="data-value">{quantity(batch.quantityRemaining, product?.unit)}</td>
-                <td><time dateTime={batch.expiryDate}>{calendarDate(batch.expiryDate)}</time>
-                  <small className={'status-' + batch.status}>{batch.status === 'expired' ? 'Просрочена' : 'Истекает'}</small>
-                </td>
-              </tr>
-            );
-          })}</tbody>
-        </table>
-      )}
+      <SectionHeading title="Партии на контроле" count={count} href="#/stock" link="На склад" />
+      {count === 0 && <p className="empty-note">Партий с предупреждениями нет.</p>}
+      {groups.filter(group => group.rows.length > 0).map(group => (
+        <section key={group.status} className={'receipt-group receipt-' + group.status}
+          aria-labelledby={'heading-' + group.status} data-highlighted={group.status === highlightedGroup}>
+          <h3 id={'heading-' + group.status}>{group.title}</h3>
+          <ul>{group.rows.map(row => (
+            <li key={row.id}>
+              <button type="button" className="receipt-row" id={row.rowId}
+                aria-pressed={row.id === activeId}
+                onPointerMove={event => onHover(row, event)} onFocus={() => onSelect(row)} onClick={() => onSelect(row)}>
+                <span className="receipt-product">
+                  {demoImages[row.productId] && <img src={demoImages[row.productId]} alt="" width="34" height="34" />}
+                  <span><strong>{row.name}</strong><small>Партия <span className="identifier">№ {row.id}</span></small></span>
+                </span>
+                <time dateTime={row.expiryDate} aria-label={'Годна до ' + calendarDate(row.expiryDate, true)}>{calendarDate(row.expiryDate)}</time>
+                <span className="data-value">{quantity(row.quantityRemaining, row.unit)}</span>
+              </button>
+            </li>
+          ))}</ul>
+        </section>
+      ))}
     </section>
   );
 }
 
-function StockSummary({ products, batches }) {
+function OverviewContent({ data }) {
+  const [activeId, setActiveId] = useState(null);
+  const [highlightedGroup, setHighlightedGroup] = useState(null);
+  const jumpPointer = useRef(null);
+  const { products, batches, groups } = useMemo(() => {
+    const products = new Map(data.products.map(product => [product.id, product]));
+    const batches = data.batches.filter(batch => batch.quantityRemaining > 0);
+    const groups = alertStatuses.map(group => ({
+      ...group,
+      rows: batches.filter(batch => batch.status === group.status)
+        .sort((a, b) => a.expiryDate.localeCompare(b.expiryDate) || a.id - b.id)
+        .map(batch => {
+          const product = products.get(batch.productId);
+          return { ...batch, name: product?.name ?? ('Продукт № ' + batch.productId), unit: product?.unit,
+            rowId: 'receipt-batch-' + batch.id };
+        })
+    }));
+    return { products, batches, groups };
+  }, [data]);
+  const alertCount = groups.reduce((sum, group) => sum + group.rows.length, 0);
+
+  function select(row) {
+    setActiveId(row.id);
+    setHighlightedGroup(null);
+  }
+
+  function hover(row, event) {
+    if (event.pointerType !== 'mouse') return;
+    if (jumpPointer.current?.x === event.clientX && jumpPointer.current?.y === event.clientY) return;
+    jumpPointer.current = null;
+    select(row);
+  }
+
+  function jumpTo(row, event) {
+    const target = document.getElementById(row.rowId);
+    if (!target) return;
+    jumpPointer.current = { x: event.clientX, y: event.clientY };
+    select(row);
+    target.focus({ preventScroll: true });
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'center', inline: 'nearest' });
+  }
+
   return (
-    <section className="stock-summary">
-      <h2>Состояние склада</h2>
-      <p>{counted(products.size, 'продукт', 'продукта', 'продуктов')} · {counted(batches.length, 'партия', 'партии', 'партий')}</p>
-      <BatchTray batches={batches} products={products} />
-    </section>
+    <div className="overview-grid">
+      <aside className="overview-aside">
+        <section className="stock-summary">
+          <h2>Состояние склада</h2>
+          <p>{counted(products.size, 'продукт', 'продукта', 'продуктов')} · {counted(batches.length, 'партия', 'партии', 'партий')}</p>
+          <BatchTray groups={groups} validCount={batches.filter(batch => batch.status === 'valid').length}
+            activeId={activeId} onJump={jumpTo} onGroup={setHighlightedGroup} />
+          {alertCount > 0 && <p className="tray-guide">Выберите строку в чеке, чтобы поднять этикетку. Нажмите на этикетку, чтобы перейти к этой партии.</p>}
+        </section>
+        <RecentOperations operations={data.operations} products={products} dishes={data.dishes} timeZone={data.timeZone} />
+      </aside>
+      <Receipt groups={groups} count={alertCount} activeId={activeId} highlightedGroup={highlightedGroup} onSelect={select} onHover={hover} />
+    </div>
   );
 }
 
@@ -99,9 +150,6 @@ function RecentOperations({ operations, products, dishes, timeZone }) {
 export default function Overview() {
   const { data, failed, retry } = useDemoSnapshot();
 
-  const products = new Map(data?.products.map(product => [product.id, product]));
-  const batches = data?.batches.filter(batch => batch.quantityRemaining > 0);
-
   return (
     <div className="overview-page">
       <PageHeading title="Обзор склада" action={<a className="action-link" href="#/deliveries"><Icon name="plus" />Новая поставка</a>}>
@@ -113,13 +161,7 @@ export default function Overview() {
           <button type="button" onClick={retry}>Повторить</button>
         </div>
       ) : !data ? <p role="status">Загружаем обзор…</p> : (
-        <div className="overview-grid">
-          <AttentionBatches batches={batches} products={products} />
-          <aside>
-            <StockSummary products={products} batches={batches} />
-            <RecentOperations operations={data.operations} products={products} dishes={data.dishes} timeZone={data.timeZone} />
-          </aside>
-        </div>
+        <OverviewContent data={data} />
       )}
     </div>
   );
