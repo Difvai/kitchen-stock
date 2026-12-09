@@ -1,0 +1,20 @@
+{
+  "name": "kitchen-stock",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22.12.0"},
+  "scripts": {
+    "dev:client": "vite frontend --config frontend/vite.config.js",
+    "dev:server": "node --watch backend/server.js",
+    "build": "vite build frontend --config frontend/vite.config.js",
+    "start": "node backend/server.js",
+    "test": "node --test backend/*.test.js"
+  },
+  "dependencies": {
+    "express": "5.2.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {"vite": "8.3.6"}
+}
