@@ -1,0 +1,52 @@
+{
+  "snapshotDate": "2026-12-09",
+  "timeZone": "Europe/Moscow",
+  "products": [
+    {"id": 1, "name": "Молоко цельное", "unit": "ml"},
+    {"id": 2, "name": "Шпинат", "unit": "g"},
+    {"id": 3, "name": "Сливки 20%", "unit": "ml"},
+    {"id": 4, "name": "Томаты", "unit": "g"},
+    {"id": 5, "name": "Базилик", "unit": "g"},
+    {"id": 6, "name": "Рис", "unit": "g"},
+    {"id": 7, "name": "Яйца", "unit": "pcs"},
+    {"id": 8, "name": "Мука", "unit": "g"},
+    {"id": 9, "name": "Масло оливковое", "unit": "ml"},
+    {"id": 10, "name": "Лук", "unit": "g"},
+    {"id": 11, "name": "Картофель", "unit": "g"},
+    {"id": 12, "name": "Чеснок", "unit": "g"}
+  ],
+  "batches": [
+    {"id": 104, "productId": 1, "receivedDate": "2026-12-05", "expiryDate": "2026-12-07", "quantityRemaining": 1800, "status": "expired"},
+    {"id": 108, "productId": 2, "receivedDate": "2026-12-05", "expiryDate": "2026-12-08", "quantityRemaining": 450, "status": "expired"},
+    {"id": 111, "productId": 3, "receivedDate": "2026-12-05", "expiryDate": "2026-12-10", "quantityRemaining": 900, "status": "expiring"},
+    {"id": 115, "productId": 4, "receivedDate": "2026-12-05", "expiryDate": "2026-12-10", "quantityRemaining": 2400, "status": "expiring"},
+    {"id": 117, "productId": 5, "receivedDate": "2026-12-05", "expiryDate": "2026-12-11", "quantityRemaining": 160, "status": "expiring"},
+    {"id": 118, "productId": 6, "receivedDate": "2026-12-05", "expiryDate": "2026-12-25", "quantityRemaining": 1000, "status": "valid"},
+    {"id": 119, "productId": 7, "receivedDate": "2026-12-05", "expiryDate": "2026-12-26", "quantityRemaining": 12, "status": "valid"},
+    {"id": 120, "productId": 8, "receivedDate": "2026-12-05", "expiryDate": "2026-12-30", "quantityRemaining": 2200, "status": "valid"},
+    {"id": 121, "productId": 9, "receivedDate": "2026-12-05", "expiryDate": "2026-12-30", "quantityRemaining": 1200, "status": "valid"},
+    {"id": 122, "productId": 10, "receivedDate": "2026-12-05", "expiryDate": "2026-12-23", "quantityRemaining": 1800, "status": "valid"},
+    {"id": 123, "productId": 11, "receivedDate": "2026-12-05", "expiryDate": "2026-12-22", "quantityRemaining": 6500, "status": "valid"},
+    {"id": 124, "productId": 12, "receivedDate": "2026-12-05", "expiryDate": "2026-12-25", "quantityRemaining": 400, "status": "valid"},
+    {"id": 125, "productId": 4, "receivedDate": "2026-12-09", "expiryDate": "2026-12-20", "quantityRemaining": 3000, "status": "valid"},
+    {"id": 126, "productId": 1, "receivedDate": "2026-12-05", "expiryDate": "2026-12-18", "quantityRemaining": 1500, "status": "valid"},
+    {"id": 127, "productId": 2, "receivedDate": "2026-12-05", "expiryDate": "2026-12-17", "quantityRemaining": 600, "status": "valid"},
+    {"id": 128, "productId": 3, "receivedDate": "2026-12-05", "expiryDate": "2026-12-17", "quantityRemaining": 950, "status": "valid"},
+    {"id": 129, "productId": 5, "receivedDate": "2026-12-05", "expiryDate": "2026-12-17", "quantityRemaining": 200, "status": "valid"},
+    {"id": 130, "productId": 6, "receivedDate": "2026-12-05", "expiryDate": "2026-12-29", "quantityRemaining": 2200, "status": "valid"},
+    {"id": 131, "productId": 7, "receivedDate": "2026-12-05", "expiryDate": "2026-12-26", "quantityRemaining": 18, "status": "valid"},
+    {"id": 132, "productId": 8, "receivedDate": "2026-12-05", "expiryDate": "2026-12-30", "quantityRemaining": 3300, "status": "valid"},
+    {"id": 133, "productId": 9, "receivedDate": "2026-12-05", "expiryDate": "2026-12-30", "quantityRemaining": 750, "status": "valid"},
+    {"id": 134, "productId": 10, "receivedDate": "2026-12-05", "expiryDate": "2026-12-23", "quantityRemaining": 2100, "status": "valid"},
+    {"id": 135, "productId": 11, "receivedDate": "2026-12-05", "expiryDate": "2026-12-26", "quantityRemaining": 3000, "status": "valid"},
+    {"id": 136, "productId": 12, "receivedDate": "2026-12-05", "expiryDate": "2026-12-26", "quantityRemaining": 450, "status": "valid"}
+  ],
+  "dishes": [
+    {"id": 1, "name": "Суп из томатов", "description": "Томатный суп", "ingredients": [{"productId": 4, "quantityPerPortion": 100}]}
+  ],
+  "operations": [
+    {"id": 73, "type": "delivery", "createdAt": "2026-12-09T10:42:00+03:00", "dishId": null, "portions": null, "reason": null, "movements": [{"batchId": 125, "productId": 4, "quantityChange": 3000}]},
+    {"id": 72, "type": "writeoff", "createdAt": "2026-12-09T09:18:00+03:00", "dishId": null, "portions": null, "reason": "Истёк срок годности", "movements": [{"batchId": 108, "productId": 2, "quantityChange": -150}]},
+    {"id": 71, "type": "cook", "createdAt": "2026-12-09T08:55:00+03:00", "dishId": 1, "portions": 6, "reason": null, "movements": [{"batchId": 115, "productId": 4, "quantityChange": -600}]}
+  ]
+}
