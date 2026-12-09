@@ -33,21 +33,6 @@
 
 .stock-summary { background: #2d322c; border-radius: 14px; padding: 23px 24px 21px; }
 .stock-summary p { color: #bdc5b8; font-size: 14px; margin-top: 5px; }
-.batch-tray { display: block; width: 100%; margin: 16px 0 3px; overflow: visible; }
-.tray-valid { --paper: #d1dfbd; --ticket-ink: #3a523b; --ticket-edge: #8d9f7e; }
-.tray-expiring { --paper: #efdab0; --ticket-ink: #614d2a; --ticket-edge: #ad966d; }
-.tray-expired { --paper: #ecc2ae; --ticket-ink: #6a4639; --ticket-edge: #b38a77; }
-.tray-ticket { fill: var(--paper); stroke: var(--ticket-edge); stroke-linejoin: round; }
-.tray-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-inline: 1% 7%; text-align: center; }
-.tray-legend div { display: flex; flex-direction: column-reverse; align-items: center; }
-.tray-legend dt { color: #c9cfc2; font-size: 13px; overflow-wrap: anywhere; }
-.tray-legend dd { color: var(--paper); font-size: clamp(24px, 2.1vw, 31px); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; max-width: 100%; }
-.stock-summary .tray-scale { margin-top: 12px; }
-.tray-date-description { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (prefers-reduced-motion: no-preference) {
-  .tray-stack { transform-box: fill-box; transform-origin: center bottom; animation: file-tickets 360ms cubic-bezier(.22, 1, .36, 1) var(--settle-delay) backwards; }
-  @keyframes file-tickets { from { transform: perspective(350px) translateY(-9px) rotateX(-19deg); } }
-}
 .recent { margin-top: 30px; }
 .recent ul { list-style: none; padding: 0; margin-top: 12px; }
 .recent li { gap: 13px; padding: 7px 0; }

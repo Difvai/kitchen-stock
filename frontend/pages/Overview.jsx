@@ -52,12 +52,12 @@ function AttentionBatches({ batches, products }) {
   );
 }
 
-function StockSummary({ productCount, batches }) {
+function StockSummary({ products, batches }) {
   return (
     <section className="stock-summary">
       <h2>Состояние склада</h2>
-      <p>{counted(productCount, 'продукт', 'продукта', 'продуктов')} · {counted(batches.length, 'партия', 'партии', 'партий')}</p>
-      <BatchTray batches={batches} />
+      <p>{counted(products.size, 'продукт', 'продукта', 'продуктов')} · {counted(batches.length, 'партия', 'партии', 'партий')}</p>
+      <BatchTray batches={batches} products={products} />
     </section>
   );
 }
@@ -116,7 +116,7 @@ export default function Overview() {
         <div className="overview-grid">
           <AttentionBatches batches={batches} products={products} />
           <aside>
-            <StockSummary productCount={products.size} batches={batches} />
+            <StockSummary products={products} batches={batches} />
             <RecentOperations operations={data.operations} products={products} dishes={data.dishes} timeZone={data.timeZone} />
           </aside>
         </div>
