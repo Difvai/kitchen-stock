@@ -1,31 +1,45 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import Header from './components/Header.jsx';
+import PageHeading from './components/PageHeading.jsx';
+import ServerStatus from './components/ServerStatus.jsx';
+import { currentSectionId, sections } from './navigation.js';
 import './style.css';
 
 function App() {
-  const [status, setStatus] = useState('Проверяем подключение…');
+  const [sectionId, setSectionId] = useState(currentSectionId);
+  const main = useRef(null);
+  const section = sections.find(item => item.id === sectionId);
+  const title = section?.title ?? section?.label ?? 'Раздел не найден';
 
   useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/health', { signal: controller.signal })
-      .then(response => {
-        if (!response.ok) throw new Error('API недоступен');
-        return response.json();
-      })
-      .then(data => setStatus(data.status === 'ok' ? 'Сервер подключён' : 'Неизвестный статус'))
-      .catch(error => {
-        if (error.name !== 'AbortError') setStatus('Сервер недоступен');
-      });
-    return () => controller.abort();
+    function onNavigate() {
+      setSectionId(currentSectionId());
+      window.scrollTo(0, 0);
+      main.current.focus({ preventScroll: true });
+    }
+    window.addEventListener('hashchange', onNavigate);
+    return () => window.removeEventListener('hashchange', onNavigate);
   }, []);
 
+  useEffect(() => {
+    document.title = title + ' · KitchenStock';
+  }, [title]);
+
   return (
-    <main>
-      <p className="eyebrow">Учёт продуктовых запасов</p>
-      <h1>KitchenStock</h1>
-      <p>Стартовый каркас. Здесь появятся склад, поставки, блюда и история операций.</p>
-      <p className="status" role="status">{status}</p>
-    </main>
+    <>
+      <a className="skip-link" href="#content" onClick={event => {
+        event.preventDefault();
+        main.current.focus();
+      }}>К содержимому</a>
+      <Header key={sectionId} activeId={sectionId} />
+      <main className="container" ref={main} id="content" tabIndex={-1}>
+        <PageHeading title={title} />
+        {section?.description && <p>{section.description}</p>}
+        {sectionId !== 'overview' && <a className="text-link" href="#/overview">К обзору склада</a>}
+      </main>
+      <footer className="container server-status"><ServerStatus /></footer>
+    </>
   );
 }
 
