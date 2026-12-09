@@ -1,0 +1,6 @@
+:root { font-family: system-ui, sans-serif; color: #17352c; background: #f6f8f5; }
+body { margin: 0; }
+main { max-width: 640px; margin: 12vh auto; padding: 32px; }
+h1 { font-size: clamp(2rem, 6vw, 3rem); margin: 12px 0; }
+.eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; }
+.status { border: 1px solid #a7c5b4; border-radius: 8px; padding: 16px; background: white; }
