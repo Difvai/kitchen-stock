@@ -24,7 +24,7 @@ function BatchDate({ value }) {
 function BatchCard({ batch, unit }) {
   return (
     <li className={'batch-card batch-' + batch.status}>
-      <strong className="batch-id">Партия № {batch.id}</strong>
+      <strong className="batch-id">Партия <span className="data-value">№ {batch.id}</span></strong>
       <div className="batch-expiry">
         <small>Годна до</small>
         <time dateTime={batch.expiryDate}>
@@ -34,7 +34,7 @@ function BatchCard({ batch, unit }) {
       </div>
       <span className="batch-status">{batchStatus[batch.status]}</span>
       <div className="batch-foot">
-        <span>Остаток <b>{quantity(batch.quantityRemaining, unit)}</b></span>
+        <span>Остаток <b className="data-value">{quantity(batch.quantityRemaining, unit)}</b></span>
         <small>Поступила <BatchDate value={batch.receivedDate} /></small>
       </div>
     </li>
@@ -59,7 +59,7 @@ function ProductRow({ product, batches }) {
         {measures.map(({ field, label }) => (
           <span className={'stock-amount ' + field} key={field}>
             <small>{label}</small>
-            <span className={field === 'expiredQuantity' && product[field] > 0 ? 'status-expired' : undefined}>
+            <span className={field === 'expiredQuantity' && product[field] > 0 ? 'data-value status-expired' : 'data-value'}>
               {quantity(product[field], product.unit)}
             </span>
           </span>
@@ -86,7 +86,7 @@ function StockList({ stock, batches }) {
 
   return (
     <section className="stock-list" aria-labelledby="stock-heading">
-      <h2 id="stock-heading">Остатки по продуктам <span className="count">{stock.length}</span></h2>
+      <h2 id="stock-heading">Остатки по продуктам <span className="count data-value">{stock.length}</span></h2>
       {stock.length === 0 ? <p className="empty-note">На складе пока нет продуктов.</p> : (
         <>
           <div className="stock-columns stock-labels" aria-hidden="true">

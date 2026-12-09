@@ -1,10 +1,5 @@
-@font-face {
-  font-family: Roboto;
-  src: url('./assets/roboto/Roboto.ttf') format('truetype');
-  font-weight: 100 900;
-  font-stretch: 75% 100%;
-  font-display: swap;
-}
+@import './assets/rubik/font.css';
+@import './assets/ibm-plex-mono/font.css';
 
 :root {
   color-scheme: dark;
@@ -17,14 +12,16 @@
   --focus: #e4c78c;
   background: var(--bg);
   color: var(--ink);
-  font: 15px/1.45 Roboto, Arial, sans-serif;
+  font: 15px/1.45 Rubik, Arial, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
 * { box-sizing: border-box; }
 body, h1, h2, h3, ul, dl, dd, p { margin: 0; }
 a { color: inherit; }
-button { font: inherit; color: inherit; cursor: pointer; }
+button, input, select, textarea { font: inherit; }
+button { color: inherit; cursor: pointer; }
+time, .data-value { font-family: 'IBM Plex Mono', monospace; }
 :where(a, button):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .container { width: 100%; max-width: 1512px; margin-inline: auto; padding-inline: min(4.7vw, 71px); }
 .skip-link { position: fixed; z-index: 3; left: 1rem; top: -5rem; background: var(--ink); color: var(--bg); padding: 10px 16px; }
@@ -47,7 +44,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 main.container { padding-block: 37px; outline: none; }
 .page-heading { justify-content: space-between; gap: 12px; padding-bottom: 26px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
-.page-heading h1 { font-size: clamp(40px, 3.8vw, 58px); font-stretch: 90%; font-weight: 560; line-height: 1.04; letter-spacing: -.04em; }
+.page-heading h1 { font-size: clamp(40px, 3.8vw, 58px); font-weight: 560; line-height: 1.04; letter-spacing: -.04em; }
 main > p { margin-block: 16px; color: var(--muted); }
 .action-link { display: inline-flex; gap: 9px; padding: 0 18px; min-height: 44px; border-radius: 5px; font-weight: 550; background: #e2e8da; color: #20271e; }
 .action-link:hover { background: #f2f6ec; }

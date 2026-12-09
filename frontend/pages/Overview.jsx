@@ -16,7 +16,7 @@ const operationLabels = { delivery: 'Поставка', writeoff: 'Списан�
 function SectionHeading({ title, count, href, link }) {
   return (
     <header className="section-heading">
-      <h2>{title} {count != null && <span className="count">{count}</span>}</h2>
+      <h2>{title} {count != null && <span className="count data-value">{count}</span>}</h2>
       <a className="text-link" href={href}>{link}<Icon name="arrow" size={14} /></a>
     </header>
   );
@@ -40,9 +40,9 @@ function AttentionBatches({ batches, products }) {
               <tr key={batch.id}>
                 <td><div className="product">
                   {image && <img src={image} alt="" width="47" height="47" />}
-                  <div><strong>{product?.name ?? ('Продукт № ' + batch.productId)}</strong><small>Партия № {batch.id}</small></div>
+                  <div><strong>{product?.name ?? ('Продукт № ' + batch.productId)}</strong><small>Партия <span className="data-value">№ {batch.id}</span></small></div>
                 </div></td>
-                <td>{quantity(batch.quantityRemaining, product?.unit)}</td>
+                <td className="data-value">{quantity(batch.quantityRemaining, product?.unit)}</td>
                 <td><time dateTime={batch.expiryDate}>{calendarDate(batch.expiryDate)}</time>
                   <small className={'status-' + batch.status}>{batch.status === 'expired' ? 'Просрочена' : 'Истекает'}</small>
                 </td>
@@ -72,7 +72,7 @@ function StockSummary({ productCount, batches }) {
         ))}
       </div>}
       <dl>{Object.entries(statusLabels).map(([key, label]) => (
-        <div key={key}><dt><i className={'tone-' + key} />{label}</dt><dd>{counts[key]}</dd></div>
+        <div key={key}><dt><i className={'tone-' + key} />{label}</dt><dd className="data-value">{counts[key]}</dd></div>
       ))}</dl>
     </section>
   );
@@ -104,7 +104,7 @@ function RecentOperations({ operations, products, dishes, timeZone }) {
           <li key={operation.id}>
             <span className="operation-icon"><Icon name={operation.type} /></span>
             <div className="operation-subject"><strong>{operationLabels[operation.type]}</strong><small>{subject}</small></div>
-            <div className="operation-amount"><strong>{amount}</strong><time dateTime={operation.createdAt}>{clock.format(new Date(operation.createdAt))}</time></div>
+            <div className="operation-amount"><strong className="data-value">{amount}</strong><time dateTime={operation.createdAt}>{clock.format(new Date(operation.createdAt))}</time></div>
           </li>
         );
       })}</ul>
