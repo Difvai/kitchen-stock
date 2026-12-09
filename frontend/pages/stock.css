@@ -91,6 +91,14 @@
   .stock-item summary:hover .stock-tab { background: #515c47; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .stock-item[open] .batch-card {
+    transform-origin: center top;
+    animation: unfold-label 190ms var(--stock-ease);
+  }
+  @keyframes unfold-label {
+    from { transform: perspective(520px) rotateX(-15deg) translateY(-4px); }
+  }
+  .stock-item:has(> summary:focus-visible) .batch-card { animation: none; }
   .stock-tab { transition: transform 110ms var(--stock-ease); }
   .stock-tab svg { transition: transform 150ms var(--stock-ease); }
   @media (hover: hover) and (pointer: fine) {

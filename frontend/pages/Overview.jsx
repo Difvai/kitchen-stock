@@ -3,14 +3,11 @@ import useDemoSnapshot from '../mocks/useDemoSnapshot.js';
 import { demoImages } from '../mocks/productImages.js';
 import { calendarDate, counted, quantity } from '../format.js';
 import Icon from '../components/Icon.jsx';
+import BatchTray from '../components/BatchTray.jsx';
+import OperationIcon from '../components/OperationIcon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
 import './overview.css';
 
-const statusLabels = {
-  valid: 'Без предупреждений',
-  expiring: 'Истекают',
-  expired: 'Просрочены'
-};
 const operationLabels = { delivery: 'Поставка', writeoff: 'Списание', cook: 'Приготовление' };
 
 function SectionHeading({ title, count, href, link }) {
@@ -56,24 +53,11 @@ function AttentionBatches({ batches, products }) {
 }
 
 function StockSummary({ productCount, batches }) {
-  const counts = { valid: 0, expiring: 0, expired: 0 };
-  for (const batch of batches) counts[batch.status] += 1;
-
   return (
     <section className="stock-summary">
       <h2>Состояние склада</h2>
-      <p>{counted(productCount, 'продукт', 'продукта', 'продуктов')} / {counted(batches.length, 'партия', 'партии', 'партий')}</p>
-      {batches.length > 0 && <div className="stock-bar" aria-hidden="true">
-        {Object.keys(counts).filter(key => counts[key] > 0).map(key => (
-          <span key={key} className={'tone-' + key} style={{
-            flexGrow: counts[key],
-            backgroundSize: batches.length <= 48 ? (100 / counts[key]) + '% 100%' : '100% 100%'
-          }} />
-        ))}
-      </div>}
-      <dl>{Object.entries(statusLabels).map(([key, label]) => (
-        <div key={key}><dt><i className={'tone-' + key} />{label}</dt><dd className="data-value">{counts[key]}</dd></div>
-      ))}</dl>
+      <p>{counted(productCount, 'продукт', 'продукта', 'продуктов')} · {counted(batches.length, 'партия', 'партии', 'партий')}</p>
+      <BatchTray batches={batches} />
     </section>
   );
 }
@@ -102,7 +86,7 @@ function RecentOperations({ operations, products, dishes, timeZone }) {
         }
         return (
           <li key={operation.id}>
-            <span className="operation-icon"><Icon name={operation.type} /></span>
+            <OperationIcon type={operation.type} />
             <div className="operation-subject"><strong>{operationLabels[operation.type]}</strong><small>{subject}</small></div>
             <div className="operation-amount"><strong className="data-value">{amount}</strong><time dateTime={operation.createdAt}>{clock.format(new Date(operation.createdAt))}</time></div>
           </li>
@@ -119,7 +103,7 @@ export default function Overview() {
   const batches = data?.batches.filter(batch => batch.quantityRemaining > 0);
 
   return (
-    <>
+    <div className="overview-page">
       <PageHeading title="Обзор склада" action={<a className="action-link" href="#/deliveries"><Icon name="plus" />Новая поставка</a>}>
         {data && <p className="snapshot-date"><Icon name="calendar" size={15} /><time dateTime={data.snapshotDate}>{calendarDate(data.snapshotDate, true)}</time></p>}
       </PageHeading>
@@ -137,6 +121,6 @@ export default function Overview() {
           </aside>
         </div>
       )}
-    </>
+    </div>
   );
 }
