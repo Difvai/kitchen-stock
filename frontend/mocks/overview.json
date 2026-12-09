@@ -15,11 +15,26 @@
     {"id": 11, "name": "Картофель", "unit": "g"},
     {"id": 12, "name": "Чеснок", "unit": "g"}
   ],
+  "stock": [
+    {"productId": 4, "name": "Томаты", "unit": "g", "totalQuantity": 7000, "availableQuantity": 5000, "expiredQuantity": 2000},
+    {"productId": 1, "name": "Молоко цельное", "unit": "ml", "totalQuantity": 3300, "availableQuantity": 1500, "expiredQuantity": 1800},
+    {"productId": 2, "name": "Шпинат", "unit": "g", "totalQuantity": 1050, "availableQuantity": 600, "expiredQuantity": 450},
+    {"productId": 3, "name": "Сливки 20%", "unit": "ml", "totalQuantity": 1850, "availableQuantity": 1850, "expiredQuantity": 0},
+    {"productId": 5, "name": "Базилик", "unit": "g", "totalQuantity": 360, "availableQuantity": 360, "expiredQuantity": 0},
+    {"productId": 6, "name": "Рис", "unit": "g", "totalQuantity": 3200, "availableQuantity": 3200, "expiredQuantity": 0},
+    {"productId": 7, "name": "Яйца", "unit": "pcs", "totalQuantity": 30, "availableQuantity": 30, "expiredQuantity": 0},
+    {"productId": 8, "name": "Мука", "unit": "g", "totalQuantity": 5500, "availableQuantity": 5500, "expiredQuantity": 0},
+    {"productId": 9, "name": "Масло оливковое", "unit": "ml", "totalQuantity": 1950, "availableQuantity": 1950, "expiredQuantity": 0},
+    {"productId": 10, "name": "Лук", "unit": "g", "totalQuantity": 3900, "availableQuantity": 3900, "expiredQuantity": 0},
+    {"productId": 11, "name": "Картофель", "unit": "g", "totalQuantity": 9500, "availableQuantity": 9500, "expiredQuantity": 0},
+    {"productId": 12, "name": "Чеснок", "unit": "g", "totalQuantity": 850, "availableQuantity": 850, "expiredQuantity": 0}
+  ],
   "batches": [
+    {"id": 103, "productId": 4, "receivedDate": "2026-12-03", "expiryDate": "2026-12-07", "quantityRemaining": 2000, "status": "expired"},
     {"id": 104, "productId": 1, "receivedDate": "2026-12-05", "expiryDate": "2026-12-07", "quantityRemaining": 1800, "status": "expired"},
     {"id": 108, "productId": 2, "receivedDate": "2026-12-05", "expiryDate": "2026-12-08", "quantityRemaining": 450, "status": "expired"},
     {"id": 111, "productId": 3, "receivedDate": "2026-12-05", "expiryDate": "2026-12-10", "quantityRemaining": 900, "status": "expiring"},
-    {"id": 115, "productId": 4, "receivedDate": "2026-12-05", "expiryDate": "2026-12-10", "quantityRemaining": 2400, "status": "expiring"},
+    {"id": 115, "productId": 4, "receivedDate": "2026-12-05", "expiryDate": "2026-12-10", "quantityRemaining": 2000, "status": "expiring"},
     {"id": 117, "productId": 5, "receivedDate": "2026-12-05", "expiryDate": "2026-12-11", "quantityRemaining": 160, "status": "expiring"},
     {"id": 118, "productId": 6, "receivedDate": "2026-12-05", "expiryDate": "2026-12-25", "quantityRemaining": 1000, "status": "valid"},
     {"id": 119, "productId": 7, "receivedDate": "2026-12-05", "expiryDate": "2026-12-26", "quantityRemaining": 12, "status": "valid"},

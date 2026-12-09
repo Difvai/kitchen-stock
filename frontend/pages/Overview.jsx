@@ -1,16 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { loadDemoOverview } from '../mocks/loadOverview.js';
+import React from 'react';
+import useDemoSnapshot from '../mocks/useDemoSnapshot.js';
+import { demoImages } from '../mocks/productImages.js';
 import { calendarDate, counted, quantity } from '../format.js';
 import Icon from '../components/Icon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
-import milk from '../assets/products/milk.webp';
-import spinach from '../assets/products/spinach.webp';
-import cream from '../assets/products/cream.webp';
-import tomatoes from '../assets/products/tomatoes.webp';
-import basil from '../assets/products/basil.webp';
 import './overview.css';
 
-const demoImages = { 1: milk, 2: spinach, 3: cream, 4: tomatoes, 5: basil };
 const statusLabels = {
   valid: 'Без предупреждений',
   expiring: 'Истекают',
@@ -118,17 +113,7 @@ function RecentOperations({ operations, products, dishes, timeZone }) {
 }
 
 export default function Overview() {
-  const [data, setData] = useState(null);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    loadDemoOverview(controller.signal)
-      .then(snapshot => { if (!controller.signal.aborted) setData(snapshot); })
-      .catch(() => { if (!controller.signal.aborted) setFailed(true); });
-    return () => controller.abort();
-  }, [attempt]);
+  const { data, failed, retry } = useDemoSnapshot();
 
   const products = new Map(data?.products.map(product => [product.id, product]));
   const batches = data?.batches.filter(batch => batch.quantityRemaining > 0);
@@ -141,7 +126,7 @@ export default function Overview() {
       {failed ? (
         <div className="load-error">
           <p role="alert">Не удалось загрузить демоданные.</p>
-          <button type="button" onClick={() => { setFailed(false); setAttempt(value => value + 1); }}>Повторить</button>
+          <button type="button" onClick={retry}>Повторить</button>
         </div>
       ) : !data ? <p role="status">Загружаем обзор…</p> : (
         <div className="overview-grid">
