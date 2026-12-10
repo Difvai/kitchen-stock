@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import Header from './components/Header.jsx';
 import Overview from './pages/Overview.jsx';
+import Stock from './pages/Stock.jsx';
 import PageHeading from './components/PageHeading.jsx';
 import ServerStatus from './components/ServerStatus.jsx';
 import { currentSectionId, sections } from './navigation.js';
@@ -35,7 +36,7 @@ function App() {
       }}>К содержимому</a>
       <Header key={sectionId} activeId={sectionId} />
       <main className="container" ref={main} id="content" tabIndex={-1}>
-        {sectionId === 'overview' ? <Overview /> : (
+        {sectionId === 'overview' ? <Overview /> : sectionId === 'stock' ? <Stock /> : (
           <>
             <PageHeading title={title} />
             {section?.description && <p>{section.description}</p>}

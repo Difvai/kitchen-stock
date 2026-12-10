@@ -1,0 +1,67 @@
+.workspace-page {
+  --workspace-inset: clamp(12px, 2vw, 24px);
+}
+.workspace-page .page-heading {
+  position: relative; isolation: isolate;
+  padding-block: 4px 8px; border: 0;
+  margin-block-end: clamp(20px, 3vw, 38px);
+}
+.workspace-page .page-heading::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  inset: -24px calc(-1 * var(--workspace-inset)) -10px;
+  background: radial-gradient(ellipse 39% 43% at 38% 43%, rgb(100 130 105 / .22), transparent);
+}
+.workspace-page .snapshot-date {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 12px; padding: 3px 0; color: #c5cfc0; font-size: 14px;
+}
+.workspace-page .snapshot-date time::first-letter { text-transform: uppercase; }
+.workspace-surface {
+  position: relative; isolation: isolate; overflow: clip;
+  margin-inline: calc(-1 * var(--workspace-inset));
+  padding: clamp(17px, 2vw, 27px) var(--workspace-inset) clamp(20px, 2.5vw, 34px);
+  border-radius: 17px;
+  background: #282e29;
+  background: linear-gradient(180deg, #303932, #282e29 350px, #262b27 730px);
+  background: linear-gradient(180deg in oklab, #303932, #282e29 350px, #262b27 730px);
+  box-shadow: 0 -3px 12px rgb(15 21 17 / .22);
+}
+.workspace-surface::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  inset: 0 0 auto; height: clamp(240px, 36vw, 400px);
+  background: radial-gradient(ellipse 54% 41% at 52% 42%, rgb(116 145 119 / .25), transparent);
+  opacity: .56;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @supports (animation-timeline: view()) and (animation-range: exit) and (timeline-scope: --workspace-heading) {
+    .workspace-page { timeline-scope: --workspace-heading; }
+    .workspace-page .page-heading {
+      view-timeline-name: --workspace-heading;
+      view-timeline-inset: var(--top-row-height) 0;
+    }
+    .workspace-page .page-heading::before {
+      animation: workspace-heading-light auto linear both;
+      animation-timeline: --workspace-heading;
+      animation-range: exit;
+    }
+    .workspace-surface::before {
+      animation: workspace-surface-light auto linear both;
+      animation-timeline: --workspace-heading;
+      animation-range: exit;
+    }
+    @keyframes workspace-heading-light {
+      to { transform: translateY(28px); opacity: 0; }
+    }
+    @keyframes workspace-surface-light {
+      to { transform: translate(var(--workspace-light-shift, 0%), 54px) scale(var(--workspace-light-scale, 1), 1.07); opacity: 1; }
+    }
+  }
+}
+@media (forced-colors: active) {
+  .workspace-surface { outline: 1px solid CanvasText; outline-offset: -1px; }
+  .workspace-page .page-heading::before, .workspace-surface::before { display: none; }
+}
+@media (max-width: 740px) {
+  .workspace-page { --workspace-inset: 10px; }
+  .workspace-page .snapshot-date { font-size: 12px; margin-top: 6px; }
+}
