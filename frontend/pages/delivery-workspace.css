@@ -8,7 +8,7 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  --delivery-slide: cubic-bezier(.77, 0, .175, 1);
+  --delivery-slide: cubic-bezier(.76, 0, .24, 1);
   --delivery-ease-out: cubic-bezier(.23, 1, .32, 1);
 }
 
@@ -113,21 +113,21 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .delivery-stage[data-animated] .delivery-forms {
-    transition: transform 280ms var(--delivery-slide);
+    transition: transform 300ms var(--delivery-slide);
   }
 
   .delivery-stage[data-animated] .delivery-switch-button svg {
-    transition: transform 180ms var(--delivery-ease-out) 55ms;
+    transition: transform 195ms var(--delivery-ease-out) 60ms;
   }
 
   .delivery-stage[data-animated] .delivery-switch-label span,
   .delivery-stage[data-animated] .delivery-switch-note span {
-    transition: opacity 115ms var(--delivery-ease-out), transform 170ms var(--delivery-ease-out);
+    transition: opacity 125ms var(--delivery-ease-out), transform 180ms var(--delivery-ease-out);
   }
 
   .delivery-stage[data-form="delivery"][data-animated] [data-for="delivery"],
   .delivery-stage[data-form="product"][data-animated] [data-for="product"] {
-    transition-delay: 105ms, 85ms;
+    transition-delay: 115ms, 90ms;
   }
 
   .delivery-stage[data-form="delivery"][data-animated] [data-for="product"] {
@@ -136,6 +136,17 @@
 
   .delivery-stage[data-form="product"][data-animated] [data-for="delivery"] {
     transform: translateY(-5px);
+  }
+
+  @starting-style {
+    .delivery-stage[data-entering] .delivery-forms {
+      transform: none;
+    }
+
+    .delivery-stage[data-entering] [data-for="product"] {
+      opacity: 0;
+      transform: translateY(5px);
+    }
   }
 }
 
@@ -160,6 +171,8 @@
     overflow: clip;
     border-radius: 12px;
     pointer-events: none;
+    --delivery-right-mask: polygon(calc(50% - 11px) 0, 100% 0, 100% 100%, calc(50% + 11px) 100%);
+    --delivery-full-mask: polygon(0 0, 100% 0, 100% 100%, 0 100%);
   }
 
   .delivery-glass-start, .delivery-glass-end {
@@ -168,11 +181,11 @@
   }
 
   .delivery-glass-start {
-    clip-path: polygon(calc(50% - 11px) 0, 100% 0, 100% 100%, calc(50% + 11px) 100%);
+    clip-path: var(--delivery-right-mask);
   }
 
   .delivery-glass-end {
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    clip-path: var(--delivery-full-mask);
     border: 1px solid #637765;
     border-radius: 12px;
     background:
@@ -191,7 +204,7 @@
   }
 
   .delivery-stage[data-form="product"] .delivery-glass-start {
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    clip-path: var(--delivery-full-mask);
   }
 
   .delivery-stage[data-form="product"] .delivery-glass-end {
@@ -234,20 +247,43 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .delivery-stage {
+      --delivery-mask-duration: 310ms;
+      --delivery-mask-delay: 155ms;
+    }
+
     .delivery-stage[data-animated] .delivery-glass-start,
     .delivery-stage[data-animated] .delivery-glass-end {
-      transition: clip-path 280ms var(--delivery-slide);
+      transition: clip-path var(--delivery-mask-duration) var(--delivery-slide);
     }
 
     /* The leading edge opens first, then the trailing edge uncovers the next form. */
     .delivery-stage[data-form="product"][data-animated] .delivery-glass-end,
     .delivery-stage[data-form="delivery"][data-animated] .delivery-glass-start {
-      transition-delay: 140ms;
+      transition-delay: var(--delivery-mask-delay);
     }
 
     .delivery-stage[data-animated] .delivery-switch,
     .delivery-stage[data-animated] .delivery-glass-end::before {
-      transition: transform 420ms var(--delivery-slide);
+      transition: transform calc(var(--delivery-mask-duration) + var(--delivery-mask-delay)) var(--delivery-slide);
+    }
+
+    @starting-style {
+      .delivery-stage[data-entering] .delivery-glass-start {
+        clip-path: var(--delivery-right-mask);
+      }
+
+      .delivery-stage[data-entering] .delivery-glass-end {
+        clip-path: var(--delivery-full-mask);
+      }
+
+      .delivery-stage[data-entering] .delivery-glass-end::before {
+        transform: translateX(18%);
+      }
+
+      .delivery-stage[data-entering] .delivery-switch {
+        transform: translateX(100%);
+      }
     }
   }
 

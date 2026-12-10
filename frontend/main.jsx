@@ -3,24 +3,26 @@ import { createRoot } from 'react-dom/client';
 import Header from './components/Header.jsx';
 import Overview from './pages/Overview.jsx';
 import Stock from './pages/Stock.jsx';
-import { Deliveries, NewProduct, Writeoffs } from './pages/WarehouseForms.jsx';
+import { Deliveries, Writeoffs } from './pages/WarehouseForms.jsx';
 import PageHeading from './components/PageHeading.jsx';
 import ServerStatus from './components/ServerStatus.jsx';
-import { currentRoute, sections } from './navigation.js';
+import { currentRoute, newProductHash, sections } from './navigation.js';
 import useDemoSnapshot from './mocks/useDemoSnapshot.js';
 import './style.css';
 
 function App() {
-  const [{ pageId, query }, setRoute] = useState(currentRoute);
+  const [{ pageId, query, hash, animateProductEntry }, setRoute] = useState(currentRoute);
   const main = useRef(null);
+  const productEntryClick = useRef(false);
   const model = useDemoSnapshot();
-  const sectionId = pageId === 'stock/new' ? 'stock' : pageId;
-  const section = sections.find(item => item.id === sectionId);
-  const title = pageId === 'stock/new' ? 'Новый продукт' : section?.title ?? section?.label ?? 'Раздел не найден';
+  const section = sections.find(item => item.id === pageId);
+  const title = section?.title ?? section?.label ?? 'Раздел не найден';
 
   useEffect(() => {
     function onNavigate() {
-      setRoute(currentRoute());
+      const animateProductEntry = productEntryClick.current && window.location.hash === newProductHash;
+      productEntryClick.current = false;
+      setRoute({ ...currentRoute(), animateProductEntry });
       window.scrollTo(0, 0);
       main.current.focus({ preventScroll: true });
     }
@@ -32,21 +34,26 @@ function App() {
     document.title = title + ' · KitchenStock';
   }, [title]);
 
+  function rememberProductEntry(event) {
+    productEntryClick.current = event.button === 0 && event.detail > 0
+      && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+  }
+
   let content;
   switch (pageId) {
     case 'overview':
       content = <Overview model={model} />;
       break;
     case 'stock':
-      content = <Stock model={model} />;
+      content = <Stock model={model} onAddProduct={rememberProductEntry} />;
       break;
-    case 'stock/new':
-      content = <NewProduct model={model} title={title} />;
+    case 'deliveries': {
+      const params = new URLSearchParams(query);
+      content = <Deliveries model={model} title={title} key={hash}
+        productId={Number(params.get('product'))} startWithProduct={params.get('form') === 'product'}
+        animateProductEntry={animateProductEntry} />;
       break;
-    case 'deliveries':
-      content = <Deliveries model={model} title={title} key={query}
-        productId={Number(new URLSearchParams(query).get('product'))} />;
-      break;
+    }
     case 'writeoffs':
       content = <Writeoffs model={model} title={title} />;
       break;
@@ -66,7 +73,7 @@ function App() {
         event.preventDefault();
         main.current.focus();
       }}>К содержимому</a>
-      <Header key={sectionId} activeId={sectionId} />
+      <Header key={pageId} activeId={pageId} />
       <main className="container" ref={main} id="content" tabIndex={-1}>
         {content}
       </main>

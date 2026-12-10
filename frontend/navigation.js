@@ -7,7 +7,12 @@ export const sections = [
   { id: 'history', label: 'История', description: 'Здесь появится история поставок, списаний и приготовлений.' }
 ];
 
+const productFormQuery = 'form=product';
+export const newProductHash = '#/deliveries?' + productFormQuery;
+
 export function currentRoute() {
-  const [path, query = ''] = window.location.hash.replace(/^#\//, '').split('?', 2);
-  return { pageId: path || 'overview', query };
+  const hash = window.location.hash;
+  const [path, query = ''] = hash.replace(/^#\//, '').split('?', 2);
+  if (path === 'stock/new') return { pageId: 'deliveries', query: productFormQuery, hash };
+  return { pageId: path || 'overview', query, hash };
 }

@@ -38,27 +38,18 @@ function numberOfUnits(value) {
   return isPositiveInteger(Number(value));
 }
 
-function ProductForm({ model, onCreated, onPendingChange, embedded = false }) {
+function ProductForm({ model, onCreated, onPendingChange }) {
   async function save(values) {
     const product = await model.save('createProduct', { name: values.name.trim(), unit: values.unit });
-    onCreated?.(product);
+    onCreated(product);
     return product;
   }
 
   return (
     <WarehouseForm initialValues={{ name: '', unit: '' }} validate={validateProduct} save={save}
       submitLabel="Добавить продукт" pendingLabel="Добавляем продукт…"
-      showDemoNote={!embedded} onPendingChange={onPendingChange}
-      success={product => (
-        <>
-          <p>Продукт «{product.name}» добавлен.</p>
-          {!embedded && (
-            <a className="text-link" href={'#/deliveries?product=' + product.id}>
-              Оформить поставку<Icon name="arrow" size={14} />
-            </a>
-          )}
-        </>
-      )}>
+      showDemoNote={false} onPendingChange={onPendingChange}
+      success={product => <p>Продукт «{product.name}» добавлен.</p>}>
       {(_values, field) => (
         <>
           <WarehouseField field={field('name')} label="Название">
@@ -74,14 +65,6 @@ function ProductForm({ model, onCreated, onPendingChange, embedded = false }) {
         </>
       )}
     </WarehouseForm>
-  );
-}
-
-export function NewProduct({ model, title }) {
-  return (
-    <FormPage model={model} title={title}>
-      {() => <ProductForm model={model} />}
-    </FormPage>
   );
 }
 
@@ -144,7 +127,7 @@ function DeliveryForm({ model, data, initialValues, draft, onPendingChange }) {
   );
 }
 
-function DeliveryForms({ model, data, productId }) {
+function DeliveryForms({ model, data, productId, startWithProduct, animateProductEntry = false }) {
   const initialValues = {
     productId: data.products.some(product => product.id === productId) ? String(productId) : '',
     quantity: '',
@@ -153,7 +136,9 @@ function DeliveryForms({ model, data, productId }) {
   };
   const draft = useState(initialValues);
   const [, setDraft] = draft;
-  const [selection, setSelection] = useState(null);
+  const [selection, setSelection] = useState(() => startWithProduct
+    ? { form: 'product', animate: animateProductEntry, opening: true }
+    : null);
   const [completedSwitch, setCompletedSwitch] = useState(null);
   const [pending, setPending] = useState(false);
   const activeForm = selection?.form ?? 'delivery';
@@ -161,18 +146,22 @@ function DeliveryForms({ model, data, productId }) {
   const sliding = selection?.animate && selection !== completedSwitch;
   const id = useId();
   const formsRef = useRef(null);
+  const glassRef = useRef(null);
   const deliveryHeading = useRef(null);
   const productHeading = useRef(null);
 
   useEffect(() => {
-    if (!selection || selection.animate) return;
+    if (!selection || selection.animate || selection.opening) return;
     (addingProduct ? productHeading : deliveryHeading).current?.focus();
   }, [selection, addingProduct]);
 
   useLayoutEffect(() => {
     if (!selection?.animate) return;
     const slide = formsRef.current?.getAnimations?.().find(animation => animation.transitionProperty === 'transform');
-    if (!slide) {
+    const transition = slide ?? (selection.opening
+      ? glassRef.current?.getAnimations?.().find(animation => animation.transitionProperty === 'clip-path')
+      : undefined);
+    if (!transition) {
       setCompletedSwitch(selection);
       return;
     }
@@ -182,7 +171,7 @@ function DeliveryForms({ model, data, productId }) {
       if (current) setCompletedSwitch(selection);
     }
 
-    slide.finished.then(finish, finish);
+    transition.finished.then(finish, finish);
     return () => { current = false; };
   }, [selection]);
 
@@ -197,9 +186,10 @@ function DeliveryForms({ model, data, productId }) {
   return (
     <>
       <div className="delivery-stage" data-form={activeForm}
-        data-animated={selection?.animate ? '' : undefined} data-sliding={sliding ? '' : undefined}>
+        data-animated={selection?.animate ? '' : undefined} data-sliding={sliding ? '' : undefined}
+        data-entering={sliding && selection.opening ? '' : undefined}>
         <div className="delivery-glass" aria-hidden="true">
-          <div className="delivery-glass-start"><div className="delivery-glass-end" /></div>
+          <div className="delivery-glass-start"><div className="delivery-glass-end" ref={glassRef} /></div>
         </div>
 
         <div className="delivery-switch">
@@ -233,7 +223,7 @@ function DeliveryForms({ model, data, productId }) {
           <section className="delivery-pane" id={id + '-product'} aria-labelledby={id + '-product-title'}
             inert={!addingProduct} aria-hidden={!addingProduct || undefined}>
             <h2 id={id + '-product-title'} ref={productHeading} tabIndex={-1}>Новый продукт</h2>
-            <ProductForm model={model} embedded onPendingChange={setPending}
+            <ProductForm model={model} onPendingChange={setPending}
               onCreated={product => setDraft(values => ({ ...values, productId: String(product.id) }))} />
           </section>
         </div>
@@ -243,10 +233,11 @@ function DeliveryForms({ model, data, productId }) {
   );
 }
 
-export function Deliveries({ model, title, productId }) {
+export function Deliveries({ model, title, productId, startWithProduct, animateProductEntry }) {
   return (
     <FormPage model={model} title={title} surfaceClass="workspace-surface delivery-workspace">
-      {data => <DeliveryForms model={model} data={data} productId={productId} />}
+      {data => <DeliveryForms model={model} data={data} productId={productId}
+        startWithProduct={startWithProduct} animateProductEntry={animateProductEntry} />}
     </FormPage>
   );
 }
