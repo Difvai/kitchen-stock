@@ -6,6 +6,7 @@ import BatchTray from '../components/BatchTray.jsx';
 import BatchCalendar from '../components/BatchCalendar.jsx';
 import OperationIcon from '../components/OperationIcon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
+import './workspace.css';
 import './overview.css';
 
 const operationLabels = { delivery: 'Поставка', writeoff: 'Списание', cook: 'Приготовление' };
@@ -85,7 +86,7 @@ export default function Overview() {
   const batches = data?.batches.filter(batch => batch.quantityRemaining > 0);
 
   return (
-    <div className="overview-page">
+    <div className="workspace-page">
       <PageHeading title="Обзор склада" action={<a className="action-link" href="#/deliveries"><Icon name="plus" />Новая поставка</a>}>
         {data && <p className="snapshot-date"><Icon name="calendar" size={15} /><time dateTime={data.snapshotDate}>{calendarDate(data.snapshotDate, true)}</time></p>}
       </PageHeading>
@@ -95,7 +96,7 @@ export default function Overview() {
           <button type="button" onClick={retry}>Повторить</button>
         </div>
       ) : !data ? <p role="status">Загружаем обзор…</p> : (
-        <div className="overview-grid">
+        <div className="workspace-surface overview-grid">
           <AttentionBatches batches={batches} products={products} snapshotDate={data.snapshotDate} />
           <aside>
             <StockSummary productCount={products.size} batches={batches} />

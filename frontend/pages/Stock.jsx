@@ -4,6 +4,7 @@ import PageHeading from '../components/PageHeading.jsx';
 import { calendarDate, counted, quantity } from '../format.js';
 import { demoImages } from '../mocks/productImages.js';
 import useDemoSnapshot from '../mocks/useDemoSnapshot.js';
+import './workspace.css';
 import './stock.css';
 
 const batchStatus = { valid: 'Годна', expiring: 'Истекает срок', expired: 'Просрочена' };
@@ -85,7 +86,7 @@ function StockList({ stock, batches }) {
   }
 
   return (
-    <section className="stock-list" aria-labelledby="stock-heading">
+    <section className="workspace-surface stock-list" aria-labelledby="stock-heading">
       <h2 id="stock-heading">Остатки по продуктам <span className="count data-value">{stock.length}</span></h2>
       {stock.length === 0 ? <p className="empty-note">На складе пока нет продуктов.</p> : (
         <>
@@ -105,7 +106,7 @@ function StockList({ stock, batches }) {
 export default function Stock() {
   const { data, failed, retry } = useDemoSnapshot();
   return (
-    <div className="stock-page">
+    <div className="workspace-page stock-page">
       <PageHeading title="Склад">
         {data && <p className="snapshot-date"><Icon name="calendar" size={15} />
           <time dateTime={data.snapshotDate}>{calendarDate(data.snapshotDate, true)}</time>
