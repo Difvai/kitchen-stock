@@ -20,10 +20,12 @@ export function WarehouseField({ label, field, hint, children }) {
 }
 
 export default function WarehouseForm({
-  initialValues, validate, save, complete, submitLabel, pendingLabel, success, empty, children
+  initialValues, draft, validate, save, complete, submitLabel, pendingLabel,
+  success, empty, secondaryAction, children
 }) {
   const prefix = useId();
-  const [values, setValues] = useState(initialValues);
+  const localDraft = useState(initialValues);
+  const [values, setValues] = draft ?? localDraft;
   const [validateFields, setValidateFields] = useState(false);
   const [submission, setSubmission] = useState(null);
   const inFlight = useRef(false);
@@ -88,9 +90,12 @@ export default function WarehouseForm({
           <fieldset className="warehouse-fields" disabled={pending}>
             {children(values, field)}
           </fieldset>
-          <button className="action-link warehouse-submit" type="submit" aria-disabled={pending}>
-            {pending ? pendingLabel : submitLabel}
-          </button>
+          <div className="warehouse-actions">
+            <button className="action-link warehouse-submit" type="submit" aria-disabled={pending}>
+              {pending ? pendingLabel : submitLabel}
+            </button>
+            {secondaryAction?.(pending)}
+          </div>
         </>
       )}
       <div className="warehouse-feedback">

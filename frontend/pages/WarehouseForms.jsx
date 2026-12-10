@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
 import WarehouseForm, { WarehouseField } from '../components/WarehouseForm.jsx';
@@ -7,11 +7,11 @@ import { batchStatus, isCalendarDate, isPositiveInteger, unitNames } from '../wa
 import './workspace.css';
 import './warehouse-forms.css';
 
-function FormPage({ model, title, children }) {
+function FormPage({ model, title, titleRef, surfaceClass = 'workspace-surface warehouse-surface', children }) {
   const { data, failed, retry } = model;
   return (
     <div className="workspace-page">
-      <PageHeading title={title} action={
+      <PageHeading title={title} titleRef={titleRef} action={
         <a className="text-link warehouse-stock-link" href="#/stock">На склад<Icon name="arrow" size={14} /></a>
       } />
       {failed ? (
@@ -20,7 +20,7 @@ function FormPage({ model, title, children }) {
           <button type="button" onClick={retry}>Повторить</button>
         </div>
       ) : !data ? <p role="status">Загружаем данные склада…</p> : (
-        <div className="workspace-surface warehouse-surface">{children(data)}</div>
+        <div className={surfaceClass}>{children(data)}</div>
       )}
     </div>
   );
@@ -37,42 +37,59 @@ function numberOfUnits(value) {
   return isPositiveInteger(Number(value));
 }
 
+function ProductForm({ model, onCreated, onAddDelivery }) {
+  async function save(values) {
+    const product = await model.save('createProduct', { name: values.name.trim(), unit: values.unit });
+    onCreated?.(product);
+    return product;
+  }
+
+  return (
+    <WarehouseForm initialValues={{ name: '', unit: '' }} validate={validateProduct} save={save}
+      submitLabel="Добавить продукт" pendingLabel="Добавляем продукт…"
+      secondaryAction={onAddDelivery && (pending => (
+        <button className="text-link warehouse-form-switch warehouse-back-to-delivery"
+          type="button" onClick={onAddDelivery} disabled={pending}>
+          <Icon name="arrow" size={14} />Добавить поставку
+        </button>
+      ))}
+      success={product => (
+        <>
+          <p>Продукт «{product.name}» добавлен.</p>
+          {!onAddDelivery && (
+            <a className="text-link" href={'#/deliveries?product=' + product.id}>
+              Оформить поставку<Icon name="arrow" size={14} />
+            </a>
+          )}
+        </>
+      )}>
+      {(_values, field) => (
+        <>
+          <WarehouseField field={field('name')} label="Название">
+            <input type="text" />
+          </WarehouseField>
+          <WarehouseField field={field('unit')} label="Единица измерения"
+            hint="В этой единице будут учитываться поставки и списания продукта.">
+            <select>
+              <option value="">Выберите единицу</option>
+              {Object.entries(unitNames).map(([unit, label]) => <option key={unit} value={unit}>{label}</option>)}
+            </select>
+          </WarehouseField>
+        </>
+      )}
+    </WarehouseForm>
+  );
+}
+
 export function NewProduct({ model, title }) {
   return (
     <FormPage model={model} title={title}>
-      {() => (
-        <WarehouseForm initialValues={{ name: '', unit: '' }} validate={validateProduct}
-          save={values => model.save('createProduct', { name: values.name.trim(), unit: values.unit })}
-          submitLabel="Добавить продукт" pendingLabel="Добавляем продукт…"
-          success={product => (
-            <>
-              <p>Продукт «{product.name}» добавлен.</p>
-              <a className="text-link" href={'#/deliveries?product=' + product.id}>
-                Оформить поставку<Icon name="arrow" size={14} />
-              </a>
-            </>
-          )}>
-          {(_values, field) => (
-            <>
-              <WarehouseField field={field('name')} label="Название">
-                <input type="text" />
-              </WarehouseField>
-              <WarehouseField field={field('unit')} label="Единица измерения"
-                hint="В этой единице будут учитываться поставки и списания продукта.">
-                <select>
-                  <option value="">Выберите единицу</option>
-                  {Object.entries(unitNames).map(([unit, label]) => <option key={unit} value={unit}>{label}</option>)}
-                </select>
-              </WarehouseField>
-            </>
-          )}
-        </WarehouseForm>
-      )}
+      {() => <ProductForm model={model} />}
     </FormPage>
   );
 }
 
-function DeliveryForm({ model, data, productId }) {
+function DeliveryForm({ model, data, initialValues, draft, onAddProduct }) {
   const products = [...data.products].sort((a, b) => a.name.localeCompare(b.name, 'ru') || a.id - b.id);
 
   function validate(values) {
@@ -88,12 +105,7 @@ function DeliveryForm({ model, data, productId }) {
   }
 
   return (
-    <WarehouseForm initialValues={{
-      productId: products.some(product => product.id === productId) ? String(productId) : '',
-      quantity: '',
-      receivedDate: data.snapshotDate,
-      expiryDate: ''
-    }} validate={validate}
+    <WarehouseForm initialValues={initialValues} draft={draft} validate={validate}
       save={values => model.save('createDelivery', {
         ...values, productId: Number(values.productId), quantity: Number(values.quantity)
       })}
@@ -102,7 +114,9 @@ function DeliveryForm({ model, data, productId }) {
       empty={products.length === 0 && (
         <div className="warehouse-empty">
           <p>Чтобы зарегистрировать поставку, добавьте продукт.</p>
-          <a className="action-link" href="#/stock/new">Добавить продукт</a>
+          <button className="action-link warehouse-submit" type="button" onClick={onAddProduct}>
+            <Icon name="plus" />Добавить продукт
+          </button>
         </div>
       )}
       success={batch => (
@@ -121,7 +135,9 @@ function DeliveryForm({ model, data, productId }) {
                   ))}
                 </select>
               </WarehouseField>
-              <a className="text-link" href="#/stock/new"><Icon name="plus" size={14} />Добавить продукт</a>
+              <button className="text-link warehouse-form-switch" type="button" onClick={onAddProduct}>
+                <Icon name="plus" size={14} />Добавить продукт
+              </button>
             </div>
             <div className="warehouse-amount">
               <WarehouseField field={field('quantity')} label={product ? 'Количество, ' + unitLabel(product.unit) : 'Количество'}>
@@ -143,10 +159,54 @@ function DeliveryForm({ model, data, productId }) {
   );
 }
 
-export function Deliveries({ model, title, productId }) {
+function DeliveryForms({ model, data, productId, activeForm, animate, onAddProduct, onAddDelivery }) {
+  const initialValues = {
+    productId: data.products.some(product => product.id === productId) ? String(productId) : '',
+    quantity: '',
+    receivedDate: data.snapshotDate,
+    expiryDate: ''
+  };
+  const draft = useState(initialValues);
+  const [, setDraft] = draft;
+
   return (
-    <FormPage model={model} title={title}>
-      {data => <DeliveryForm model={model} data={data} productId={productId} />}
+    <div className="workspace-surface warehouse-surface delivery-surface" data-form={activeForm}
+      data-animated={animate ? '' : undefined}>
+      <div className="delivery-pane" hidden={activeForm !== 'delivery'}>
+        <DeliveryForm model={model} data={data} initialValues={initialValues} draft={draft} onAddProduct={onAddProduct} />
+      </div>
+      <div className="delivery-pane" hidden={activeForm !== 'product'}>
+        <ProductForm model={model} onAddDelivery={onAddDelivery}
+          onCreated={product => setDraft(values => ({ ...values, productId: String(product.id) }))} />
+      </div>
+    </div>
+  );
+}
+
+export function Deliveries({ model, title, productId }) {
+  const [selection, setSelection] = useState(null);
+  const titleRef = useRef(null);
+  const activeForm = selection?.form ?? 'delivery';
+  const heading = activeForm === 'product' ? 'Новый продукт' : title;
+
+  useEffect(() => {
+    if (!selection) return;
+    document.title = heading + ' · KitchenStock';
+    titleRef.current?.focus();
+  }, [selection, heading]);
+
+  function switchForm(form, event) {
+    setSelection({ form, animate: event.detail > 0 });
+  }
+
+  return (
+    <FormPage model={model} title={heading} titleRef={titleRef} surfaceClass="delivery-track">
+      {data => (
+        <DeliveryForms model={model} data={data} productId={productId} activeForm={activeForm}
+          animate={selection?.animate}
+          onAddProduct={event => switchForm('product', event)}
+          onAddDelivery={event => switchForm('delivery', event)} />
+      )}
     </FormPage>
   );
 }
