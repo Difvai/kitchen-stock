@@ -31,19 +31,46 @@
 .status-expired { color: #f1a697; }
 .status-expiring { color: #e4c78c; }
 
-.stock-summary { background: #2d322c; border-radius: 14px; padding: 23px 24px 21px; }
+.stock-summary {
+  background: #292f2a;
+  background: linear-gradient(155deg, #343d33, #272d28 65%);
+  background: linear-gradient(155deg in oklab, #343d33, #272d28 65%);
+  border: 1px solid #424b40;
+  border-radius: 14px;
+  padding: 23px 24px 21px;
+}
 .stock-summary p { color: #bdc5b8; font-size: 14px; margin-top: 5px; }
-.batch-tray { display: block; width: 100%; margin: 16px 0 3px; overflow: visible; }
-.tray-valid { --paper: #d1dfbd; --ticket-ink: #3a523b; --ticket-edge: #8d9f7e; }
-.tray-expiring { --paper: #efdab0; --ticket-ink: #614d2a; --ticket-edge: #ad966d; }
-.tray-expired { --paper: #ecc2ae; --ticket-ink: #6a4639; --ticket-edge: #b38a77; }
-.tray-ticket { fill: var(--paper); stroke: var(--ticket-edge); stroke-linejoin: round; }
+.batch-tray {
+  display: block; width: 100%; margin: 18px 0 6px; overflow: visible;
+  filter: drop-shadow(0 2px 1px rgb(11 16 13 / .55)) drop-shadow(0 7px 7px rgb(11 16 13 / .26));
+}
+.tray-valid { --paper: #d7e4c6; --paper-layer: #bdcea8; --ticket-ink: #30402c; --ticket-edge: #879a76; }
+.tray-expiring { --paper: #f2deb5; --paper-layer: #d9bf92; --ticket-ink: #58421e; --ticket-edge: #a68a5d; }
+.tray-expired { --paper: #f2c8b7; --paper-layer: #d8a996; --ticket-ink: #5e372c; --ticket-edge: #ad7d69; }
+.tray-frame { stroke: #637266; stroke-linejoin: round; }
+.tray-rim { stroke: #a0afa2; stroke-linecap: round; }
+.tray-seam { stroke: #253029; stroke-linecap: round; }
+.tray-slot { fill: var(--paper-layer); stroke: #27322b; stroke-width: .8; }
+.tray-ticket { fill: var(--paper-layer); stroke: var(--ticket-edge); stroke-linejoin: round; }
+.tray-ticket-front { fill: var(--paper); }
+.tray-ticket-fold { fill: var(--paper-layer); stroke: var(--ticket-edge); stroke-width: .6; stroke-linejoin: round; }
+.tray-ticket-mark { stroke: var(--ticket-ink); }
+.tray-ticket-date { fill: var(--ticket-ink); font-size: 9px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tray-ticket-rule { stroke: var(--ticket-edge); stroke-width: .75; }
 .tray-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-inline: 1% 7%; text-align: center; }
 .tray-legend div { display: flex; flex-direction: column-reverse; align-items: center; }
 .tray-legend dt { color: #c9cfc2; font-size: 13px; overflow-wrap: anywhere; }
 .tray-legend dd { color: var(--paper); font-size: clamp(24px, 2.1vw, 31px); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; max-width: 100%; }
 .stock-summary .tray-scale { margin-top: 12px; }
 .tray-date-description { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (forced-colors: active) {
+  .stock-summary { border-color: CanvasText; }
+  .batch-tray { filter: none; }
+  .batch-tray :is(.tray-frame, .tray-ticket, .tray-ticket-fold, .tray-slot) { fill: Canvas; stroke: CanvasText; }
+  .batch-tray :is(.tray-ticket-mark, .tray-ticket-rule, .tray-rim, .tray-seam) { stroke: CanvasText; }
+  .batch-tray .tray-ticket-date { fill: CanvasText; }
+  .tray-legend :is(dt, dd) { color: CanvasText; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .tray-stack { transform-box: fill-box; transform-origin: center bottom; animation: file-tickets 360ms cubic-bezier(.22, 1, .36, 1) var(--settle-delay) backwards; }
   @keyframes file-tickets { from { transform: perspective(350px) translateY(-9px) rotateX(-19deg); } }

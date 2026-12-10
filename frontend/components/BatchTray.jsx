@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { calendarDate, counted } from '../format.js';
 
 const pocketCapacity = 20;
@@ -18,16 +18,19 @@ function Pocket({ status, index, count, nearestExpiry, scale }) {
           const depth = tickets - i - 1;
           return (
             <g key={depth} transform={`translate(${depth * 1.65} ${-depth * 1.9})`}>
-              <path className="tray-ticket" d="M2 91 8 47q.4-3 3.5-3h62l8 7-5 40Z" />
+              <path className={depth === 0 ? 'tray-ticket tray-ticket-front' : 'tray-ticket'}
+                d="M2 91 8 47q.4-3 3.5-3h62l8 7-5 40Z" />
               {depth === 0 && <>
-                <path d="m73 45-1 7h8" fill="none" stroke="var(--ticket-edge)" />
-                <circle cx="23" cy="61" r="7" fill="none" stroke="var(--ticket-ink)" />
-                <path d={marks[status]} transform="translate(19 61)" fill="none"
-                  stroke="var(--ticket-ink)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                <text x="33" y="64" fill="var(--ticket-ink)" fontSize="8.5" fontWeight="650">
+                <path className="tray-ticket-fold" d="m73.5 44-1 8h9Z" />
+                <g className="tray-ticket-mark" fill="none">
+                  <circle cx="21" cy="61" r="6.5" />
+                  <path d={marks[status]} transform="translate(17 61)"
+                    strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </g>
+                <text className="tray-ticket-date" x="30" y="64">
                   до {calendarDate(nearestExpiry)}
                 </text>
-                <path d="M14 74h50m-50 4h29" fill="none" stroke="var(--ticket-edge)" />
+                <path className="tray-ticket-rule" d="M14 75h55m-55 4h29" fill="none" />
               </>}
             </g>
           );
@@ -38,6 +41,7 @@ function Pocket({ status, index, count, nearestExpiry, scale }) {
 }
 
 export default function BatchTray({ batches }) {
+  const id = useId();
   const groups = Object.entries(statusNames).map(([status, name]) => {
     const matching = batches.filter(batch => batch.status === status);
     const nearestExpiry = matching.reduce((first, { expiryDate }) =>
@@ -49,29 +53,33 @@ export default function BatchTray({ batches }) {
     <>
       <svg className="batch-tray" viewBox="0 0 346 119" aria-hidden="true">
         <defs>
-          <linearGradient id="tray-floor" x2="0" y2="1" gradientUnits="objectBoundingBox">
-            <stop stopColor="#383f36" /><stop offset="1" stopColor="#1f241f" />
+          <linearGradient id={id + '-floor'} x2="0" y2="1">
+            <stop stopColor="#303a33" /><stop offset="1" stopColor="#131b17" />
           </linearGradient>
-          <linearGradient id="tray-front" x2=".12" y2="1" gradientUnits="objectBoundingBox">
-            <stop stopColor="#84907d" /><stop offset=".18" stopColor="#626e5e" />
-            <stop offset="1" stopColor="#495345" />
+          <linearGradient id={id + '-front'} x2="0" y2="1">
+            <stop stopColor="#697669" /><stop offset=".16" stopColor="#49564c" />
+            <stop offset="1" stopColor="#303b34" />
+          </linearGradient>
+          <linearGradient id={id + '-side'} x2=".85" y2="1">
+            <stop stopColor="#555f55" /><stop offset="1" stopColor="#27332c" />
           </linearGradient>
         </defs>
-        <path d="M9 85 48 39h287L302 85Z" fill="url(#tray-floor)" stroke="#879180" strokeWidth="2" />
-        <path d="m10 85 4-1 36-40-2-5Z" fill="#667060" />
-        <path d="M106 86 144 42m62 44 38-44" fill="none" stroke="#737d6d" strokeWidth="2" />
+        <path className="tray-frame" d="M9 85 48 39h287L302 85Z" fill={`url(#${id}-floor)`} />
+        <path className="tray-rim" d="M14 84 50 42h280M106 85l37-43m63 43 37-43" fill="none" />
         {groups.map((group, index) => <Pocket key={group.status} {...group} index={index} scale={scale} />)}
-        <path d="M302 85 335 39v19l-33 47Z" fill="#424c40" stroke="#747e6e" strokeLinejoin="round" />
-        <path d="M9 85h293v18q0 3-3 3H13q-4 0-4-4Z" fill="url(#tray-front)" />
-        <path d="M10 85h291" fill="none" stroke="#b3bbaa" strokeWidth="1.5" />
-        {[57, 157, 257].map(x => <rect key={x} x={x - 11} y="93" width="22" height="3" rx="1.5" fill="#343e33" />)}
+        <path className="tray-frame" d="M302 85 335 39v19l-33 47Z" fill={`url(#${id}-side)`} />
+        <path className="tray-frame" d="M9 85h293v18q0 3-3 3H13q-4 0-4-4Z" fill={`url(#${id}-front)`} />
+        <path className="tray-rim" d="M11 86h289m4-1 29-41" fill="none" />
+        <path className="tray-seam" d="M17 102h276M109 87v17m97-17v17" fill="none" />
+        {groups.map(({ status }, i) => <rect key={status} className={`tray-slot tray-${status}`}
+          x={48 + i * 100} y="94" width="19" height="3" rx="1.5" />)}
       </svg>
       <dl className="tray-legend">{groups.map(group => (
         <div key={group.status} className={'tray-' + group.status}>
           <dt>{group.name}</dt>
           <dd className="data-value">
             {group.count.toLocaleString('ru-RU')}
-            {group.nearestExpiry && <span className="tray-date-description">. Ближайший срок годности {group.nearestExpiry}</span>}
+            {group.nearestExpiry && <span className="tray-date-description">. Ближайший срок годности {calendarDate(group.nearestExpiry, true)}</span>}
           </dd>
         </div>
       ))}</dl>
