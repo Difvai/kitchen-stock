@@ -1,9 +1,9 @@
 import React from 'react';
 import useDemoSnapshot from '../mocks/useDemoSnapshot.js';
-import { demoImages } from '../mocks/productImages.js';
 import { calendarDate, counted, quantity } from '../format.js';
 import Icon from '../components/Icon.jsx';
 import BatchTray from '../components/BatchTray.jsx';
+import BatchCalendar from '../components/BatchCalendar.jsx';
 import OperationIcon from '../components/OperationIcon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
 import './overview.css';
@@ -19,34 +19,16 @@ function SectionHeading({ title, count, href, link }) {
   );
 }
 
-function AttentionBatches({ batches, products }) {
+function AttentionBatches({ batches, products, snapshotDate }) {
   const attention = batches
     .filter(batch => batch.status === 'expired' || batch.status === 'expiring')
-    .sort((a, b) => a.expiryDate.localeCompare(b.expiryDate) || a.id - b.id);
+    .sort((a, b) => a.expiryDate.localeCompare(b.expiryDate) || a.status.localeCompare(b.status) || a.id - b.id);
 
   return (
     <section className="attention">
       <SectionHeading title="Партии на контроле" count={attention.length} href="#/stock" link="На склад" />
       {attention.length === 0 ? <p className="empty-note">Партий с предупреждениями нет.</p> : (
-        <table aria-label="Партии на контроле">
-          <thead><tr><th scope="col">Продукт</th><th scope="col">Остаток</th><th scope="col">Годен до</th></tr></thead>
-          <tbody>{attention.map(batch => {
-            const product = products.get(batch.productId);
-            const image = demoImages[batch.productId];
-            return (
-              <tr key={batch.id}>
-                <td><div className="product">
-                  {image && <img src={image} alt="" width="47" height="47" />}
-                  <div><strong>{product?.name ?? ('Продукт № ' + batch.productId)}</strong><small>Партия <span className="identifier">№ {batch.id}</span></small></div>
-                </div></td>
-                <td className="data-value">{quantity(batch.quantityRemaining, product?.unit)}</td>
-                <td><time dateTime={batch.expiryDate}>{calendarDate(batch.expiryDate)}</time>
-                  <small className={'status-' + batch.status}>{batch.status === 'expired' ? 'Просрочена' : 'Истекает'}</small>
-                </td>
-              </tr>
-            );
-          })}</tbody>
-        </table>
+        <BatchCalendar batches={attention} products={products} snapshotDate={snapshotDate} />
       )}
     </section>
   );
@@ -114,7 +96,7 @@ export default function Overview() {
         </div>
       ) : !data ? <p role="status">Загружаем обзор…</p> : (
         <div className="overview-grid">
-          <AttentionBatches batches={batches} products={products} />
+          <AttentionBatches batches={batches} products={products} snapshotDate={data.snapshotDate} />
           <aside>
             <StockSummary productCount={products.size} batches={batches} />
             <RecentOperations operations={data.operations} products={products} dishes={data.dishes} timeZone={data.timeZone} />

@@ -7,7 +7,8 @@ const paths = {
   box: 'm3 7 9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10',
   arrow: 'M5 12h14m-5-5 5 5-5 5',
   plus: 'M12 5v14M5 12h14',
-  calendar: 'M4 6h16v15H4z M8 3v6m8-6v6M4 11h16'
+  calendar: 'M4 6h16v15H4z M8 3v6m8-6v6M4 11h16',
+  clock: 'M12 7v5l3 2 M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z'
 };
 
 export default function Icon({ name, size = 16 }) {

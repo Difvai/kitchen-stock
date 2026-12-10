@@ -1,4 +1,4 @@
-.snapshot-date, .section-heading, .product, .recent li {
+.snapshot-date, .section-heading, .recent li {
   display: flex;
   align-items: center;
 }
@@ -15,19 +15,7 @@
 .section-heading { gap: 12px; justify-content: space-between; }
 .section-heading a { flex-shrink: 0; }
 .count { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; min-width: 22px; height: 22px; padding-inline: 4px; margin-left: 3px; border: 1px solid var(--line); border-radius: 20px; font-size: 12px; font-weight: 500; letter-spacing: 0; }
-.attention table { width: 100%; margin-top: 22px; border-collapse: collapse; text-align: left; }
-.attention th { padding: 6px 0; background: #2b2e2a; font-size: 14px; color: var(--muted); font-weight: 500; }
-.attention th:first-child { padding-left: 10px; border-radius: 4px 0 0 4px; }
-.attention th:last-child { padding-right: 10px; border-radius: 0 4px 4px 0; }
-.attention td { padding: 11px 0; }
-.attention td:last-child { padding-right: 10px; }
-.attention :is(th, td):not(:first-child) { padding-left: 8px; text-align: right; }
-.attention td:last-child { white-space: nowrap; }
-.attention small { display: block; font-size: 12px; }
-.product { gap: 13px; overflow-wrap: anywhere; }
-.product img { flex: none; border-radius: 8px; }
-.product strong { font-size: 17px; font-weight: 560; letter-spacing: -.015em; }
-.product small, .recent small, .recent time { color: var(--muted); }
+.recent small, .recent time { color: var(--muted); }
 .status-expired { color: #f1a697; }
 .status-expiring { color: #e4c78c; }
 
@@ -94,24 +82,15 @@
 }
 @media (max-width: 830px) {
   .overview-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
-  .product { gap: 8px; }
-  .product img { width: 37px; height: 37px; }
-  .product strong { font-size: 15px; }
 }
 @media (max-width: 740px) {
   .overview-grid { display: block; }
   .overview-grid aside { margin-top: 20px; }
   .snapshot-date { font-size: 12px; margin-top: 6px; }
   .count { min-width: 19px; height: 19px; margin-left: 2px; }
-  .attention table { margin-top: 16px; }
-  .attention td { padding-block: 10px; font-size: 14px; }
 }
 @media (max-width: 420px) {
-  .product { gap: 6px; }
-  .product img { width: 32px; height: 32px; }
   .section-heading { gap: 4px; }
 }
 @media (max-width: 360px) {
-  .product img { width: 27px; height: 27px; }
-  .product strong { font-size: 13px; }
 }
