@@ -1,7 +1,7 @@
 export const sections = [
   { id: 'overview', label: 'Обзор', title: 'Обзор склада' },
   { id: 'stock', label: 'Склад' },
-  { id: 'deliveries', label: 'Поставки', title: 'Новая поставка' },
+  { id: 'deliveries', label: 'Поставки' },
   { id: 'writeoffs', label: 'Списания', title: 'Ручное списание' },
   { id: 'dishes', label: 'Блюда', description: 'Здесь появятся блюда и рецептуры кафе.' },
   { id: 'history', label: 'История', description: 'Здесь появится история поставок, списаний и приготовлений.' }

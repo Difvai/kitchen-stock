@@ -1,17 +1,18 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
-import WarehouseForm, { WarehouseField } from '../components/WarehouseForm.jsx';
+import WarehouseForm, { WarehouseDemoNote, WarehouseField } from '../components/WarehouseForm.jsx';
 import { calendarDate, quantity, unitLabel } from '../format.js';
 import { batchStatus, isCalendarDate, isPositiveInteger, unitNames } from '../warehouseInput.js';
 import './workspace.css';
 import './warehouse-forms.css';
+import './delivery-workspace.css';
 
-function FormPage({ model, title, titleRef, surfaceClass = 'workspace-surface warehouse-surface', children }) {
+function FormPage({ model, title, surfaceClass = 'workspace-surface warehouse-surface', children }) {
   const { data, failed, retry } = model;
   return (
     <div className="workspace-page">
-      <PageHeading title={title} titleRef={titleRef} action={
+      <PageHeading title={title} action={
         <a className="text-link warehouse-stock-link" href="#/stock">На склад<Icon name="arrow" size={14} /></a>
       } />
       {failed ? (
@@ -37,7 +38,7 @@ function numberOfUnits(value) {
   return isPositiveInteger(Number(value));
 }
 
-function ProductForm({ model, onCreated, onAddDelivery }) {
+function ProductForm({ model, onCreated, onPendingChange, embedded = false }) {
   async function save(values) {
     const product = await model.save('createProduct', { name: values.name.trim(), unit: values.unit });
     onCreated?.(product);
@@ -47,16 +48,11 @@ function ProductForm({ model, onCreated, onAddDelivery }) {
   return (
     <WarehouseForm initialValues={{ name: '', unit: '' }} validate={validateProduct} save={save}
       submitLabel="Добавить продукт" pendingLabel="Добавляем продукт…"
-      secondaryAction={onAddDelivery && (pending => (
-        <button className="text-link warehouse-form-switch warehouse-back-to-delivery"
-          type="button" onClick={onAddDelivery} disabled={pending}>
-          <Icon name="arrow" size={14} />Добавить поставку
-        </button>
-      ))}
+      showDemoNote={!embedded} onPendingChange={onPendingChange}
       success={product => (
         <>
           <p>Продукт «{product.name}» добавлен.</p>
-          {!onAddDelivery && (
+          {!embedded && (
             <a className="text-link" href={'#/deliveries?product=' + product.id}>
               Оформить поставку<Icon name="arrow" size={14} />
             </a>
@@ -89,7 +85,7 @@ export function NewProduct({ model, title }) {
   );
 }
 
-function DeliveryForm({ model, data, initialValues, draft, onAddProduct }) {
+function DeliveryForm({ model, data, initialValues, draft, onPendingChange }) {
   const products = [...data.products].sort((a, b) => a.name.localeCompare(b.name, 'ru') || a.id - b.id);
 
   function validate(values) {
@@ -111,14 +107,8 @@ function DeliveryForm({ model, data, initialValues, draft, onAddProduct }) {
       })}
       complete={values => ({ ...values, quantity: '', expiryDate: '' })}
       submitLabel="Зарегистрировать поставку" pendingLabel="Регистрируем поставку…"
-      empty={products.length === 0 && (
-        <div className="warehouse-empty">
-          <p>Чтобы зарегистрировать поставку, добавьте продукт.</p>
-          <button className="action-link warehouse-submit" type="button" onClick={onAddProduct}>
-            <Icon name="plus" />Добавить продукт
-          </button>
-        </div>
-      )}
+      showDemoNote={false} onPendingChange={onPendingChange}
+      empty={products.length === 0 && <p>Чтобы зарегистрировать поставку, добавьте продукт.</p>}
       success={batch => (
         <p>Поставка зарегистрирована. Добавлена партия <span className="identifier">№ {batch.id}</span>.</p>
       )}>
@@ -126,19 +116,14 @@ function DeliveryForm({ model, data, initialValues, draft, onAddProduct }) {
         const product = products.find(row => row.id === Number(values.productId));
         return (
           <>
-            <div className="warehouse-product">
-              <WarehouseField field={field('productId')} label="Продукт">
-                <select>
-                  <option value="">Выберите продукт</option>
-                  {products.map(row => (
-                    <option key={row.id} value={row.id}>{row.name} ({unitLabel(row.unit)})</option>
-                  ))}
-                </select>
-              </WarehouseField>
-              <button className="text-link warehouse-form-switch" type="button" onClick={onAddProduct}>
-                <Icon name="plus" size={14} />Добавить продукт
-              </button>
-            </div>
+            <WarehouseField field={field('productId')} label="Продукт">
+              <select>
+                <option value="">Выберите продукт</option>
+                {products.map(row => (
+                  <option key={row.id} value={row.id}>{row.name} ({unitLabel(row.unit)})</option>
+                ))}
+              </select>
+            </WarehouseField>
             <div className="warehouse-amount">
               <WarehouseField field={field('quantity')} label={product ? 'Количество, ' + unitLabel(product.unit) : 'Количество'}>
                 <input className="data-value" type="number" inputMode="numeric" min="1" step="1" />
@@ -159,7 +144,7 @@ function DeliveryForm({ model, data, initialValues, draft, onAddProduct }) {
   );
 }
 
-function DeliveryForms({ model, data, productId, activeForm, animate, onAddProduct, onAddDelivery }) {
+function DeliveryForms({ model, data, productId }) {
   const initialValues = {
     productId: data.products.some(product => product.id === productId) ? String(productId) : '',
     quantity: '',
@@ -168,45 +153,100 @@ function DeliveryForms({ model, data, productId, activeForm, animate, onAddProdu
   };
   const draft = useState(initialValues);
   const [, setDraft] = draft;
+  const [selection, setSelection] = useState(null);
+  const [completedSwitch, setCompletedSwitch] = useState(null);
+  const [pending, setPending] = useState(false);
+  const activeForm = selection?.form ?? 'delivery';
+  const addingProduct = activeForm === 'product';
+  const sliding = selection?.animate && selection !== completedSwitch;
+  const id = useId();
+  const formsRef = useRef(null);
+  const deliveryHeading = useRef(null);
+  const productHeading = useRef(null);
+
+  useEffect(() => {
+    if (!selection || selection.animate) return;
+    (addingProduct ? productHeading : deliveryHeading).current?.focus();
+  }, [selection, addingProduct]);
+
+  useLayoutEffect(() => {
+    if (!selection?.animate) return;
+    const slide = formsRef.current?.getAnimations?.().find(animation => animation.transitionProperty === 'transform');
+    if (!slide) {
+      setCompletedSwitch(selection);
+      return;
+    }
+
+    let current = true;
+    function finish() {
+      if (current) setCompletedSwitch(selection);
+    }
+
+    slide.finished.then(finish, finish);
+    return () => { current = false; };
+  }, [selection]);
+
+  function switchForm(event) {
+    const animate = event.detail > 0;
+    setSelection(previous => ({
+      form: previous?.form === 'product' ? 'delivery' : 'product',
+      animate
+    }));
+  }
 
   return (
-    <div className="workspace-surface warehouse-surface delivery-surface" data-form={activeForm}
-      data-animated={animate ? '' : undefined}>
-      <div className="delivery-pane" hidden={activeForm !== 'delivery'}>
-        <DeliveryForm model={model} data={data} initialValues={initialValues} draft={draft} onAddProduct={onAddProduct} />
+    <>
+      <div className="delivery-stage" data-form={activeForm}
+        data-animated={selection?.animate ? '' : undefined} data-sliding={sliding ? '' : undefined}>
+        <div className="delivery-glass" aria-hidden="true">
+          <div className="delivery-glass-start"><div className="delivery-glass-end" /></div>
+        </div>
+
+        <div className="delivery-switch">
+          <button className="delivery-switch-button" type="button" onClick={switchForm} disabled={pending}
+            aria-label={addingProduct ? 'Добавить поставку' : 'Добавить продукт'}
+            aria-controls={id + (addingProduct ? '-delivery' : '-product')}
+            aria-describedby={id + (addingProduct ? '-return-note' : '-product-note')}>
+            <span className="delivery-switch-label" aria-hidden="true">
+              <span data-for="delivery">Добавить продукт</span>
+              <span data-for="product">Добавить поставку</span>
+            </span>
+            <Icon name="arrow" size={18} />
+          </button>
+          <p className="delivery-switch-note">
+            <span data-for="delivery" id={id + '-product-note'} aria-hidden={addingProduct}>
+              Новый продукт будет выбран в этой поставке.
+            </span>
+            <span data-for="product" id={id + '-return-note'} aria-hidden={!addingProduct}>
+              Количество и даты останутся в черновике.
+            </span>
+          </p>
+        </div>
+
+        <div className="delivery-forms" ref={formsRef}>
+          <section className="delivery-pane" id={id + '-delivery'} aria-labelledby={id + '-delivery-title'}
+            inert={addingProduct} aria-hidden={addingProduct || undefined}>
+            <h2 id={id + '-delivery-title'} ref={deliveryHeading} tabIndex={-1}>Новая поставка</h2>
+            <DeliveryForm model={model} data={data} initialValues={initialValues} draft={draft}
+              onPendingChange={setPending} />
+          </section>
+          <section className="delivery-pane" id={id + '-product'} aria-labelledby={id + '-product-title'}
+            inert={!addingProduct} aria-hidden={!addingProduct || undefined}>
+            <h2 id={id + '-product-title'} ref={productHeading} tabIndex={-1}>Новый продукт</h2>
+            <ProductForm model={model} embedded onPendingChange={setPending}
+              onCreated={product => setDraft(values => ({ ...values, productId: String(product.id) }))} />
+          </section>
+        </div>
       </div>
-      <div className="delivery-pane" hidden={activeForm !== 'product'}>
-        <ProductForm model={model} onAddDelivery={onAddDelivery}
-          onCreated={product => setDraft(values => ({ ...values, productId: String(product.id) }))} />
-      </div>
-    </div>
+      <WarehouseDemoNote className="warehouse-hint delivery-footer" />
+    </>
   );
 }
 
 export function Deliveries({ model, title, productId }) {
-  const [selection, setSelection] = useState(null);
-  const titleRef = useRef(null);
-  const activeForm = selection?.form ?? 'delivery';
-  const heading = activeForm === 'product' ? 'Новый продукт' : title;
-
-  useEffect(() => {
-    if (!selection) return;
-    document.title = heading + ' · KitchenStock';
-    titleRef.current?.focus();
-  }, [selection, heading]);
-
-  function switchForm(form, event) {
-    setSelection({ form, animate: event.detail > 0 });
-  }
-
   return (
-    <FormPage model={model} title={heading} titleRef={titleRef} surfaceClass="delivery-track">
-      {data => (
-        <DeliveryForms model={model} data={data} productId={productId} activeForm={activeForm}
-          animate={selection?.animate}
-          onAddProduct={event => switchForm('product', event)}
-          onAddDelivery={event => switchForm('delivery', event)} />
-      )}
+    <FormPage model={model} title={title} surfaceClass="workspace-surface delivery-workspace">
+      {data => <DeliveryForms model={model} data={data} productId={productId} />}
     </FormPage>
   );
 }

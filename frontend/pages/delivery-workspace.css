@@ -1,0 +1,268 @@
+.delivery-workspace {
+  container: delivery-workspace / inline-size;
+  padding: 0;
+  --delivery-gutter: clamp(16px, 3cqi, 42px);
+}
+
+.delivery-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  --delivery-slide: cubic-bezier(.77, 0, .175, 1);
+  --delivery-ease-out: cubic-bezier(.23, 1, .32, 1);
+}
+
+.delivery-forms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  inline-size: 200%;
+}
+
+.delivery-stage[data-form="product"] .delivery-forms {
+  transform: translateX(-50%);
+}
+
+.delivery-pane {
+  min-inline-size: 0;
+  padding: clamp(22px, 2.8cqi, 36px) var(--delivery-gutter);
+}
+
+.delivery-pane[inert] {
+  pointer-events: none;
+}
+
+.delivery-pane h2 {
+  width: fit-content;
+  margin-block-end: 20px;
+}
+
+.delivery-pane h2:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.delivery-footer {
+  padding: 13px var(--delivery-gutter) 15px;
+  border-block-start: 1px solid rgb(187 206 181 / .19);
+}
+
+.delivery-glass {
+  display: none;
+}
+
+.delivery-switch {
+  position: relative;
+  z-index: 2;
+  padding: 13px var(--delivery-gutter);
+  border-block-end: 1px solid #566257;
+  background: #39453c;
+}
+
+.delivery-switch-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  max-inline-size: 100%;
+  min-block-size: 48px;
+  padding: 9px 16px;
+  border: 1px solid #9cad98;
+  border-radius: 7px;
+  background: rgb(229 242 222 / .10);
+  color: var(--ink);
+  text-align: start;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.delivery-switch-button svg {
+  flex: none;
+}
+
+.delivery-stage[data-form="product"] .delivery-switch-button svg {
+  transform: rotate(180deg);
+}
+
+.delivery-switch-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.delivery-switch-label, .delivery-switch-note {
+  display: grid;
+}
+
+.delivery-switch-label span, .delivery-switch-note span {
+  grid-area: 1 / 1;
+}
+
+.delivery-switch-note {
+  display: none;
+}
+
+.delivery-stage[data-form="delivery"] [data-for="product"],
+.delivery-stage[data-form="product"] [data-for="delivery"] {
+  opacity: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .delivery-switch-button:not(:disabled):hover {
+    background: rgb(229 242 222 / .19);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .delivery-stage[data-animated] .delivery-forms {
+    transition: transform 280ms var(--delivery-slide);
+  }
+
+  .delivery-stage[data-animated] .delivery-switch-button svg {
+    transition: transform 180ms var(--delivery-ease-out) 55ms;
+  }
+
+  .delivery-stage[data-animated] .delivery-switch-label span,
+  .delivery-stage[data-animated] .delivery-switch-note span {
+    transition: opacity 115ms var(--delivery-ease-out), transform 170ms var(--delivery-ease-out);
+  }
+
+  .delivery-stage[data-form="delivery"][data-animated] [data-for="delivery"],
+  .delivery-stage[data-form="product"][data-animated] [data-for="product"] {
+    transition-delay: 105ms, 85ms;
+  }
+
+  .delivery-stage[data-form="delivery"][data-animated] [data-for="product"] {
+    transform: translateY(5px);
+  }
+
+  .delivery-stage[data-form="product"][data-animated] [data-for="delivery"] {
+    transform: translateY(-5px);
+  }
+}
+
+@container delivery-workspace (width < 52rem) {
+  .delivery-stage:not([data-sliding]) .delivery-pane[inert] {
+    content-visibility: hidden;
+  }
+}
+
+@container delivery-workspace (min-width: 52rem) {
+  .delivery-stage[data-form] .delivery-forms {
+    inline-size: 100%;
+    transform: none;
+    transition: none;
+  }
+
+  .delivery-glass {
+    position: absolute;
+    z-index: 1;
+    inset: 9px;
+    display: block;
+    overflow: clip;
+    border-radius: 12px;
+    pointer-events: none;
+  }
+
+  .delivery-glass-start, .delivery-glass-end {
+    position: absolute;
+    inset: 0;
+  }
+
+  .delivery-glass-start {
+    clip-path: polygon(calc(50% - 11px) 0, 100% 0, 100% 100%, calc(50% + 11px) 100%);
+  }
+
+  .delivery-glass-end {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    border: 1px solid #637765;
+    border-radius: 12px;
+    background:
+      radial-gradient(ellipse at 72% -18%, rgb(175 212 174 / .22), transparent 57%),
+      linear-gradient(147deg, #47584c 0%, #38463d 52%, #2c3831 100%);
+    box-shadow: inset 0 1px rgb(235 248 231 / .16);
+    pointer-events: auto;
+  }
+
+  .delivery-glass-end::before {
+    position: absolute;
+    inset: 0 -18%;
+    background: linear-gradient(113deg, transparent 37%, rgb(219 241 213 / .10) 51%, transparent 65%);
+    content: '';
+    transform: translateX(18%);
+  }
+
+  .delivery-stage[data-form="product"] .delivery-glass-start {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .delivery-stage[data-form="product"] .delivery-glass-end {
+    clip-path: polygon(0 0, calc(50% - 11px) 0, calc(50% + 11px) 100%, 0 100%);
+  }
+
+  .delivery-stage[data-form="product"] .delivery-glass-end::before {
+    transform: translateX(-18%);
+  }
+
+  .delivery-switch {
+    position: absolute;
+    inset-block-start: clamp(120px, 15cqi, 206px);
+    inset-inline-start: 0;
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    inline-size: 50%;
+    padding: 0 var(--delivery-gutter);
+    border: 0;
+    background: transparent;
+    transform: translateX(100%);
+    pointer-events: none;
+  }
+
+  .delivery-stage[data-form="product"] .delivery-switch {
+    transform: none;
+  }
+
+  .delivery-switch-button {
+    pointer-events: auto;
+  }
+
+  .delivery-switch-note {
+    display: grid;
+    max-inline-size: 31ch;
+    color: #e0e9dd;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .delivery-stage[data-animated] .delivery-glass-start,
+    .delivery-stage[data-animated] .delivery-glass-end {
+      transition: clip-path 280ms var(--delivery-slide);
+    }
+
+    /* The leading edge opens first, then the trailing edge uncovers the next form. */
+    .delivery-stage[data-form="product"][data-animated] .delivery-glass-end,
+    .delivery-stage[data-form="delivery"][data-animated] .delivery-glass-start {
+      transition-delay: 140ms;
+    }
+
+    .delivery-stage[data-animated] .delivery-switch,
+    .delivery-stage[data-animated] .delivery-glass-end::before {
+      transition: transform 420ms var(--delivery-slide);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .delivery-glass-end {
+      border-color: CanvasText;
+      background: Canvas;
+    }
+
+    .delivery-glass-end::before {
+      display: none;
+    }
+
+    .delivery-switch-note {
+      color: CanvasText;
+    }
+  }
+}

@@ -19,9 +19,13 @@ export function WarehouseField({ label, field, hint, children }) {
   );
 }
 
+export function WarehouseDemoNote({ className = 'warehouse-hint' }) {
+  return <p className={className}>Демоизменения сбросятся при перезагрузке страницы.</p>;
+}
+
 export default function WarehouseForm({
   initialValues, draft, validate, save, complete, submitLabel, pendingLabel,
-  success, empty, secondaryAction, children
+  success, empty, showDemoNote = true, onPendingChange, children
 }) {
   const prefix = useId();
   const localDraft = useState(initialValues);
@@ -67,6 +71,7 @@ export default function WarehouseForm({
     }
 
     inFlight.current = true;
+    onPendingChange?.(true);
     setValidateFields(false);
     setSubmission({ state: 'pending' });
     try {
@@ -80,6 +85,7 @@ export default function WarehouseForm({
       });
     } finally {
       inFlight.current = false;
+      onPendingChange?.(false);
     }
   }
 
@@ -90,12 +96,9 @@ export default function WarehouseForm({
           <fieldset className="warehouse-fields" disabled={pending}>
             {children(values, field)}
           </fieldset>
-          <div className="warehouse-actions">
-            <button className="action-link warehouse-submit" type="submit" aria-disabled={pending}>
-              {pending ? pendingLabel : submitLabel}
-            </button>
-            {secondaryAction?.(pending)}
-          </div>
+          <button className="action-link warehouse-submit" type="submit" aria-disabled={pending}>
+            {pending ? pendingLabel : submitLabel}
+          </button>
         </>
       )}
       <div className="warehouse-feedback">
@@ -106,7 +109,7 @@ export default function WarehouseForm({
           {submission?.state === 'failed' && submission.message}
         </p>
       </div>
-      <p className="warehouse-hint">Демоизменения сбросятся при перезагрузке страницы.</p>
+      {showDemoNote && <WarehouseDemoNote />}
     </form>
   );
 }

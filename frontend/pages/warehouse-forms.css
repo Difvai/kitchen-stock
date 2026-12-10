@@ -11,7 +11,7 @@
   overflow-wrap: anywhere;
 }
 
-.warehouse-fields, .warehouse-dates, .warehouse-product {
+.warehouse-fields, .warehouse-dates {
   display: grid;
   gap: 17px;
   min-inline-size: 0;
@@ -23,12 +23,7 @@
   border: 0;
 }
 
-.warehouse-product {
-  gap: 4px;
-}
-
-.warehouse-product .text-link, .warehouse-stock-link {
-  justify-self: start;
+.warehouse-stock-link {
   min-block-size: 44px;
 }
 
@@ -77,14 +72,8 @@
   max-inline-size: 13rem;
 }
 
-.warehouse-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 18px;
-}
-
 .warehouse-submit {
+  justify-self: start;
   border: 1px solid transparent;
   white-space: normal;
   text-align: start;
@@ -93,63 +82,6 @@
 .warehouse-submit[aria-disabled="true"] {
   cursor: wait;
   background: #b6c1af;
-}
-
-.warehouse-form-switch {
-  justify-self: start;
-  min-block-size: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  text-align: start;
-}
-
-.warehouse-form-switch:disabled {
-  opacity: .6;
-  cursor: wait;
-}
-
-.warehouse-back-to-delivery svg {
-  transform: rotate(180deg);
-}
-
-.delivery-track {
-  container: delivery-track / inline-size;
-  margin-inline: calc(-1 * var(--workspace-inset));
-}
-
-.delivery-surface {
-  margin-inline: 0;
-  --delivery-entry: 14px;
-}
-
-.delivery-surface[data-form="product"] {
-  --delivery-entry: -14px;
-}
-
-@container delivery-track (min-width: 56rem) {
-  .delivery-surface[data-form="product"] {
-    transform: translateX(calc(100cqi - 100%));
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .delivery-surface[data-animated] {
-      transition: transform 280ms cubic-bezier(.77, 0, .175, 1);
-    }
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .delivery-surface[data-animated] .delivery-pane:not([hidden]) {
-    animation: delivery-pane-enter 190ms cubic-bezier(.23, 1, .32, 1) both;
-  }
-
-  @keyframes delivery-pane-enter {
-    from {
-      opacity: 0;
-      transform: translateX(var(--delivery-entry));
-    }
-  }
 }
 
 .warehouse-hint, .warehouse-error {
