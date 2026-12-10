@@ -19,7 +19,9 @@ export default function Header({ activeId }) {
   }, [open]);
 
   return (
-    <header className="top">
+    <header className="top" onBlur={event => {
+      if (open && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }}>
       <div className="container top-inner">
         <a className="brand" href="#/overview" onClick={() => setOpen(false)}>
           <img src="/brand.svg" alt="" width="32" height="32" />KitchenStock
