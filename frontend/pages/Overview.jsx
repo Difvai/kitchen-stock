@@ -1,5 +1,4 @@
 import React from 'react';
-import useDemoSnapshot from '../mocks/useDemoSnapshot.js';
 import { calendarDate, counted, quantity } from '../format.js';
 import Icon from '../components/Icon.jsx';
 import BatchTray from '../components/BatchTray.jsx';
@@ -79,8 +78,7 @@ function RecentOperations({ operations, products, dishes, timeZone }) {
   );
 }
 
-export default function Overview() {
-  const { data, failed, retry } = useDemoSnapshot();
+export default function Overview({ model: { data, failed, retry } }) {
 
   const products = new Map(data?.products.map(product => [product.id, product]));
   const batches = data?.batches.filter(batch => batch.quantityRemaining > 0);

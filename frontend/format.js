@@ -4,8 +4,12 @@ const units = { g: 'г', ml: 'мл', pcs: 'шт.' };
 const shortDate = new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: 'short', timeZone: 'UTC' });
 const longDate = new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
+export function unitLabel(unit) {
+  return units[unit];
+}
+
 export function quantity(value, unit) {
-  return [number.format(value), units[unit]].filter(Boolean).join(' ');
+  return [number.format(value), unitLabel(unit)].filter(Boolean).join(' ');
 }
 
 export function counted(value, one, few, many) {

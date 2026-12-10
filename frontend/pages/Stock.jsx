@@ -3,11 +3,10 @@ import Icon from '../components/Icon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
 import { calendarDate, counted, quantity } from '../format.js';
 import { demoImages } from '../mocks/productImages.js';
-import useDemoSnapshot from '../mocks/useDemoSnapshot.js';
+import { batchStatus } from '../warehouseInput.js';
 import './workspace.css';
 import './stock.css';
 
-const batchStatus = { valid: 'Годна', expiring: 'Истекает срок', expired: 'Просрочена' };
 const expiryDate = new Intl.DateTimeFormat('ru-RU', {
   day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC'
 });
@@ -103,11 +102,12 @@ function StockList({ stock, batches }) {
   );
 }
 
-export default function Stock() {
-  const { data, failed, retry } = useDemoSnapshot();
+export default function Stock({ model: { data, failed, retry } }) {
   return (
     <div className="workspace-page stock-page">
-      <PageHeading title="Склад">
+      <PageHeading title="Склад" action={
+        <a className="action-link" href="#/stock/new"><Icon name="plus" />Добавить продукт</a>
+      }>
         {data && <p className="snapshot-date"><Icon name="calendar" size={15} />
           <time dateTime={data.snapshotDate}>{calendarDate(data.snapshotDate, true)}</time>
         </p>}
