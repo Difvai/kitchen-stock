@@ -1,0 +1,151 @@
+.warehouse-surface {
+  max-inline-size: calc(38rem + 2 * var(--workspace-inset));
+  padding-block: clamp(18px, 3vw, 36px);
+}
+
+.warehouse-form {
+  display: grid;
+  gap: 20px;
+  max-inline-size: 38rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.warehouse-fields, .warehouse-dates {
+  display: grid;
+  gap: 17px;
+  min-inline-size: 0;
+}
+
+.warehouse-fields {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.warehouse-stock-link {
+  min-block-size: 44px;
+}
+
+.warehouse-field {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-inline-size: 0;
+}
+
+.warehouse-field label {
+  font-weight: 650;
+}
+
+.warehouse-field :is(input, select, textarea) {
+  min-block-size: 46px;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 8px 12px;
+  border: 1px solid #788277;
+  border-radius: 6px;
+  background: #232a25;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.warehouse-field select {
+  padding-inline-end: 8px;
+  text-overflow: ellipsis;
+}
+
+.warehouse-field textarea {
+  resize: vertical;
+}
+
+.warehouse-field :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.warehouse-field [aria-invalid="true"] {
+  border-color: #efa78f;
+}
+
+.warehouse-amount {
+  max-inline-size: 13rem;
+}
+
+.warehouse-submit {
+  justify-self: start;
+  border: 1px solid transparent;
+  white-space: normal;
+  text-align: start;
+}
+
+.warehouse-submit[aria-disabled="true"] {
+  cursor: wait;
+  background: #b6c1af;
+}
+
+.warehouse-hint, .warehouse-error {
+  font-size: 14px;
+}
+
+.warehouse-hint {
+  color: #c5ccc1;
+}
+
+.warehouse-error {
+  color: #ffc2ae;
+}
+
+.warehouse-batch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-block-start: 4px;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid #a7bba2;
+}
+
+.warehouse-batch strong, .warehouse-success {
+  color: #d3ebcc;
+}
+
+.warehouse-batch[data-status="expired"] {
+  border-color: #efb69f;
+}
+
+.warehouse-batch[data-status="expired"] strong {
+  color: #ffc2ae;
+}
+
+.warehouse-batch[data-status="expiring"] {
+  border-color: #d9bc7a;
+}
+
+.warehouse-batch[data-status="expiring"] strong {
+  color: #efd697;
+}
+
+.warehouse-feedback:has(> :not(:empty)) {
+  padding: 8px 0 8px 12px;
+  border-inline-start: 2px solid #a7bba2;
+}
+
+.warehouse-feedback:has(> [role="alert"]:not(:empty)) {
+  border-color: #efa78f;
+}
+
+.warehouse-feedback:not(:has(> :not(:empty))) {
+  position: absolute;
+}
+
+.warehouse-empty {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+@media (min-width: 520px) {
+  .warehouse-dates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
