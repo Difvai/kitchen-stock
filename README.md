@@ -14,6 +14,7 @@ React + Vite, Node.js + Express, Prisma, SQLite, GitHub Actions (план).
 
 ## Документация
 - [Спецификация](SPEC.md)
+- [Сотрудники, аватарки и журнал операций — дополнение 11.12](EMPLOYEES.md)
 - [Черновой контракт API](API.md)
 - [Инструкции для ИИ-агентов](AGENTS.md)
 - [Порядок командной работы, зависимости и промпты Codex](TEAM-WORKFLOW.md)
