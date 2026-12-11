@@ -4,7 +4,7 @@ export const sections = [
   { id: 'deliveries', label: 'Поставки' },
   { id: 'writeoffs', label: 'Списания', title: 'Ручное списание' },
   { id: 'dishes', label: 'Блюда', description: 'Здесь появятся блюда и рецептуры кафе.' },
-  { id: 'history', label: 'История', description: 'Здесь появится история поставок, списаний и приготовлений.' }
+  { id: 'history', label: 'История' }
 ];
 
 const productFormQuery = 'form=product';

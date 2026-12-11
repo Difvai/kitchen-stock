@@ -48,7 +48,7 @@ function ProductForm({ model, onCreated, onPendingChange }) {
   return (
     <WarehouseForm initialValues={{ name: '', unit: '' }} validate={validateProduct} save={save}
       submitLabel="Добавить продукт" pendingLabel="Добавляем продукт…"
-      showDemoNote={false} onPendingChange={onPendingChange}
+      blocked={!model.canSave} showDemoNote={false} onPendingChange={onPendingChange}
       success={product => <p>Продукт «{product.name}» добавлен.</p>}>
       {(_values, field) => (
         <>
@@ -90,7 +90,7 @@ function DeliveryForm({ model, data, initialValues, draft, onPendingChange }) {
       })}
       complete={values => ({ ...values, quantity: '', expiryDate: '' })}
       submitLabel="Зарегистрировать поставку" pendingLabel="Регистрируем поставку…"
-      showDemoNote={false} onPendingChange={onPendingChange}
+      blocked={!model.canSave} showDemoNote={false} onPendingChange={onPendingChange}
       empty={products.length === 0 && <p>Чтобы зарегистрировать поставку, добавьте продукт.</p>}
       success={batch => (
         <p>Поставка зарегистрирована. Добавлена партия <span className="identifier">№ {batch.id}</span>.</p>
@@ -228,7 +228,7 @@ function DeliveryForms({ model, data, productId, startWithProduct, animateProduc
           </section>
         </div>
       </div>
-      <WarehouseDemoNote className="warehouse-hint delivery-footer" />
+      {model.demo && <WarehouseDemoNote className="warehouse-hint delivery-footer" />}
     </>
   );
 }
@@ -266,6 +266,7 @@ function WriteoffForm({ model, data }) {
         batchId: Number(values.batchId), quantity: Number(values.quantity), reason: values.reason.trim()
       })}
       submitLabel="Списать из партии" pendingLabel="Списываем из партии…"
+      blocked={!model.canSave} showDemoNote={model.demo}
       empty={batches.length === 0 && (
         <div className="warehouse-empty">
           <p>Партий с остатком пока нет.</p>

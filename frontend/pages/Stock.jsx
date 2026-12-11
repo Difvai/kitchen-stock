@@ -42,8 +42,7 @@ function BatchCard({ batch, unit }) {
   );
 }
 
-function ProductRow({ product, batches }) {
-  const image = demoImages[product.productId];
+function ProductRow({ product, batches, image }) {
   return (
     <details className="stock-item">
       <summary className="stock-columns">
@@ -75,7 +74,7 @@ function ProductRow({ product, batches }) {
   );
 }
 
-function StockList({ stock, batches }) {
+function StockList({ stock, batches, images }) {
   const batchesByProduct = new Map();
   for (const batch of batches) {
     if (!batchesByProduct.has(batch.productId)) batchesByProduct.set(batch.productId, []);
@@ -95,7 +94,8 @@ function StockList({ stock, batches }) {
             {measures.map(({ field, label }) => <span key={field}>{label}</span>)}
           </div>
           {stock.map(product => (
-            <ProductRow key={product.productId} product={product} batches={batchesByProduct.get(product.productId) ?? []} />
+            <ProductRow key={product.productId} product={product} image={images?.[product.productId]}
+              batches={batchesByProduct.get(product.productId) ?? []} />
           ))}
         </>
       )}
@@ -103,7 +103,7 @@ function StockList({ stock, batches }) {
   );
 }
 
-export default function Stock({ model: { data, failed, retry }, onAddProduct }) {
+export default function Stock({ model: { data, demo, failed, retry }, onAddProduct }) {
   return (
     <div className="workspace-page stock-page">
       <PageHeading title="Склад" action={
@@ -120,7 +120,9 @@ export default function Stock({ model: { data, failed, retry }, onAddProduct }) 
           <p role="alert">Не удалось загрузить остатки.</p>
           <button type="button" onClick={retry}>Повторить</button>
         </div>
-      ) : data ? <StockList stock={data.stock} batches={data.batches} /> : <p role="status">Загружаем остатки…</p>}
+      ) : data ? (
+        <StockList stock={data.stock} batches={data.batches} images={demo ? demoImages : undefined} />
+      ) : <p role="status">Загружаем остатки…</p>}
     </div>
   );
 }

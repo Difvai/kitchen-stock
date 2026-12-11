@@ -25,7 +25,7 @@ export function WarehouseDemoNote({ className = 'warehouse-hint' }) {
 
 export default function WarehouseForm({
   initialValues, draft, validate, save, complete, submitLabel, pendingLabel,
-  success, empty, showDemoNote = true, onPendingChange, children
+  success, empty, blocked, showDemoNote = true, onPendingChange, children
 }) {
   const prefix = useId();
   const localDraft = useState(initialValues);
@@ -59,7 +59,7 @@ export default function WarehouseForm({
 
   async function submit(event) {
     event.preventDefault();
-    if (inFlight.current || empty) return;
+    if (inFlight.current || empty || blocked) return;
 
     const firstError = Object.keys(validate(values))[0];
     if (firstError) {
@@ -96,7 +96,7 @@ export default function WarehouseForm({
           <fieldset className="warehouse-fields" disabled={pending}>
             {children(values, field)}
           </fieldset>
-          <button className="action-link warehouse-submit" type="submit" aria-disabled={pending}>
+          <button className="action-link warehouse-submit" type="submit" aria-disabled={pending || Boolean(blocked)}>
             {pending ? pendingLabel : submitLabel}
           </button>
         </>
