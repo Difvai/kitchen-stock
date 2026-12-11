@@ -4,11 +4,13 @@ import Header from './components/Header.jsx';
 import Overview from './pages/Overview.jsx';
 import Stock from './pages/Stock.jsx';
 import History from './pages/History.jsx';
+import Employees from './pages/Employees.jsx';
 import { Deliveries, Writeoffs } from './pages/WarehouseForms.jsx';
 import PageHeading from './components/PageHeading.jsx';
 import ServerStatus from './components/ServerStatus.jsx';
 import { currentRoute, newProductHash, sections } from './navigation.js';
 import useWarehouse from './useWarehouse.js';
+import useEmployees from './useEmployees.js';
 import './style.css';
 
 function App() {
@@ -16,6 +18,7 @@ function App() {
   const main = useRef(null);
   const productEntryClick = useRef(false);
   const model = useWarehouse();
+  const employees = useEmployees(pageId === 'employees', model.demo);
   const section = sections.find(item => item.id === pageId);
   const title = section?.title ?? section?.label ?? 'Раздел не найден';
 
@@ -60,6 +63,9 @@ function App() {
       break;
     case 'history':
       content = <History model={model} />;
+      break;
+    case 'employees':
+      content = <Employees model={employees} />;
       break;
     default:
       content = (
