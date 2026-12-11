@@ -9,7 +9,8 @@ import { Deliveries, Writeoffs } from './pages/WarehouseForms.jsx';
 import PageHeading from './components/PageHeading.jsx';
 import ServerStatus from './components/ServerStatus.jsx';
 import { currentRoute, newProductHash, sections } from './navigation.js';
-import useWarehouse from './useWarehouse.js';
+import { CurrentEmployeeProvider } from './CurrentEmployee.jsx';
+import useWarehouse, { demoMode } from './useWarehouse.js';
 import useEmployees from './useEmployees.js';
 import './style.css';
 
@@ -17,8 +18,8 @@ function App() {
   const [{ pageId, query, hash, animateProductEntry }, setRoute] = useState(currentRoute);
   const main = useRef(null);
   const productEntryClick = useRef(false);
-  const model = useWarehouse();
-  const employees = useEmployees(pageId === 'employees', model.demo);
+  const employees = useEmployees(demoMode);
+  const model = useWarehouse(employees.findEmployee, employees.retry);
   const section = sections.find(item => item.id === pageId);
   const title = section?.title ?? section?.label ?? 'Раздел не найден';
 
@@ -78,7 +79,7 @@ function App() {
   }
 
   return (
-    <>
+    <CurrentEmployeeProvider staff={employees}>
       <a className="skip-link" href="#content" onClick={event => {
         event.preventDefault();
         main.current.focus();
@@ -96,7 +97,7 @@ function App() {
         {content}
       </main>
       <footer className="container server-status"><ServerStatus /></footer>
-    </>
+    </CurrentEmployeeProvider>
   );
 }
 

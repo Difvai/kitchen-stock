@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { readList, sendJson } from './http.js';
 
 const demoEmployees = [
@@ -7,43 +7,60 @@ const demoEmployees = [
   { id: 3, name: 'Вера Летова', avatarKey: null, isActive: false }
 ];
 
-export default function useEmployees(enabled, demo) {
+export default function useEmployees(demo) {
   const [employees, setEmployees] = useState(null);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+  const [status, setStatus] = useState('loading');
   const [saving, setSaving] = useState(false);
+  const directory = useRef(null);
+  const reader = useRef(null);
   const inFlight = useRef(false);
 
-  useEffect(() => {
-    if (!enabled || employees) return;
+  const reload = useCallback(async () => {
+    if (inFlight.current) return;
+    reader.current?.abort();
     const controller = new AbortController();
-    setFailed(false);
-    const request = demo ? Promise.resolve(demoEmployees) : readList('employees', controller.signal);
-    request
-      .then(rows => { if (!controller.signal.aborted) setEmployees(rows); })
-      .catch(() => { if (!controller.signal.aborted) setFailed(true); });
-    return () => controller.abort();
-  }, [enabled, demo, employees, attempt]);
+    reader.current = controller;
+    setStatus('loading');
+    try {
+      const rows = demo ? directory.current ?? demoEmployees : await readList('employees', controller.signal);
+      if (controller.signal.aborted) return;
+      directory.current = rows;
+      setEmployees(rows);
+      setStatus('ready');
+    } catch {
+      if (!controller.signal.aborted) setStatus('failed');
+    }
+  }, [demo]);
+
+  useEffect(() => {
+    reload();
+    return () => reader.current?.abort();
+  }, [reload]);
+
+  const findEmployee = useCallback(id => directory.current?.find(row => row.id === id), []);
 
   async function save(id, changes) {
-    if (inFlight.current) return null;
+    if (inFlight.current || status !== 'ready') return null;
     inFlight.current = true;
     setSaving(true);
     try {
+      const rows = directory.current;
       let employee;
       if (demo) {
         employee = id == null
-          ? { id: employees.reduce((last, row) => Math.max(last, row.id), 0) + 1,
+          ? { id: rows.reduce((last, row) => Math.max(last, row.id), 0) + 1,
               avatarKey: null, isActive: true, ...changes }
-          : { ...employees.find(row => row.id === id), ...changes };
+          : { ...findEmployee(id), ...changes };
       } else {
         employee = id == null
           ? await sendJson('employees', 'POST', changes)
           : await sendJson('employees/' + id, 'PATCH', changes);
       }
-      setEmployees(rows => id == null
+      const next = id == null
         ? [...rows, employee]
-        : rows.map(row => row.id === id ? employee : row));
+        : rows.map(row => row.id === id ? employee : row);
+      directory.current = next;
+      setEmployees(next);
       return employee;
     } finally {
       inFlight.current = false;
@@ -51,5 +68,5 @@ export default function useEmployees(enabled, demo) {
     }
   }
 
-  return { employees, failed, retry: () => setAttempt(value => value + 1), saving, save };
+  return { employees, status, retry: reload, saving, save, findEmployee };
 }

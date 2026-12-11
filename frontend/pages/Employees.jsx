@@ -132,7 +132,7 @@ function EmployeeList({ employees, editingId, saving, edit, toggle }) {
   );
 }
 
-export default function Employees({ model: { employees, failed, retry, saving, save } }) {
+export default function Employees({ model: { employees, status: loadStatus, retry, saving, save } }) {
   const [editor, setEditor] = useState(null);
   const [status, setStatus] = useState(null);
   const trigger = useRef(null);
@@ -170,17 +170,17 @@ export default function Employees({ model: { employees, failed, retry, saving, s
     <div className="workspace-page employees-page">
       <PageHeading title="Сотрудники" action={
         <button ref={addButton} className="action-link employee-add" type="button"
-          disabled={!employees || saving} onClick={event => edit(null, event)}>
+          disabled={loadStatus !== 'ready' || saving} onClick={event => edit(null, event)}>
           <Icon name="plus" />Добавить сотрудника
         </button>
       } />
       <div className="workspace-surface employee-surface">
-        {failed ? (
+        {loadStatus === 'failed' ? (
           <div className="load-error employee-state">
             <p role="alert">Не удалось загрузить список сотрудников.</p>
             <button type="button" onClick={retry}>Повторить</button>
           </div>
-        ) : !employees ? (
+        ) : loadStatus !== 'ready' ? (
           <p className="employee-state" role="status">Загружаем сотрудников…</p>
         ) : (
           <div className={editor ? 'employee-content employee-content-editing' : 'employee-content'}>

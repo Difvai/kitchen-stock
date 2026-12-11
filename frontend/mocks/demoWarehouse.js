@@ -46,10 +46,21 @@ function demoStatus(expiryDate, snapshotDate) {
   return daysUntilExpiry <= 3 ? 'expiring' : 'valid';
 }
 
-export function createDemoWarehouse(snapshot) {
+export function createDemoWarehouse(snapshot, findEmployee) {
   let data = snapshot;
 
-  function recordMovement(product, batches, batch, quantityChange, type, reason = null) {
+  function operationEmployee(employeeId) {
+    if (!findEmployee) return null;
+    if (!isPositiveInteger(employeeId)) {
+      throw new DemoRequestError(400, 'INVALID_INPUT', 'Выберите сотрудника в шапке.');
+    }
+    const employee = findEmployee(employeeId);
+    if (!employee) throw new DemoRequestError(404, 'NOT_FOUND', 'Сотрудник не найден. Выберите другого.');
+    if (!employee.isActive) throw new DemoRequestError(409, 'EMPLOYEE_INACTIVE', 'Сотрудник уже неактивен. Выберите другого.');
+    return employee;
+  }
+
+  function recordMovement(product, batches, batch, quantityChange, type, employee, reason = null) {
     const currentStock = stockRow(product, batches);
     if (!Number.isSafeInteger(currentStock.totalQuantity)) {
       throw invalidInput('Уменьшите количество. Такой остаток нельзя сохранить.');
@@ -63,6 +74,8 @@ export function createDemoWarehouse(snapshot) {
       dishId: null,
       portions: null,
       reason,
+      employeeId: employee?.id ?? null,
+      employee,
       movements: [{ batchId: batch.id, productId: product.id, quantityChange }]
     };
     const stock = [...data.stock];
@@ -97,7 +110,7 @@ export function createDemoWarehouse(snapshot) {
       return product;
     },
 
-    async createDelivery({ productId, quantity, receivedDate, expiryDate }) {
+    async createDelivery({ productId, quantity, receivedDate, expiryDate, employeeId }) {
       await waitForDemoResponse();
       if (!isPositiveInteger(quantity) || !isCalendarDate(receivedDate)
           || !isCalendarDate(expiryDate) || expiryDate < receivedDate) {
@@ -105,6 +118,7 @@ export function createDemoWarehouse(snapshot) {
       }
       const product = data.products.find(row => row.id === productId);
       if (!product) throw new DemoRequestError(404, 'NOT_FOUND', 'Выберите продукт из списка.');
+      const employee = operationEmployee(employeeId);
 
       const batch = {
         id: nextId(data.batches),
@@ -114,11 +128,11 @@ export function createDemoWarehouse(snapshot) {
         quantityRemaining: quantity,
         status: demoStatus(expiryDate, data.snapshotDate)
       };
-      recordMovement(product, [...data.batches, batch], batch, quantity, 'delivery');
+      recordMovement(product, [...data.batches, batch], batch, quantity, 'delivery', employee);
       return batch;
     },
 
-    async createWriteoff({ batchId, quantity, reason }) {
+    async createWriteoff({ batchId, quantity, reason, employeeId }) {
       await waitForDemoResponse();
       const cleanReason = typeof reason === 'string' && reason.trim();
       if (!cleanReason || !isPositiveInteger(quantity)) {
@@ -131,9 +145,10 @@ export function createDemoWarehouse(snapshot) {
       }
 
       const product = data.products.find(row => row.id === batch.productId);
+      const employee = operationEmployee(employeeId);
       const updatedBatch = { ...batch, quantityRemaining: batch.quantityRemaining - quantity };
       const batches = data.batches.map(row => row.id === batchId ? updatedBatch : row);
-      return recordMovement(product, batches, batch, -quantity, 'writeoff', cleanReason);
+      return recordMovement(product, batches, batch, -quantity, 'writeoff', employee, cleanReason);
     }
   };
 }
