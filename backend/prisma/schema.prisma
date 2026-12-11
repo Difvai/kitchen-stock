@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum ProductUnit {
+  g
+  ml
+  pcs
+}
+
+enum OperationType {
+  delivery
+  cook
+  writeoff
+}
+
+model Product {
+  id          Int                @id @default(autoincrement())
+  name        String
+  unit        ProductUnit
+  batches     Batch[]
+  ingredients RecipeIngredient[]
+}
+
+model Batch {
+  id                Int             @id @default(autoincrement())
+  productId         Int
+  receivedDate      String
+  expiryDate        String
+  quantityRemaining Int
+  product           Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  movements         StockMovement[]
+
+  @@index([productId, expiryDate])
+}
+
+model Dish {
+  id          Int                @id @default(autoincrement())
+  name        String
+  description String
+  ingredients RecipeIngredient[]
+  operations  Operation[]
+}
+
+model RecipeIngredient {
+  dishId             Int
+  productId          Int
+  quantityPerPortion Int
+  dish               Dish    @relation(fields: [dishId], references: [id], onDelete: Restrict)
+  product            Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@id([dishId, productId])
+}
+
+model Operation {
+  id         Int             @id @default(autoincrement())
+  type       OperationType
+  createdAt  DateTime        @default(now())
+  dishId     Int?
+  portions   Int?
+  reason     String?
+  employeeId Int?
+  dish       Dish?           @relation(fields: [dishId], references: [id], onDelete: Restrict)
+  employee   Employee?       @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  movements  StockMovement[]
+
+  @@index([employeeId])
+}
+
+model StockMovement {
+  id             Int       @id @default(autoincrement())
+  operationId    Int
+  batchId        Int
+  quantityChange Int
+  operation      Operation @relation(fields: [operationId], references: [id], onDelete: Restrict)
+  batch          Batch     @relation(fields: [batchId], references: [id], onDelete: Restrict)
+
+  @@index([operationId])
+}
+
+model Employee {
+  id         Int         @id @default(autoincrement())
+  name       String
+  avatarKey  String?
+  isActive   Boolean     @default(true)
+  operations Operation[]
+}
