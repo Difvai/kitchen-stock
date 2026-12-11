@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { sections } from '../navigation.js';
 import Icon from './Icon.jsx';
 
-export default function Header({ activeId }) {
+export default function Header({ activeId, demo }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef(null);
 
@@ -26,7 +26,7 @@ export default function Header({ activeId }) {
         <a className="brand" href="#/overview" onClick={() => setOpen(false)}>
           <img src="/brand.svg" alt="" width="32" height="32" />KitchenStock
         </a>
-        <span className="demo-label">Демоданные</span>
+        {demo && <span className="demo-label">Демоданные</span>}
         <button ref={toggle} type="button" className="menu-toggle" aria-controls="sections"
           aria-expanded={open} aria-label={open ? 'Закрыть меню' : 'Открыть меню'}
           onClick={() => setOpen(!open)}>

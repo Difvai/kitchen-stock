@@ -3,18 +3,19 @@ import { createRoot } from 'react-dom/client';
 import Header from './components/Header.jsx';
 import Overview from './pages/Overview.jsx';
 import Stock from './pages/Stock.jsx';
+import History from './pages/History.jsx';
 import { Deliveries, Writeoffs } from './pages/WarehouseForms.jsx';
 import PageHeading from './components/PageHeading.jsx';
 import ServerStatus from './components/ServerStatus.jsx';
 import { currentRoute, newProductHash, sections } from './navigation.js';
-import useDemoSnapshot from './mocks/useDemoSnapshot.js';
+import useWarehouse from './useWarehouse.js';
 import './style.css';
 
 function App() {
   const [{ pageId, query, hash, animateProductEntry }, setRoute] = useState(currentRoute);
   const main = useRef(null);
   const productEntryClick = useRef(false);
-  const model = useDemoSnapshot();
+  const model = useWarehouse();
   const section = sections.find(item => item.id === pageId);
   const title = section?.title ?? section?.label ?? 'Раздел не найден';
 
@@ -57,6 +58,9 @@ function App() {
     case 'writeoffs':
       content = <Writeoffs model={model} title={title} />;
       break;
+    case 'history':
+      content = <History model={model} />;
+      break;
     default:
       content = (
         <>
@@ -73,8 +77,16 @@ function App() {
         event.preventDefault();
         main.current.focus();
       }}>К содержимому</a>
-      <Header key={pageId} activeId={pageId} />
+      <Header key={pageId} activeId={pageId} demo={model.demo} />
       <main className="container" ref={main} id="content" tabIndex={-1}>
+        {model.refreshFailed && (
+          <div className="load-error warehouse-refresh">
+            <p role="alert">Не удалось обновить данные склада.</p>
+            <button type="button" aria-disabled={model.refreshing} onClick={model.refreshing ? undefined : model.retry}>
+              {model.refreshing ? 'Обновляем данные…' : 'Обновить данные'}
+            </button>
+          </div>
+        )}
         {content}
       </main>
       <footer className="container server-status"><ServerStatus /></footer>

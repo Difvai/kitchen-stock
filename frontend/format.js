@@ -21,3 +21,13 @@ export function calendarDate(isoDate, full = false) {
   const date = new Date(isoDate + 'T00:00:00Z');
   return (full ? longDate : shortDate).format(date);
 }
+
+export function calendarDayFormatter(timeZone) {
+  const formatter = new Intl.DateTimeFormat('en', {
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit'
+  });
+  return date => {
+    const parts = Object.fromEntries(formatter.formatToParts(date).map(({ type, value }) => [type, value]));
+    return [parts.year, parts.month, parts.day].join('-');
+  };
+}
