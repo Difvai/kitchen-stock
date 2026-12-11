@@ -2,6 +2,8 @@ import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'reac
 import Icon from '../components/Icon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
 import WarehouseForm, { WarehouseDemoNote, WarehouseField } from '../components/WarehouseForm.jsx';
+import { EmployeePrompt } from '../components/EmployeePicker.jsx';
+import { useCurrentEmployee } from '../CurrentEmployee.jsx';
 import { calendarDate, quantity, unitLabel } from '../format.js';
 import { batchStatus, isCalendarDate, isPositiveInteger, unitNames } from '../warehouseInput.js';
 import './workspace.css';
@@ -69,6 +71,7 @@ function ProductForm({ model, onCreated, onPendingChange }) {
 }
 
 function DeliveryForm({ model, data, initialValues, draft, onPendingChange }) {
+  const { employeeId } = useCurrentEmployee();
   const products = [...data.products].sort((a, b) => a.name.localeCompare(b.name, 'ru') || a.id - b.id);
 
   function validate(values) {
@@ -86,11 +89,12 @@ function DeliveryForm({ model, data, initialValues, draft, onPendingChange }) {
   return (
     <WarehouseForm initialValues={initialValues} draft={draft} validate={validate}
       save={values => model.save('createDelivery', {
-        ...values, productId: Number(values.productId), quantity: Number(values.quantity)
+        ...values, productId: Number(values.productId), quantity: Number(values.quantity), employeeId
       })}
       complete={values => ({ ...values, quantity: '', expiryDate: '' })}
       submitLabel="Зарегистрировать поставку" pendingLabel="Регистрируем поставку…"
-      blocked={!model.canSave} showDemoNote={false} onPendingChange={onPendingChange}
+      blocked={!model.canSave || employeeId == null} showDemoNote={false} onPendingChange={onPendingChange}
+      notice={products.length > 0 && <EmployeePrompt />}
       empty={products.length === 0 && <p>Чтобы зарегистрировать поставку, добавьте продукт.</p>}
       success={batch => (
         <p>Поставка зарегистрирована. Добавлена партия <span className="identifier">№ {batch.id}</span>.</p>
@@ -243,6 +247,7 @@ export function Deliveries({ model, title, productId, startWithProduct, animateP
 }
 
 function WriteoffForm({ model, data }) {
+  const { employeeId } = useCurrentEmployee();
   const products = new Map(data.products.map(product => [product.id, product]));
   const batches = data.batches.filter(batch => batch.quantityRemaining > 0 && products.has(batch.productId));
   batches.sort((a, b) => products.get(a.productId).name.localeCompare(products.get(b.productId).name, 'ru')
@@ -263,10 +268,11 @@ function WriteoffForm({ model, data }) {
   return (
     <WarehouseForm initialValues={{ batchId: '', quantity: '', reason: '' }} validate={validate}
       save={values => model.save('createWriteoff', {
-        batchId: Number(values.batchId), quantity: Number(values.quantity), reason: values.reason.trim()
+        batchId: Number(values.batchId), quantity: Number(values.quantity), reason: values.reason.trim(), employeeId
       })}
       submitLabel="Списать из партии" pendingLabel="Списываем из партии…"
-      blocked={!model.canSave} showDemoNote={model.demo}
+      blocked={!model.canSave || employeeId == null} showDemoNote={model.demo}
+      notice={batches.length > 0 && <EmployeePrompt />}
       empty={batches.length === 0 && (
         <div className="warehouse-empty">
           <p>Партий с остатком пока нет.</p>

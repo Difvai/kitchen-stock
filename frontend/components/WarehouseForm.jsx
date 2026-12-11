@@ -25,7 +25,7 @@ export function WarehouseDemoNote({ className = 'warehouse-hint' }) {
 
 export default function WarehouseForm({
   initialValues, draft, validate, save, complete, submitLabel, pendingLabel,
-  success, empty, blocked, showDemoNote = true, onPendingChange, children
+  success, empty, blocked, notice, showDemoNote = true, onPendingChange, children
 }) {
   const prefix = useId();
   const localDraft = useState(initialValues);
@@ -91,6 +91,7 @@ export default function WarehouseForm({
 
   return (
     <form className="warehouse-form" method="post" noValidate onSubmit={submit}>
+      {notice}
       {empty || (
         <>
           <fieldset className="warehouse-fields" disabled={pending}>

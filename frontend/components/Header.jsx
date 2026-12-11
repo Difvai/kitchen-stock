@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { sections } from '../navigation.js';
 import Icon from './Icon.jsx';
+import EmployeePicker from './EmployeePicker.jsx';
 
 export default function Header({ activeId, demo }) {
   const [open, setOpen] = useState(false);
@@ -26,7 +27,10 @@ export default function Header({ activeId, demo }) {
         <a className="brand" href="#/overview" onClick={() => setOpen(false)}>
           <img src="/brand.svg" alt="" width="32" height="32" />KitchenStock
         </a>
-        {demo && <span className="demo-label">Демоданные</span>}
+        <div className="top-tools">
+          <EmployeePicker />
+          {demo && <span className="demo-label">Демоданные</span>}
+        </div>
         <button ref={toggle} type="button" className="menu-toggle" aria-controls="sections"
           aria-expanded={open} aria-label={open ? 'Закрыть меню' : 'Открыть меню'}
           onClick={() => setOpen(!open)}>
