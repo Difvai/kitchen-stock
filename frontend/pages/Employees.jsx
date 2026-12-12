@@ -1,3 +1,4 @@
+import LoadFailure from '../components/LoadFailure.jsx';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import EmployeeAvatar, { avatarKeys } from '../components/EmployeeAvatar.jsx';
 import Icon from '../components/Icon.jsx';
@@ -132,7 +133,7 @@ function EmployeeList({ employees, editingId, saving, edit, toggle }) {
   );
 }
 
-export default function Employees({ model: { employees, status: loadStatus, retry, saving, save } }) {
+export default function Employees({ model: { employees, status: loadStatus, loadError, retry, saving, save } }) {
   const [editor, setEditor] = useState(null);
   const [status, setStatus] = useState(null);
   const trigger = useRef(null);
@@ -175,11 +176,8 @@ export default function Employees({ model: { employees, status: loadStatus, retr
         </button>
       } />
       <div className="workspace-surface employee-surface">
-        {loadStatus === 'failed' ? (
-          <div className="load-error employee-state">
-            <p role="alert">Не удалось загрузить список сотрудников.</p>
-            <button type="button" onClick={retry}>Повторить</button>
-          </div>
+        {loadError ? (
+          <LoadFailure error={loadError} retrying={loadStatus === 'loading'} message="Не удалось загрузить список сотрудников." retry={retry} />
         ) : loadStatus !== 'ready' ? (
           <p className="employee-state" role="status">Загружаем сотрудников…</p>
         ) : (

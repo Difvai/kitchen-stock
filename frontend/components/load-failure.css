@@ -1,0 +1,310 @@
+.load-failure {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 18px;
+  padding: clamp(12px, 3vh, 32px) 0;
+  --snap: cubic-bezier(.23, 1, .32, 1);
+  --wind-up: cubic-bezier(.77, 0, .175, 1);
+}
+.load-failure h2 { text-wrap: balance; }
+.load-failure p {
+  margin: 10px auto 0;
+  max-width: 46ch;
+  min-height: 3em;
+  color: var(--muted);
+  text-wrap: balance;
+}
+.load-failure .identifier { color: #edc584; white-space: nowrap; }
+.load-failure .action-link { border: 0; justify-content: center; min-width: 144px; }
+.load-failure [aria-disabled="true"] { cursor: progress; }
+.failure-scene {
+  display: block;
+  width: min(100%, 550px);
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: radial-gradient(ellipse 52% 56% at 55% 61%, #70947424, transparent);
+}
+.failure-scene svg { display: block; width: 100%; }
+.failure-scene .keeper-eye, .failure-scene .keeper-ear { animation-iteration-count: 1; }
+.retry-spinner {
+  width: 1em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+}
+
+/* Static illustrations are the resting poses, including when motion is reduced. */
+.spill-crate { transform: translate(272px, 166px) rotate(-90deg); }
+.spill-roll { transform: translate(454px, 202px) rotate(350deg); }
+.spill-catch { transform: translate(207px, 150px); }
+.spill-hat { transform: translate(130px, 99px) rotate(-12deg); }
+.spill-dust, .steam-puff, .snores, .ringing, .warning-halo, .pilot, .signal, .signal-light { opacity: 0; }
+.needle { transform-origin: 0 6px; transform: rotate(-48deg); }
+.lever { transform-origin: 74px -72px; }
+.crank-arm { transform-origin: 9px -34px; }
+.clapper { transform-origin: 0 -60px; }
+.nightcap { transform-origin: -8px -106px; }
+.alarm { transform-origin: 0 88px; }
+.connection .connector { transform: translateX(0); }
+.load-failure[data-retrying="true"] .connector { transform: translateX(55px); }
+.load-failure[data-retrying="true"] :is(.signal, .signal-light) { opacity: 1; }
+.load-failure[data-retrying="true"] .connection .scene-rays { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .load-failure button { transition: transform 160ms var(--snap); }
+  .load-failure button:not([aria-disabled="true"]):active { transform: scale(.98); }
+  .retry-spinner { animation: retry-spin .8s linear infinite; }
+  .connector { transition: transform 260ms var(--snap); }
+  .load-failure[data-retrying="true"] .connector { transition: transform 380ms var(--wind-up); }
+  .load-failure[data-retrying="true"] .wire-keeper { animation: shove .56s var(--snap); }
+  .connection .scene-rays { transition: opacity 120ms; }
+  .connection .signal-light { transition: opacity 120ms 320ms; }
+  .load-failure[data-retrying="true"] .signal path { animation: check-wave 1.15s linear 300ms infinite backwards; }
+  .load-failure[data-retrying="true"] .signal path:nth-child(2) { animation-delay: 400ms; }
+  .load-failure[data-retrying="true"] .signal path:nth-child(3) { animation-delay: 500ms; }
+
+  .spill { --duration: 2.85s; }
+  .spill-crate { animation: spill-tip var(--duration) linear; }
+  .spill-roll { animation: spill-roll var(--duration) linear; }
+  .spill-catch { animation: spill-catch var(--duration) linear; }
+  .spill-hat { animation: spill-hat var(--duration) linear; }
+  .spill-keeper { animation: spill-reach var(--duration) var(--snap); }
+  .spill .scene-rays { animation: surprise 450ms var(--snap) 1.86s backwards; }
+  .spill-dust { animation: spill-dust .55s var(--snap) 1.17s both; }
+
+  .repair { --duration: 3.2s; }
+  .drive { animation: gear-turn var(--duration) linear; }
+  .driven { animation: gear-turn var(--duration) linear; --turn: -1080deg; }
+  .crank-arm { animation: work-lever var(--duration) var(--snap); --pull: -39deg; }
+  .lever { animation: work-lever var(--duration) var(--snap); --pull: 52deg; }
+  .mechanic { animation: mechanic-lean var(--duration) var(--snap); }
+  .needle { animation: gauge-pressure var(--duration) var(--snap); }
+  .pilot { animation: pilot-light var(--duration) linear; }
+  .steam-puff { animation: steam-out 960ms cubic-bezier(.18,.55,.42,1) 1.65s both; }
+  .steam-puff:nth-child(2) { animation-delay: 1.79s; --drift: 45px; }
+  .steam-puff:nth-child(3) { animation-delay: 1.92s; --drift: -29px; }
+  .warning-halo { animation: pressure-light 820ms linear 1.62s both; }
+  .hard-hat { animation: steam-lift 780ms linear 1.78s; transform-origin: 0 -107px; }
+
+  .timeout { --duration: 3.6s; }
+  .alarm-hour { animation: clock-run var(--duration) linear forwards; --sweep: 30deg; }
+  .alarm-minute { animation: clock-run var(--duration) linear; --sweep: 360deg; }
+  .alarm-second { animation: clock-run var(--duration) linear; --sweep: 1800deg; }
+  .sleeper { animation: doze var(--duration) var(--snap); }
+  .sleeper .keeper-eye { animation: sleepy-eyes var(--duration) var(--snap); }
+  .nightcap { animation: hat-jump 960ms linear 1.76s; }
+  .snores { animation: floating-z 1.65s linear both; }
+  .alarm { animation: clock-hop .34s cubic-bezier(.42,0,.58,1) 1.65s 4; }
+  .clapper { animation: clock-ring .16s linear 1.65s 8; }
+  .alarm-bell { animation: bell-shake .16s linear 1.65s 8; }
+  .ringing { animation: ringing .42s var(--snap) 1.65s 3; transform-origin: 331px 134px; }
+  .sleepy-arm { animation: startled var(--duration) var(--snap); transform-origin: 9px -34px; }
+  .timeout .scene-rays { animation: surprise .42s var(--snap) 1.65s 3 backwards; }
+}
+
+@keyframes retry-spin { to { transform: rotate(1turn); } }
+@keyframes check-wave {
+  0%, 70%, 100% { opacity: .14; }
+  25%, 45% { opacity: 1; }
+}
+@keyframes surprise {
+  from { opacity: 0; transform: translateY(9px) scale(.92); }
+  45% { opacity: 1; transform: translateY(-4px) scale(1.09); }
+}
+
+/* The top crate loses its balance. Three tomatoes follow different arcs. */
+@keyframes spill-tip {
+  0% { transform: translate(349px, 112px) rotate(0deg); }
+  9% { transform: translate(348px, 107px) rotate(5deg); }
+  17% { transform: translate(320px, 106px) rotate(-7deg); }
+  23% { transform: translate(299px, 107px) rotate(-16deg); }
+  32% { transform: translate(276px, 111px) rotate(-48deg); }
+  41% { transform: translate(270px, 166px) rotate(-90deg); }
+  46% { transform: translate(266px, 157px) rotate(-99deg); }
+  51% { transform: translate(272px, 166px) rotate(-90deg); }
+  55% { transform: translate(272px, 163px) rotate(-87deg); }
+  59% { transform: translate(272px, 166px) rotate(-90deg); }
+}
+@keyframes spill-dust {
+  0% { opacity: 0; transform: translate(4px, 6px); }
+  17% { opacity: .8; }
+  100% { opacity: 0; transform: translate(-31px, -20px); }
+}
+@keyframes spill-roll {
+  0%, 14% { transform: translate(377px, 73px); }
+  24% { transform: translate(350px, 59px) rotate(-20deg); }
+  35% { transform: translate(372px, 93px) rotate(22deg); }
+  40% { transform: translate(384px, 127px) rotate(44deg); }
+  47% { transform: translate(411px, 102px) rotate(97deg); }
+  51% { transform: translate(425px, 99px) rotate(134deg); }
+  57% { transform: translate(442px, 127px) rotate(187deg); }
+  64% { transform: translate(451px, 202px) rotate(241deg) scale(1.09,.92); }
+  70% { transform: translate(457px, 175px) rotate(276deg); }
+  76% { transform: translate(461px, 202px) rotate(313deg); }
+  80% { transform: translate(460px, 196px) rotate(325deg); }
+  84% { transform: translate(459px, 202px) rotate(336deg); }
+}
+@keyframes spill-catch {
+  0%, 12% { transform: translate(322px, 74px); }
+  24% { transform: translate(266px, 79px) rotate(-42deg); }
+  30% { transform: translate(232px, 94px) rotate(-65deg); }
+  39% { transform: translate(220px, 165px) rotate(-107deg); }
+  43% { transform: translate(216px, 201px) rotate(-123deg) scale(1.12,.87); }
+  50% { transform: translate(209px, 139px) rotate(-200deg); }
+  56% { transform: translate(208px, 120px) rotate(-256deg); }
+  61% { transform: translate(208px, 126px) rotate(-300deg); }
+  68% { transform: translate(210px, 155px) rotate(-360deg); }
+  77%, 100% { transform: translate(207px, 150px) rotate(-360deg); }
+}
+@keyframes spill-hat {
+  0%, 13% { transform: translate(349px, 59px); }
+  23% { transform: translate(310px, 48px) rotate(-32deg); }
+  32% { transform: translate(275px, 56px) rotate(-68deg); }
+  45% { transform: translate(224px, 30px) rotate(-155deg); }
+  53% { transform: translate(184px, 26px) rotate(-206deg); }
+  61% { transform: translate(158px, 48px) rotate(-278deg); }
+  69% { transform: translate(132px, 108px) rotate(-345deg) scale(1.08,.94); }
+  76% { transform: translate(129px, 78px) rotate(-380deg); }
+  83% { transform: translate(130px, 100px) rotate(-372deg); }
+  88% { transform: translate(130px, 95px) rotate(-368deg); }
+  94%, 100% { transform: translate(130px, 99px) rotate(-372deg); }
+}
+@keyframes spill-reach {
+  0%, 15% { transform: rotate(0); }
+  24% { transform: rotate(-9deg); }
+  41% { transform: translateX(-6px) scaleY(.88); }
+  53% { transform: translateX(6px) rotate(4deg); }
+  67% { transform: translateX(0); }
+  70% { transform: scale(1.05,.88); }
+  78% { transform: scale(.99,1.04); }
+  85% { transform: scale(1.02,.96); }
+  93% { transform: scale(1); }
+}
+
+/* The lever drives the pressure dial and two meshed wheels with 12 and 8 teeth. */
+@keyframes work-lever {
+  0%, 28%, 55%, 100% { transform: rotate(0); }
+  9%, 36%, 63% { transform: rotate(var(--pull)); }
+}
+@keyframes mechanic-lean {
+  0%, 28%, 55%, 100% { transform: rotate(0); }
+  9%, 36%, 63% { transform: rotate(-7deg); }
+}
+@keyframes gear-turn {
+  0% { transform: rotate(0); }
+  10% { transform: rotate(calc(var(--turn, 720deg) * .04)); }
+  30% { transform: rotate(calc(var(--turn, 720deg) * .21)); }
+  55% { transform: rotate(calc(var(--turn, 720deg) * .61)); }
+  75% { transform: rotate(calc(var(--turn, 720deg) * .91)); }
+  90% { transform: rotate(calc(var(--turn, 720deg) * .99)); }
+  100% { transform: rotate(var(--turn, 720deg)); }
+}
+@keyframes gauge-pressure {
+  0% { transform: rotate(-48deg); }
+  12% { transform: rotate(-8deg); }
+  26% { transform: rotate(-18deg); }
+  39% { transform: rotate(39deg); }
+  48% { transform: rotate(27deg); }
+  54%, 62% { transform: rotate(77deg); }
+  58% { transform: rotate(62deg); }
+  76% { transform: rotate(-60deg); }
+  83% { transform: rotate(-39deg); }
+  96% { transform: rotate(-48deg); }
+}
+@keyframes pilot-light {
+  0%, 25%, 79%, 100% { opacity: 0; }
+  31%, 68% { opacity: 1; }
+}
+@keyframes steam-out {
+  0% { opacity: 0; transform: translateY(0) scale(.5); }
+  21% { opacity: .8; }
+  100% { opacity: 0; transform: translate(var(--drift, 10px), -67px) scale(1.35); }
+}
+
+/* The clock winds up, rings, then settles a moment before the keeper's cap. */
+@keyframes clock-run {
+  0% { transform: rotate(0); }
+  14% { transform: rotate(calc(var(--sweep) * .08)); }
+  40% { transform: rotate(calc(var(--sweep) * .85)); }
+  47% { transform: rotate(var(--sweep)); }
+  53% { transform: rotate(calc(var(--sweep) - 6deg)); }
+  61%, 100% { transform: rotate(var(--sweep)); }
+}
+@keyframes doze {
+  0% { transform: rotate(0); }
+  20% { transform: rotate(7deg) scaleY(.95); }
+  42%, 46% { transform: rotate(10deg) scaleY(.91); }
+  49% { transform: scale(1.1,.78); }
+  57% { transform: translate(-12px,-38px) rotate(-8deg); }
+  67% { transform: translate(-18px,0) scale(1.15,.84); }
+  74% { transform: translate(-12px,-6px) scale(.97,1.05); }
+  81% { transform: translate(-6px,0) scale(1.04,.98); }
+  94% { transform: translate(0,0); }
+}
+@keyframes sleepy-eyes {
+  0%, 54%, 100% { transform: scaleY(1); }
+  12%, 46% { transform: scaleY(.12); }
+  50% { transform: scaleY(1.2); }
+}
+@keyframes floating-z {
+  0%, 100% { opacity: 0; }
+  24%, 82% { opacity: 1; }
+  from { transform: translate(16px,15px); }
+  to { transform: translate(17px,-16px); }
+}
+@keyframes clock-hop {
+  0%, 50%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-9px) rotate(-5deg); }
+  75% { transform: translateY(-10px) rotate(5deg); }
+}
+@keyframes clock-ring {
+  0%, 50%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-26deg); }
+  75% { transform: rotate(26deg); }
+}
+@keyframes bell-shake {
+  25% { transform: rotate(-9deg); }
+  75% { transform: rotate(9deg); }
+}
+@keyframes hat-jump {
+  0%, 20% { transform: translateY(0); }
+  32% { transform: translate(-5px,-19px) rotate(-9deg); }
+  44% { transform: translate(-4px,-30px) rotate(-12deg); }
+  54% { transform: translate(0,-53px) rotate(-2deg); }
+  66% { transform: translate(6px,-60px) rotate(10deg); }
+  85% { transform: translateY(0); }
+  93% { transform: translateY(-5px); }
+}
+@keyframes pressure-light {
+  0%, 100% { opacity: 0; }
+  44% { opacity: .7; }
+}
+@keyframes steam-lift {
+  0%, 94% { transform: translateY(0); }
+  21% { transform: translateY(-17px) rotate(-8deg); }
+  33% { transform: translateY(-19px) rotate(-9deg); }
+  48% { transform: translateY(-15px) rotate(-4deg); }
+  64% { transform: translateY(0); }
+  78% { transform: translateY(-4px) rotate(2deg); }
+}
+@keyframes ringing {
+  0%, 100% { opacity: 0; }
+  30% { opacity: .75; }
+  to { transform: scale(1.14); }
+}
+@keyframes startled {
+  0%, 46%, 85% { transform: rotate(0); }
+  54%, 62% { transform: rotate(-49deg); }
+  70% { transform: rotate(10deg); }
+}
+@keyframes shove {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-5deg); }
+  58% { transform: rotate(6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .failure-scene:active { opacity: .8; }
+}

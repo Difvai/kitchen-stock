@@ -1,3 +1,4 @@
+import LoadFailure from '../components/LoadFailure.jsx';
 import React from 'react';
 import Icon from '../components/Icon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
@@ -103,7 +104,7 @@ function StockList({ stock, batches, images }) {
   );
 }
 
-export default function Stock({ model: { data, demo, failed, retry }, onAddProduct }) {
+export default function Stock({ model: { data, demo, loadError, retrying, retry }, onAddProduct }) {
   return (
     <div className="workspace-page stock-page">
       <PageHeading title="Склад" action={
@@ -115,11 +116,8 @@ export default function Stock({ model: { data, demo, failed, retry }, onAddProdu
           <time dateTime={data.snapshotDate}>{calendarDate(data.snapshotDate, true)}</time>
         </p>}
       </PageHeading>
-      {failed ? (
-        <div className="load-error">
-          <p role="alert">Не удалось загрузить остатки.</p>
-          <button type="button" onClick={retry}>Повторить</button>
-        </div>
+      {loadError ? (
+        <LoadFailure error={loadError} retrying={retrying} message="Не удалось загрузить остатки." retry={retry} />
       ) : data ? (
         <StockList stock={data.stock} batches={data.batches} images={demo ? demoImages : undefined} />
       ) : <p role="status">Загружаем остатки…</p>}

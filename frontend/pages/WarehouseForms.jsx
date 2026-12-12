@@ -1,3 +1,4 @@
+import LoadFailure from '../components/LoadFailure.jsx';
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
@@ -11,17 +12,14 @@ import './warehouse-forms.css';
 import './delivery-workspace.css';
 
 function FormPage({ model, title, surfaceClass = 'workspace-surface warehouse-surface', children }) {
-  const { data, failed, retry } = model;
+  const { data, loadError, retrying, retry } = model;
   return (
     <div className="workspace-page">
       <PageHeading title={title} action={
         <a className="text-link warehouse-stock-link" href="#/stock">На склад<Icon name="arrow" size={14} /></a>
       } />
-      {failed ? (
-        <div className="load-error">
-          <p role="alert">Не удалось загрузить данные склада.</p>
-          <button type="button" onClick={retry}>Повторить</button>
-        </div>
+      {loadError ? (
+        <LoadFailure error={loadError} retrying={retrying} message="Не удалось загрузить данные склада." retry={retry} />
       ) : !data ? <p role="status">Загружаем данные склада…</p> : (
         <div className={surfaceClass}>{children(data)}</div>
       )}
