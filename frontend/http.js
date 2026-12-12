@@ -1,5 +1,14 @@
+export async function fetchResponse(url, options) {
+  try {
+    return await fetch(url, options);
+  } catch (error) {
+    if (error.name === 'AbortError') throw error;
+    throw Object.assign(new Error('Нет связи со складом.', { cause: error }), { network: true });
+  }
+}
+
 async function apiRequest(path, options) {
-  const response = await fetch('/api/' + path, options);
+  const response = await fetchResponse('/api/' + path, options);
   const body = await response.json().catch(() => null);
   if (!response.ok) {
     const error = new Error(body?.error?.message ?? 'Запрос не выполнен.');

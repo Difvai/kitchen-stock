@@ -10,6 +10,7 @@ const demoEmployees = [
 export default function useEmployees(demo) {
   const [employees, setEmployees] = useState(null);
   const [status, setStatus] = useState('loading');
+  const [loadError, setLoadError] = useState(null);
   const [saving, setSaving] = useState(false);
   const directory = useRef(null);
   const reader = useRef(null);
@@ -20,6 +21,7 @@ export default function useEmployees(demo) {
     reader.current?.abort();
     const controller = new AbortController();
     reader.current = controller;
+    setLoadError(null);
     setStatus('loading');
     try {
       const rows = demo ? directory.current ?? demoEmployees : await readList('employees', controller.signal);
@@ -27,8 +29,10 @@ export default function useEmployees(demo) {
       directory.current = rows;
       setEmployees(rows);
       setStatus('ready');
-    } catch {
-      if (!controller.signal.aborted) setStatus('failed');
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setLoadError(error);
+      setStatus('failed');
     }
   }, [demo]);
 
@@ -68,5 +72,5 @@ export default function useEmployees(demo) {
     }
   }
 
-  return { employees, status, retry: reload, saving, save, findEmployee };
+  return { employees, status, loadError, retry: reload, saving, save, findEmployee };
 }

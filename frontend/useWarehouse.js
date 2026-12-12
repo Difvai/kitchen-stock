@@ -9,7 +9,7 @@ export const demoMode = import.meta.env.VITE_WAREHOUSE_SOURCE !== 'api';
 export default function useWarehouse(findEmployee, reloadEmployees) {
   const demoWarehouse = useRef(null);
   const readController = useRef(null);
-  const [{ data, loading, failed }, setSnapshot] = useState({ data: null, loading: true, failed: false });
+  const [{ data, loading, loadError }, setSnapshot] = useState({ data: null, loading: true, loadError: null });
 
   const reload = useCallback(async () => {
     readController.current?.abort();
@@ -30,9 +30,9 @@ export default function useWarehouse(findEmployee, reloadEmployees) {
       } else {
         snapshot = await warehouseApi.read(controller.signal);
       }
-      if (!controller.signal.aborted) setSnapshot({ data: snapshot, loading: false, failed: false });
-    } catch {
-      if (!controller.signal.aborted) setSnapshot(previous => ({ ...previous, loading: false, failed: true }));
+      if (!controller.signal.aborted) setSnapshot({ data: snapshot, loading: false, loadError: null });
+    } catch (error) {
+      if (!controller.signal.aborted) setSnapshot(previous => ({ ...previous, loading: false, loadError: error }));
     }
   }, [findEmployee]);
 
@@ -60,7 +60,7 @@ export default function useWarehouse(findEmployee, reloadEmployees) {
     }
 
     if (readController.current) {
-      if (demoMode) setSnapshot({ data: warehouse.read(), loading: false, failed: false });
+      if (demoMode) setSnapshot({ data: warehouse.read(), loading: false, loadError: null });
       else await reload();
     }
     return result;
@@ -68,9 +68,9 @@ export default function useWarehouse(findEmployee, reloadEmployees) {
 
   return {
     data, demo: demoMode, retry: reload, save,
-    failed: !data && failed && !loading,
-    refreshFailed: Boolean(data) && failed,
+    loadError: !data && !loading ? loadError : null,
+    refreshFailed: Boolean(data && loadError),
     refreshing: Boolean(data) && loading,
-    canSave: Boolean(data) && !loading && !failed
+    canSave: Boolean(data) && !loading && !loadError
   };
 }

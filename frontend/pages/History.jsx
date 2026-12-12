@@ -1,3 +1,4 @@
+import LoadFailure from '../components/LoadFailure.jsx';
 import React, { useRef, useState } from 'react';
 import EmployeeAvatar from '../components/EmployeeAvatar.jsx';
 import Icon from '../components/Icon.jsx';
@@ -128,7 +129,7 @@ function OperationLog({ operations, products, dishes, timeZone, authors }) {
   ));
 }
 
-export default function History({ model: { data, failed, retry } }) {
+export default function History({ model: { data, loadError, retry } }) {
   const { employees } = useCurrentEmployee();
   const [filters, setFilters] = useState({ employee: '', type: '' });
   const operations = data?.operations ?? [];
@@ -147,11 +148,8 @@ export default function History({ model: { data, failed, retry } }) {
     <div className="workspace-page history-page">
       <PageHeading title="История" />
       <div className="workspace-surface history-log">
-        {failed ? (
-          <div className="load-error history-state">
-            <p role="alert">Не удалось загрузить историю.</p>
-            <button type="button" onClick={retry}>Повторить</button>
-          </div>
+        {loadError ? (
+          <LoadFailure error={loadError} message="Не удалось загрузить историю." retry={retry} />
         ) : !data ? (
           <p className="history-state" role="status">Загружаем историю…</p>
         ) : (

@@ -97,7 +97,9 @@ function App() {
         )}
         {content}
       </main>
-      <footer className="container server-status"><ServerStatus /></footer>
+      {!model.loadError?.network && !employees.loadError?.network && (
+        <footer className="container server-status"><ServerStatus /></footer>
+      )}
     </CurrentEmployeeProvider>
   );
 }

@@ -23,29 +23,3 @@
   cursor: zoom-in;
 }
 .search-shelf svg { display: block; width: 100%; }
-@media (prefers-reduced-motion: no-preference) {
-  .keeper-eye, .keeper-ear, .keeper-tail, .keeper-body {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  .keeper-eye { animation: keeper-blink 4s infinite; }
-  .keeper-ear { animation: keeper-listen 5s infinite; transform-origin: right bottom; }
-  .walking .keeper-foot { animation: keeper-step .28s infinite alternate; }
-  .walking .keeper-foot + .keeper-foot { animation-direction: alternate-reverse; }
-  .walking .keeper-body { animation: keeper-hop .28s infinite alternate; }
-  .walking .keeper-tail { animation: keeper-swing .32s infinite alternate; transform-origin: right center; }
-}
-@keyframes keeper-blink {
-  0%, 90%, 96%, 100% { transform: scaleY(1); }
-  93% { transform: scaleY(.08); }
-}
-@keyframes keeper-listen {
-  0%, 72%, 84%, 100% { transform: rotate(0); }
-  76%, 81% { transform: rotate(9deg); }
-}
-@keyframes keeper-step {
-  from { transform: translate(-8px, -6px); }
-  to { transform: translate(7px, 0); }
-}
-@keyframes keeper-hop { to { transform: translateY(-4px); } }
-@keyframes keeper-swing { to { transform: rotate(10deg); } }

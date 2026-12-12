@@ -1,3 +1,4 @@
+import LoadFailure from '../components/LoadFailure.jsx';
 import React from 'react';
 import { calendarDate, counted } from '../format.js';
 import { describeOperation, operationLabels } from '../operations.js';
@@ -65,7 +66,7 @@ function RecentOperations({ operations, products, dishes, timeZone }) {
   );
 }
 
-export default function Overview({ model: { data, demo, failed, retry } }) {
+export default function Overview({ model: { data, demo, loadError, retry } }) {
 
   const products = new Map(data?.products.map(product => [product.id, product]));
   const batches = data?.batches.filter(batch => batch.quantityRemaining > 0);
@@ -75,11 +76,8 @@ export default function Overview({ model: { data, demo, failed, retry } }) {
       <PageHeading title="Обзор склада" action={<a className="action-link" href="#/deliveries"><Icon name="plus" />Новая поставка</a>}>
         {data && <p className="snapshot-date"><Icon name="calendar" size={15} /><time dateTime={data.snapshotDate}>{calendarDate(data.snapshotDate, true)}</time></p>}
       </PageHeading>
-      {failed ? (
-        <div className="load-error">
-          <p role="alert">Не удалось загрузить обзор.</p>
-          <button type="button" onClick={retry}>Повторить</button>
-        </div>
+      {loadError ? (
+        <LoadFailure error={loadError} message="Не удалось загрузить обзор." retry={retry} />
       ) : !data ? <p role="status">Загружаем обзор…</p> : (
         <div className="workspace-surface overview-grid">
           <AttentionBatches batches={batches} products={products} snapshotDate={data.snapshotDate}

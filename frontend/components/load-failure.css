@@ -1,0 +1,55 @@
+.load-failure {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 20px;
+  padding: clamp(20px, 4vw, 48px) 12px;
+}
+.load-failure p {
+  margin: 10px auto 0;
+  max-width: 46ch;
+  color: var(--muted);
+  text-wrap: balance;
+}
+.load-failure .identifier { color: #edc584; }
+.load-failure .action-link { border: 0; }
+.failure-scene {
+  width: min(100%, 460px);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+.failure-scene svg { display: block; width: 100%; }
+.failure-scene .spanner { transform-origin: 194px 164px; }
+.failure-scene .falling-box { transform-origin: 42px 62px; }
+@media (prefers-reduced-motion: no-preference) {
+  .failure-scene .falling-box { animation: catch-box 1.6s ease-in-out; }
+  .failure-scene .catching { animation: brace 1.6s ease-in-out; }
+  .failure-scene .gear { animation: turn-gear 2s ease-in-out; }
+  .failure-scene .gear-small { animation-direction: reverse; }
+  .failure-scene .spanner { animation: tighten 1s ease-in-out 2; }
+  .failure-scene :is(.plug, .pushing, .cable) { animation: connect-plug 2s ease-in-out; }
+  .failure-scene .spark { animation: spark 2s ease-in-out; }
+}
+@keyframes catch-box {
+  0% { transform: translate(92px,-130px) rotate(8deg); }
+  40% { transform: translate(15px,-92px) rotate(-32deg); }
+  60% { transform: translate(-5px,0) rotate(-8deg); }
+  76% { transform: translateY(-12px) rotate(6deg); }
+}
+@keyframes brace {
+  50%, 70% { transform: translateX(10px) scaleY(.88); }
+}
+@keyframes turn-gear { to { transform: rotate(144deg); } }
+@keyframes tighten { 50% { transform: rotate(22deg); } }
+@keyframes connect-plug { 35%, 65% { transform: translateX(45px); } }
+@keyframes spark {
+  0%, 30%, 43%, 65% { opacity: 0; }
+  36%, 51%, 100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .failure-scene[data-active="true"] :is(.plug, .pushing, .cable) { transform: translateX(45px); }
+  .failure-scene[data-active="true"] .spanner { transform: rotate(22deg); }
+  .failure-scene[data-active="true"] .falling-box { transform: translate(15px,-92px) rotate(-32deg); }
+}
