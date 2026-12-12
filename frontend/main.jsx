@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import Header from './components/Header.jsx';
 import Overview from './pages/Overview.jsx';
+import NotFound from './pages/NotFound.jsx';
 import Stock from './pages/Stock.jsx';
 import History from './pages/History.jsx';
 import Employees from './pages/Employees.jsx';
@@ -21,7 +22,7 @@ function App() {
   const employees = useEmployees(demoMode);
   const model = useWarehouse(employees.findEmployee, employees.retry);
   const section = sections.find(item => item.id === pageId);
-  const title = section?.title ?? section?.label ?? 'Раздел не найден';
+  const title = section?.title ?? section?.label ?? '404 · Страница не найдена';
 
   useEffect(() => {
     function onNavigate() {
@@ -69,13 +70,13 @@ function App() {
       content = <Employees model={employees} />;
       break;
     default:
-      content = (
+      content = section ? (
         <>
           <PageHeading title={title} />
-          {section?.description && <p>{section.description}</p>}
+          {section.description && <p>{section.description}</p>}
           <a className="text-link" href="#/overview">К обзору склада</a>
         </>
-      );
+      ) : <NotFound />;
   }
 
   return (
