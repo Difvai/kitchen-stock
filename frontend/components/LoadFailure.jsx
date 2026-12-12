@@ -3,47 +3,41 @@ import { Cable, Clock, Crates, Machine } from './FailureScenes.jsx';
 import './load-failure.css';
 
 function sceneFor(error) {
-  if (error.network) return { Scene: Cable, title: 'Нет связи со складом', action: 'Соединить кабель и повторить загрузку' };
-  if (error.status === 504) return { Scene: Clock, title: 'Сервер не ответил вовремя', action: 'Завести будильник' };
-  if (error.status === 503) return { Scene: Machine, title: 'Сервис временно недоступен', action: 'Запустить механизм' };
+  if (error.network) return { Scene: Cable, title: 'Нет связи со складом' };
+  if (error.status === 504) return { Scene: Clock, title: 'Сервер не ответил вовремя' };
+  if (error.status === 503) return { Scene: Machine, title: 'Сервис временно недоступен' };
   return {
     Scene: Crates,
-    title: error.status >= 500 ? 'Ошибка сервера' : 'Не удалось получить данные',
-    action: 'Поймать помидор'
+    title: error.status >= 500 ? 'Ошибка сервера' : 'Не удалось получить данные'
   };
 }
 
 export default function LoadFailure({ error, message, retry, retrying }) {
-  const [take, setTake] = useState(0);
-  const [attempted, setAttempted] = useState(false);
-  const { Scene, title, action } = sceneFor(error);
+  const [attempts, setAttempts] = useState(0);
+  const { Scene, title } = sceneFor(error);
 
   function reload() {
     if (retrying) return;
-    setAttempted(Boolean(error.network));
-    // Start the request immediately. Even a cached response should leave time to see the plug click in.
-    const feedback = error.network ? new Promise(resolve => setTimeout(resolve, 850)) : undefined;
+    setAttempts(count => count + 1);
+    // Keep progress visible even when the response arrives immediately.
+    const feedback = new Promise(resolve => setTimeout(resolve, 850));
     retry({ feedback });
   }
 
-  function play() {
-    if (error.network) reload();
-    else setTake(take + 1);
-  }
-
   const heading = retrying && error.network ? 'Восстанавливаем связь' : title;
-  let detail = message + ' Попробуйте ещё раз чуть позже.';
+  let detail = attempts ? message + ' Попробуйте ещё раз чуть позже.'
+    : message + ' Нажмите на рисунок, чтобы повторить загрузку.';
   if (error.network) {
-    detail = attempted ? 'Связь не восстановилась. Проверьте подключение и попробуйте ещё раз.'
+    detail = attempts ? 'Связь не восстановилась. Проверьте подключение и попробуйте ещё раз.'
       : message + ' Нажмите на провод, чтобы подключиться снова.';
   }
   if (retrying) detail = error.network ? 'Проверяем соединение и загружаем данные…' : 'Загружаем данные…';
 
   return (
     <div className="load-failure" data-retrying={retrying}>
-      <button className="failure-scene" type="button" aria-label={action}
-        aria-disabled={retrying} onClick={retrying ? undefined : play}>
-        <svg key={take} viewBox="0 0 500 254" aria-hidden="true">
+      <button className="failure-scene" type="button" aria-label={error.network ? 'Соединить кабель и повторить загрузку' : 'Повторить загрузку'}
+        aria-disabled={retrying} onClick={reload}>
+        <svg key={error.network ? 'cable' : attempts} viewBox="0 0 500 254" aria-hidden="true">
           <ellipse cx="250" cy="222" rx="230" ry="14" fill="#121e18" opacity=".55" />
           <path d="M8 225H492V243H8Z" fill="#47554d" />
           <path d="M8 225H492" stroke="#a9b8aa" strokeWidth="4" />
