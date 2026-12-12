@@ -11,7 +11,7 @@ export default function useWarehouse(findEmployee, reloadEmployees) {
   const readController = useRef(null);
   const [{ data, loading, loadError }, setSnapshot] = useState({ data: null, loading: true, loadError: null });
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async ({ feedback } = {}) => {
     readController.current?.abort();
     const controller = new AbortController();
     readController.current = controller;
@@ -30,8 +30,10 @@ export default function useWarehouse(findEmployee, reloadEmployees) {
       } else {
         snapshot = await warehouseApi.read(controller.signal);
       }
+      await feedback;
       if (!controller.signal.aborted) setSnapshot({ data: snapshot, loading: false, loadError: null });
     } catch (error) {
+      await feedback;
       if (!controller.signal.aborted) setSnapshot(previous => ({ ...previous, loading: false, loadError: error }));
     }
   }, [findEmployee]);
@@ -68,7 +70,8 @@ export default function useWarehouse(findEmployee, reloadEmployees) {
 
   return {
     data, demo: demoMode, retry: reload, save,
-    loadError: !data && !loading ? loadError : null,
+    loadError: !data ? loadError : null,
+    retrying: loading && Boolean(loadError),
     refreshFailed: Boolean(data && loadError),
     refreshing: Boolean(data) && loading,
     canSave: Boolean(data) && !loading && !loadError

@@ -129,7 +129,7 @@ function OperationLog({ operations, products, dishes, timeZone, authors }) {
   ));
 }
 
-export default function History({ model: { data, loadError, retry } }) {
+export default function History({ model: { data, loadError, retrying, retry } }) {
   const { employees } = useCurrentEmployee();
   const [filters, setFilters] = useState({ employee: '', type: '' });
   const operations = data?.operations ?? [];
@@ -149,7 +149,7 @@ export default function History({ model: { data, loadError, retry } }) {
       <PageHeading title="История" />
       <div className="workspace-surface history-log">
         {loadError ? (
-          <LoadFailure error={loadError} message="Не удалось загрузить историю." retry={retry} />
+          <LoadFailure error={loadError} retrying={retrying} message="Не удалось загрузить историю." retry={retry} />
         ) : !data ? (
           <p className="history-state" role="status">Загружаем историю…</p>
         ) : (

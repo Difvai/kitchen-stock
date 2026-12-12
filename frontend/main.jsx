@@ -19,8 +19,18 @@ function App() {
   const [{ pageId, query, hash, animateProductEntry }, setRoute] = useState(currentRoute);
   const main = useRef(null);
   const productEntryClick = useRef(false);
-  const employees = useEmployees(demoMode);
-  const model = useWarehouse(employees.findEmployee, employees.retry);
+  const staff = useEmployees(demoMode);
+  const warehouse = useWarehouse(staff.findEmployee, staff.retry);
+
+  // A single outage can take down both initial reads. Retry only the missing data.
+  function reconnect(options) {
+    if (staff.status === 'failed') staff.retry(options);
+    if (!warehouse.retrying) warehouse.retry(options);
+  }
+
+  const bothOffline = warehouse.loadError?.network && staff.loadError?.network;
+  const model = bothOffline ? { ...warehouse, retry: reconnect } : warehouse;
+  const employees = bothOffline ? { ...staff, retry: reconnect } : staff;
   const section = sections.find(item => item.id === pageId);
   const title = section?.title ?? section?.label ?? '404 · Страница не найдена';
 

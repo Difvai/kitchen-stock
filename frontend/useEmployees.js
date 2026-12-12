@@ -16,20 +16,22 @@ export default function useEmployees(demo) {
   const reader = useRef(null);
   const inFlight = useRef(false);
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async ({ feedback } = {}) => {
     if (inFlight.current) return;
     reader.current?.abort();
     const controller = new AbortController();
     reader.current = controller;
-    setLoadError(null);
     setStatus('loading');
     try {
       const rows = demo ? directory.current ?? demoEmployees : await readList('employees', controller.signal);
+      await feedback;
       if (controller.signal.aborted) return;
+      setLoadError(null);
       directory.current = rows;
       setEmployees(rows);
       setStatus('ready');
     } catch (error) {
+      await feedback;
       if (controller.signal.aborted) return;
       setLoadError(error);
       setStatus('failed');

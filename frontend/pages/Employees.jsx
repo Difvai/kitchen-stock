@@ -177,7 +177,7 @@ export default function Employees({ model: { employees, status: loadStatus, load
       } />
       <div className="workspace-surface employee-surface">
         {loadError ? (
-          <LoadFailure error={loadError} message="Не удалось загрузить список сотрудников." retry={retry} />
+          <LoadFailure error={loadError} retrying={loadStatus === 'loading'} message="Не удалось загрузить список сотрудников." retry={retry} />
         ) : loadStatus !== 'ready' ? (
           <p className="employee-state" role="status">Загружаем сотрудников…</p>
         ) : (

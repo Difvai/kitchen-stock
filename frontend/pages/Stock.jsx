@@ -104,7 +104,7 @@ function StockList({ stock, batches, images }) {
   );
 }
 
-export default function Stock({ model: { data, demo, loadError, retry }, onAddProduct }) {
+export default function Stock({ model: { data, demo, loadError, retrying, retry }, onAddProduct }) {
   return (
     <div className="workspace-page stock-page">
       <PageHeading title="Склад" action={
@@ -117,7 +117,7 @@ export default function Stock({ model: { data, demo, loadError, retry }, onAddPr
         </p>}
       </PageHeading>
       {loadError ? (
-        <LoadFailure error={loadError} message="Не удалось загрузить остатки." retry={retry} />
+        <LoadFailure error={loadError} retrying={retrying} message="Не удалось загрузить остатки." retry={retry} />
       ) : data ? (
         <StockList stock={data.stock} batches={data.batches} images={demo ? demoImages : undefined} />
       ) : <p role="status">Загружаем остатки…</p>}

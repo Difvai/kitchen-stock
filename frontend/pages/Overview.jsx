@@ -66,7 +66,7 @@ function RecentOperations({ operations, products, dishes, timeZone }) {
   );
 }
 
-export default function Overview({ model: { data, demo, loadError, retry } }) {
+export default function Overview({ model: { data, demo, loadError, retrying, retry } }) {
 
   const products = new Map(data?.products.map(product => [product.id, product]));
   const batches = data?.batches.filter(batch => batch.quantityRemaining > 0);
@@ -77,7 +77,7 @@ export default function Overview({ model: { data, demo, loadError, retry } }) {
         {data && <p className="snapshot-date"><Icon name="calendar" size={15} /><time dateTime={data.snapshotDate}>{calendarDate(data.snapshotDate, true)}</time></p>}
       </PageHeading>
       {loadError ? (
-        <LoadFailure error={loadError} message="Не удалось загрузить обзор." retry={retry} />
+        <LoadFailure error={loadError} retrying={retrying} message="Не удалось загрузить обзор." retry={retry} />
       ) : !data ? <p role="status">Загружаем обзор…</p> : (
         <div className="workspace-surface overview-grid">
           <AttentionBatches batches={batches} products={products} snapshotDate={data.snapshotDate}

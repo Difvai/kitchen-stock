@@ -12,14 +12,14 @@ import './warehouse-forms.css';
 import './delivery-workspace.css';
 
 function FormPage({ model, title, surfaceClass = 'workspace-surface warehouse-surface', children }) {
-  const { data, loadError, retry } = model;
+  const { data, loadError, retrying, retry } = model;
   return (
     <div className="workspace-page">
       <PageHeading title={title} action={
         <a className="text-link warehouse-stock-link" href="#/stock">На склад<Icon name="arrow" size={14} /></a>
       } />
       {loadError ? (
-        <LoadFailure error={loadError} message="Не удалось загрузить данные склада." retry={retry} />
+        <LoadFailure error={loadError} retrying={retrying} message="Не удалось загрузить данные склада." retry={retry} />
       ) : !data ? <p role="status">Загружаем данные склада…</p> : (
         <div className={surfaceClass}>{children(data)}</div>
       )}
