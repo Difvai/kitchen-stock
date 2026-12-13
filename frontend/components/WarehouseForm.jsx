@@ -1,18 +1,25 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import Icon from './Icon.jsx';
 
-export function WarehouseField({ label, field, hint, children }) {
+export function WarehouseField({ label, field, hint, icon, children }) {
   const { error, ...control } = field;
   const hintId = hint && control.id + '-hint';
   const errorId = error && control.id + '-error';
   return (
     <div className="warehouse-field">
       <label htmlFor={control.id}>{label}</label>
-      {React.cloneElement(children, {
-        ...control,
-        required: true,
-        'aria-invalid': Boolean(error),
-        'aria-describedby': [hintId, errorId].filter(Boolean).join(' ') || undefined
-      })}
+      <div className="warehouse-control">
+        {icon && <Icon name={icon} size={22} />}
+        {React.cloneElement(children, {
+          ...control,
+          required: true,
+          'aria-invalid': Boolean(error),
+          'aria-describedby': [hintId, errorId].filter(Boolean).join(' ') || undefined
+        })}
+        {icon && children.type === 'select' && (
+          <span className="warehouse-chevron" aria-hidden="true"><Icon name="chevron" size={23} /></span>
+        )}
+      </div>
       {hint && <p className="warehouse-hint" id={hintId}>{hint}</p>}
       {error && <p className="warehouse-error" id={errorId}>{error}</p>}
     </div>
