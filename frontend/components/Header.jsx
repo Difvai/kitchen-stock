@@ -1,11 +1,46 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { sections } from '../navigation.js';
 import Icon from './Icon.jsx';
 import EmployeePicker from './EmployeePicker.jsx';
+import SectionIcon from './SectionIcon.jsx';
+import './section-nav.css';
 
 export default function Header({ activeId, demo }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef(null);
+  const nav = useRef(null);
+  const line = useRef(null);
+
+  useLayoutEffect(() => {
+    setOpen(false);
+    const menu = nav.current;
+    const bar = line.current;
+    const active = menu.querySelector('[aria-current="page"]');
+    function align(animate) {
+      const before = bar.getBoundingClientRect();
+      bar.getAnimations().forEach(animation => animation.cancel());
+      bar.hidden = !active;
+      if (!active || !bar.offsetHeight) return;
+      const width = active.offsetWidth;
+      bar.style.left = active.offsetLeft + 'px';
+      bar.style.width = width + 'px';
+      if (!animate || !before.width || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const dx = before.left - bar.getBoundingClientRect().left;
+      const stretch = Math.min(42, Math.abs(dx) * .32);
+      bar.animate([
+        { transform: `translateX(${dx}px) scaleX(${before.width / width})` },
+        { transform: `translateX(${dx / 2 - stretch / 2}px) scaleX(${1 + stretch / width})`, offset: .36 },
+        { transform: 'translateX(0) scaleX(1)' }
+      ], { duration: 310, easing: 'cubic-bezier(.3, 0, .2, 1)' });
+    }
+    align(true);
+    const observer = new ResizeObserver(() => {
+      if (active && (bar.offsetLeft !== active.offsetLeft || bar.offsetWidth !== active.offsetWidth)) align(false);
+    });
+    observer.observe(menu);
+    menu.querySelectorAll('a').forEach(link => observer.observe(link));
+    return () => observer.disconnect();
+  }, [activeId]);
 
   useEffect(() => {
     if (!open) return;
@@ -36,14 +71,17 @@ export default function Header({ activeId, demo }) {
           onClick={() => setOpen(!open)}>
           <Icon name={open ? 'close' : 'menu'} size={21} />
         </button>
-        <nav id="sections" aria-label="Разделы" className={open ? 'is-open' : ''}>
+        <nav ref={nav} id="sections" aria-label="Разделы" className={open ? 'is-open' : ''}>
           {sections.map(({ id, label }) => (
             <a key={id} href={'#/' + id} aria-current={id === activeId ? 'page' : undefined}
               onClick={() => {
                 if (open && id === activeId) toggle.current.focus();
                 setOpen(false);
-              }}>{label}</a>
+              }}>
+              <SectionIcon id={id} />{label}
+            </a>
           ))}
+          <span ref={line} className="section-line" aria-hidden="true" />
         </nav>
       </div>
     </header>
