@@ -3,6 +3,8 @@ import Icon from './Icon.jsx';
 
 export function WarehouseField({ label, field, hint, icon, children }) {
   const { error, ...control } = field;
+  const dateInput = useRef(null);
+  const hasCalendar = children.props.type === 'date' && typeof HTMLInputElement.prototype.showPicker === 'function';
   const hintId = hint && control.id + '-hint';
   const errorId = error && control.id + '-error';
   return (
@@ -12,12 +14,22 @@ export function WarehouseField({ label, field, hint, icon, children }) {
         {icon && <Icon name={icon} size={22} />}
         {React.cloneElement(children, {
           ...control,
+          ...(hasCalendar && { ref: dateInput, 'data-calendar': true }),
           required: true,
           'aria-invalid': Boolean(error),
           'aria-describedby': [hintId, errorId].filter(Boolean).join(' ') || undefined
         })}
         {icon && children.type === 'select' && (
           <span className="warehouse-chevron" aria-hidden="true"><Icon name="chevron" size={23} /></span>
+        )}
+        {hasCalendar && (
+          <button type="button" className="warehouse-calendar" aria-label={'Открыть календарь — ' + label}
+            onClick={() => {
+              dateInput.current.focus({ preventScroll: true });
+              dateInput.current.showPicker();
+            }}>
+            <Icon name="datePicker" size={22} />
+          </button>
         )}
       </div>
       {hint && <p className="warehouse-hint" id={hintId}>{hint}</p>}
