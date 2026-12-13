@@ -95,7 +95,7 @@ function App() {
         event.preventDefault();
         main.current.focus();
       }}>К содержимому</a>
-      <Header key={pageId} activeId={pageId} demo={model.demo} />
+      <Header activeId={pageId} demo={model.demo} />
       <main className="container" ref={main} id="content" tabIndex={-1}>
         {model.refreshFailed && (
           <div className="load-error warehouse-refresh">

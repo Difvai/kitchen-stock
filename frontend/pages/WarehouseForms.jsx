@@ -11,6 +11,10 @@ import './workspace.css';
 import './warehouse-forms.css';
 import './delivery-workspace.css';
 
+function showForm(element) {
+  element?.scrollIntoView({ block: 'start', behavior: 'instant' });
+}
+
 function FormPage({ model, title, surfaceClass = 'workspace-surface warehouse-surface', children }) {
   const { data, loadError, retrying, retry } = model;
   return (
@@ -21,7 +25,9 @@ function FormPage({ model, title, surfaceClass = 'workspace-surface warehouse-su
       {loadError ? (
         <LoadFailure error={loadError} retrying={retrying} message="Не удалось загрузить данные склада." retry={retry} />
       ) : !data ? <p role="status">Загружаем данные склада…</p> : (
-        <div className={surfaceClass}>{children(data)}</div>
+        <div className="warehouse-form-entry" ref={model.refreshFailed ? null : showForm}>
+          <div className={surfaceClass}>{children(data)}</div>
+        </div>
       )}
     </div>
   );
@@ -52,10 +58,10 @@ function ProductForm({ model, onCreated, onPendingChange }) {
       success={product => <p>Продукт «{product.name}» добавлен.</p>}>
       {(_values, field) => (
         <>
-          <WarehouseField field={field('name')} label="Название">
+          <WarehouseField field={field('name')} label="Название" icon="tag">
             <input type="text" />
           </WarehouseField>
-          <WarehouseField field={field('unit')} label="Единица измерения"
+          <WarehouseField field={field('unit')} label="Единица измерения" icon="ruler"
             hint="В этой единице будут учитываться поставки и списания продукта.">
             <select>
               <option value="">Выберите единицу</option>
@@ -101,7 +107,7 @@ function DeliveryForm({ model, data, initialValues, draft, onPendingChange }) {
         const product = products.find(row => row.id === Number(values.productId));
         return (
           <>
-            <WarehouseField field={field('productId')} label="Продукт">
+            <WarehouseField field={field('productId')} label="Продукт" icon="box">
               <select>
                 <option value="">Выберите продукт</option>
                 {products.map(row => (
@@ -110,7 +116,7 @@ function DeliveryForm({ model, data, initialValues, draft, onPendingChange }) {
               </select>
             </WarehouseField>
             <div className="warehouse-amount">
-              <WarehouseField field={field('quantity')} label={product ? 'Количество, ' + unitLabel(product.unit) : 'Количество'}>
+              <WarehouseField field={field('quantity')} icon="scales" label={product ? 'Количество, ' + unitLabel(product.unit) : 'Количество'}>
                 <input className="data-value" type="number" inputMode="numeric" min="1" step="1" />
               </WarehouseField>
             </div>
