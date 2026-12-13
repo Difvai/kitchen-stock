@@ -62,7 +62,7 @@ export default function Header({ activeId, demo }) {
         <a className="brand" href="#/overview" onClick={() => setOpen(false)}>
           <img src="/brand.svg" alt="" width="32" height="32" />KitchenStock
         </a>
-        <div className="top-tools">
+        <div className="top-tools" onFocus={() => setOpen(false)}>
           <EmployeePicker />
           {demo && <span className="demo-label">Демоданные</span>}
         </div>

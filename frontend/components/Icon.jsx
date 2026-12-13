@@ -4,6 +4,7 @@ const paths = {
   menu: 'M3 7h18M3 12h18M3 17h18',
   close: 'M5 5l14 14M19 5 5 19',
   chevron: 'm6 9 6 6 6-6',
+  check: 'm5 12 4 4L19 6',
   box: 'm3 7 9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10',
   scales: 'M12 3v18m-5 0h10M4 6h16M5 6l-4 9h8L5 6m14 0-4 9h8l-4-9M1 15q4 5 8 0m6 0q4 5 8 0',
   tag: 'M3 12 12 3h9v9l-9 9z M17.5 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
