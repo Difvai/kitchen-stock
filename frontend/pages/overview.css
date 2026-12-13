@@ -26,7 +26,8 @@
 }
 .stock-summary p { color: #bdc5b8; font-size: 14px; margin-top: 5px; }
 .batch-tray {
-  display: block; width: 100%; margin: 18px 0 6px; overflow: visible;
+  display: block; width: 100%; margin: 18px 0 6px; overflow: hidden;
+  mask-image: linear-gradient(transparent, black 6%, black);
   filter: drop-shadow(0 2px 1px rgb(11 16 13 / .55)) drop-shadow(0 7px 7px rgb(11 16 13 / .26));
 }
 .tray-valid { --paper: #d7e4c6; --paper-layer: #bdcea8; --ticket-ink: #30402c; --ticket-edge: #879a76; }
@@ -47,6 +48,7 @@
 .tray-legend dt { color: #c9cfc2; font-size: 13px; overflow-wrap: anywhere; }
 .tray-legend dd { color: var(--paper); font-size: clamp(24px, 2.1vw, 31px); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; max-width: 100%; }
 .stock-summary .tray-scale { margin-top: 12px; }
+.tray-progress:not(:empty) + .tray-total,
 .tray-date-description { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (forced-colors: active) {
   .stock-summary { border-color: CanvasText; }
@@ -55,10 +57,6 @@
   .batch-tray :is(.tray-ticket-mark, .tray-ticket-rule, .tray-rim, .tray-seam) { stroke: CanvasText; }
   .batch-tray .tray-ticket-date { fill: CanvasText; }
   .tray-legend :is(dt, dd) { color: CanvasText; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .tray-stack { transform-box: fill-box; transform-origin: center bottom; animation: file-tickets 360ms cubic-bezier(.22, 1, .36, 1) var(--settle-delay) backwards; }
-  @keyframes file-tickets { from { transform: perspective(350px) translateY(-9px) rotateX(-19deg); } }
 }
 .recent { margin-top: 30px; }
 .recent ul { list-style: none; padding: 0; margin-top: 12px; }
