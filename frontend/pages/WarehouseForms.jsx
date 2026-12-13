@@ -11,6 +11,10 @@ import './workspace.css';
 import './warehouse-forms.css';
 import './delivery-workspace.css';
 
+function showForm(element) {
+  element?.scrollIntoView({ block: 'start', behavior: 'instant' });
+}
+
 function FormPage({ model, title, surfaceClass = 'workspace-surface warehouse-surface', children }) {
   const { data, loadError, retrying, retry } = model;
   return (
@@ -21,7 +25,9 @@ function FormPage({ model, title, surfaceClass = 'workspace-surface warehouse-su
       {loadError ? (
         <LoadFailure error={loadError} retrying={retrying} message="Не удалось загрузить данные склада." retry={retry} />
       ) : !data ? <p role="status">Загружаем данные склада…</p> : (
-        <div className={surfaceClass}>{children(data)}</div>
+        <div className="warehouse-form-entry" ref={model.refreshFailed ? null : showForm}>
+          <div className={surfaceClass}>{children(data)}</div>
+        </div>
       )}
     </div>
   );

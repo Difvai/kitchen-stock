@@ -1,3 +1,9 @@
+.warehouse-form-entry {
+  /* The document already reserves the sticky header and 8px of space. */
+  scroll-margin-top: 7px;
+  min-block-size: calc(100svh - var(--top-row-height) - 15px - 37px);
+}
+
 .warehouse-surface {
   max-inline-size: calc(38rem + 2 * var(--workspace-inset));
   padding-block: clamp(18px, 3vw, 36px);
