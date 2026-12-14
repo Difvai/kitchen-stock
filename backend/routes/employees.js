@@ -1,8 +1,9 @@
 import express from 'express';
 import { ApiError, parseId, requireJsonObject } from '../app.js';
 import { requirePositiveInt } from './validation.js';
+import { employeePortraits } from '../../shared/employeePortraits.js';
 
-const avatarKeys = new Set();
+const avatarKeys = new Set(employeePortraits.map(person => person.avatarKey));
 
 function parseName(value) {
   if (typeof value !== 'string' || value.trim() === '') {
