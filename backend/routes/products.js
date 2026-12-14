@@ -1,24 +1,45 @@
 import express from 'express';
-import { ApiError, requireJsonObject } from '../app.js';
+import { ApiError, parseId, requireJsonObject } from '../app.js';
 
 const productUnits = ['g', 'ml', 'pcs'];
 
-export function createProductsRouter({ createProduct }) {
+function parseProductName(name) {
+  if (typeof name !== 'string' || name.trim() === '') {
+    throw new ApiError(400, 'INVALID_INPUT', 'Укажите название продукта');
+  }
+
+  return name.trim();
+}
+
+export function createProductsRouter({ createProduct, listProducts, renameProduct }) {
   const router = express.Router();
 
-  router.post('/products', requireJsonObject, async (req, res) => {
-    const { name, unit } = req.body;
+  router.get('/products', async (req, res) => {
+    res.json(await listProducts());
+  });
 
-    if (typeof name !== 'string' || name.trim() === '') {
-      throw new ApiError(400, 'INVALID_INPUT', 'Укажите название продукта');
-    }
+  router.post('/products', requireJsonObject, async (req, res) => {
+    const name = parseProductName(req.body.name);
+    const { unit } = req.body;
 
     if (!productUnits.includes(unit)) {
       throw new ApiError(400, 'INVALID_INPUT', 'Единица измерения должна быть g, ml или pcs');
     }
 
-    const product = await createProduct({ name: name.trim(), unit });
+    const product = await createProduct({ name, unit });
     res.status(201).json(product);
+  });
+
+  router.patch('/products/:id', requireJsonObject, async (req, res) => {
+    const id = parseId(req.params.id);
+    const name = parseProductName(req.body.name);
+    const product = await renameProduct(id, name);
+
+    if (!product) {
+      throw new ApiError(404, 'NOT_FOUND', 'Продукт не найден');
+    }
+
+    res.json(product);
   });
 
   return router;
