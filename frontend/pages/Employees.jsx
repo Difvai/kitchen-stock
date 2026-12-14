@@ -3,26 +3,27 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import EmployeeAvatar, { avatarKeys } from '../components/EmployeeAvatar.jsx';
 import Icon from '../components/Icon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
+import { profileChanges } from '../employeeProfile.js';
 import './workspace.css';
 import './employees.css';
 
 const byName = new Intl.Collator('ru');
 
 function AvatarField({ name, avatarKey, choose, group, disabled }) {
-  if (avatarKeys.length === 0) {
-    return (
-      <div className="employee-preview">
-        <EmployeeAvatar name={name} />
-        <div><strong>Аватар</strong><small>Инициалы</small></div>
-        {avatarKey && <button className="employee-button" type="button" disabled={disabled}
-          onClick={() => choose(null)}>Сбросить аватар</button>}
-      </div>
-    );
-  }
+  const missing = avatarKey && !avatarKeys.includes(avatarKey);
   return (
     <fieldset className="employee-choices" disabled={disabled}>
       <legend>Аватар</legend>
-      <div className="employee-choice-list">
+      {(missing || avatarKeys.length === 0) && (
+        <div className="employee-preview">
+          <EmployeeAvatar name={name} />
+          <small>{missing ? 'Портрет недоступен. Показываем инициалы.' : 'Инициалы'}</small>
+          {missing && avatarKeys.length === 0 && (
+            <button className="employee-button" type="button" onClick={() => choose(null)}>Сбросить аватар</button>
+          )}
+        </div>
+      )}
+      {avatarKeys.length > 0 && <div className="employee-choice-list">
         {[null, ...avatarKeys].map(key => (
           <label key={key ?? 'initials'}>
             <input type="radio" name={group} checked={avatarKey === key} onChange={() => choose(key)} />
@@ -32,7 +33,7 @@ function AvatarField({ name, avatarKey, choose, group, disabled }) {
             </span>
           </label>
         ))}
-      </div>
+      </div>}
     </fieldset>
   );
 }
@@ -57,9 +58,7 @@ function EmployeeEditor({ employee, saving, onSave, onClose }) {
       return;
     }
 
-    const changes = {};
-    if (cleanName !== employee?.name) changes.name = cleanName;
-    if (avatarKey !== (employee?.avatarKey ?? null)) changes.avatarKey = avatarKey;
+    const changes = profileChanges(employee, cleanName, avatarKey);
     if (Object.keys(changes).length === 0) {
       onClose();
       return;
