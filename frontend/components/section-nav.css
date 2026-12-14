@@ -1,0 +1,66 @@
+.top nav {
+  --section-accent: #c2dda9;
+  gap: 5px;
+}
+.top nav a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 8px;
+  color: #c0c6be;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.top nav a:is(:hover, :focus-visible) { color: #fafcf7; }
+.top nav a[aria-current] { color: var(--section-accent); font-weight: 650; }
+.section-icon { flex: none; overflow: visible; }
+.section-line {
+  position: absolute;
+  bottom: -1px;
+  height: 3px;
+  background: var(--section-accent);
+  border-radius: 3px;
+  box-shadow: 0 -2px 10px #b4e69047;
+  transform-origin: left center;
+  pointer-events: none;
+}
+@media (width > 1200px) {
+  .top .top-inner { gap: clamp(16px, 2vw, 32px); }
+  .top nav { position: relative; align-self: stretch; flex: 1; justify-content: space-between; }
+  .top nav a { height: 100%; outline-offset: -5px; }
+}
+@media (1200px < width <= 1360px) {
+  .top .top-inner { padding-inline: 2%; gap: 16px; }
+  .top nav { gap: 2px; }
+  .top nav a { padding-inline: 5px; gap: 5px; }
+}
+@media (max-width: 1200px) {
+  .section-line { display: none; }
+  .top nav a { min-height: 46px; border-radius: 7px; }
+  .top nav [aria-current] { background: #30392f; box-shadow: inset 0 -2px var(--section-accent); }
+}
+@media (max-width: 360px) {
+  .top nav a { padding-inline: 5px; gap: 5px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .top nav a { transition: color 160ms; }
+  .section-icon, .section-icon > * { transition: transform 230ms cubic-bezier(.2,.8,.25,1); }
+  .section-icon .hands { transform-origin: 12px 12px; }
+  .section-icon .box-lid { transform-origin: 3px 7px; }
+  .section-icon .dish-lid { transform-origin: 21px 16px; }
+  .top nav a:is(:hover, :focus-visible) {
+    & .section-icon { transform: translateY(-1px); }
+    & .nav-overview rect:nth-child(2) { transform: translate(1px,-1px); }
+    & .nav-overview rect:nth-child(3) { transform: translate(-1px,1px); }
+    & .box-lid { transform: rotate(-15deg); }
+    & .nav-deliveries { transform: translate(2px,-1px); }
+    & .nav-writeoffs path { transform: translateY(2px); }
+    & .dish-lid { transform: translateY(-1px) rotate(12deg); }
+    & .hands { transform: rotate(-65deg); }
+    & .colleague { transform: translate(1px,-2px); }
+  }
+}
+@media (forced-colors: active) {
+  .top nav a[aria-current] { text-decoration: underline; }
+}

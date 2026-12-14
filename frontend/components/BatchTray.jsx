@@ -1,5 +1,6 @@
-import React, { useId } from 'react';
+import React, { useId, useLayoutEffect, useRef } from 'react';
 import { calendarDate, counted } from '../format.js';
+import { ticketFrame, traySequence } from './trayMotion.js';
 
 const pocketCapacity = 20;
 const statusNames = { valid: 'В норме', expiring: 'Истекают', expired: 'Просрочены' };
@@ -9,29 +10,88 @@ const marks = {
   expired: 'm1-3 6 6m0-6-6 6'
 };
 
+function useTrayEntry(tray, legend, counts, scale) {
+  const [valid, expiring, expired] = counts;
+  const entered = useRef(false);
+  useLayoutEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (entered.current || motion.matches) return;
+    const cards = tray.current.querySelectorAll('.tray-card');
+    if (!cards.length) return;
+    const counters = legend.current.querySelectorAll('.tray-progress');
+    const totals = [valid, expiring, expired];
+    const sequence = traySequence(totals, scale);
+    let observer, frame, origin;
+    let first = 0;
+
+    function finish() {
+      observer?.disconnect();
+      cancelAnimationFrame(frame);
+      motion.removeEventListener('change', finish);
+      cards.forEach(card => card.removeAttribute('transform'));
+      counters.forEach(counter => { counter.textContent = ''; });
+    }
+
+    function tick(now) {
+      origin ??= now;
+      for (let i = first; i < sequence.length; i++) {
+        const ticket = sequence[i];
+        const elapsed = now - origin - ticket.start;
+        if (elapsed < 0) break;
+        const { y, landed, done } = ticketFrame(elapsed, ticket.depth);
+        if (done) first = i + 1;
+        cards[i].setAttribute('transform', 'translate(0 ' + y + ')');
+        if (landed && !ticket.counted) {
+          counters[ticket.pocket].textContent = ticket.count.toLocaleString('ru-RU');
+          ticket.counted = true;
+        }
+      }
+      if (first === sequence.length) finish();
+      else frame = requestAnimationFrame(tick);
+    }
+
+    function start() {
+      observer?.disconnect();
+      entered.current = true;
+      frame = requestAnimationFrame(tick);
+    }
+
+    cards.forEach(card => card.setAttribute('transform', 'translate(0 -100)'));
+    counters.forEach(counter => { counter.textContent = '0'; });
+    motion.addEventListener('change', finish);
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(([entry]) => {
+        if (entry.intersectionRatio >= 0.35) start();
+      }, { threshold: 0.35 });
+      observer.observe(tray.current);
+    } else start();
+    return finish;
+  }, [tray, legend, valid, expiring, expired, scale]);
+}
+
 function Pocket({ status, index, count, nearestExpiry, scale }) {
   const tickets = Math.ceil(count / scale);
   return (
     <g transform={`translate(${19 + index * 100} 0)`} className={'tray-' + status}>
-      <g className="tray-stack" style={{ '--settle-delay': index * 45 + 'ms' }}>
+      <g className="tray-stack">
         {Array.from({ length: tickets }, (_, i) => {
           const depth = tickets - i - 1;
           return (
             <g key={depth} transform={`translate(${depth * 1.65} ${-depth * 1.9})`}>
-              <path className={depth === 0 ? 'tray-ticket tray-ticket-front' : 'tray-ticket'}
-                d="M2 91 8 47q.4-3 3.5-3h62l8 7-5 40Z" />
-              {depth === 0 && <>
+              <g className="tray-card">
+                <path className={depth === 0 ? 'tray-ticket tray-ticket-front' : 'tray-ticket'}
+                  d="M2 91 8 47q.4-3 3.5-3h62l8 7-5 40Z" />
                 <path className="tray-ticket-fold" d="m73.5 44-1 8h9Z" />
                 <g className="tray-ticket-mark" fill="none">
                   <circle cx="21" cy="61" r="6.5" />
                   <path d={marks[status]} transform="translate(17 61)"
                     strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                 </g>
-                <text className="tray-ticket-date" x="30" y="64">
+                {depth === 0 && <text className="tray-ticket-date" x="30" y="64">
                   до {calendarDate(nearestExpiry)}
-                </text>
+                </text>}
                 <path className="tray-ticket-rule" d="M14 75h55m-55 4h29" fill="none" />
-              </>}
+              </g>
             </g>
           );
         })}
@@ -42,6 +102,8 @@ function Pocket({ status, index, count, nearestExpiry, scale }) {
 
 export default function BatchTray({ batches }) {
   const id = useId();
+  const tray = useRef(null);
+  const legend = useRef(null);
   const groups = Object.entries(statusNames).map(([status, name]) => {
     const matching = batches.filter(batch => batch.status === status);
     const nearestExpiry = matching.reduce((first, { expiryDate }) =>
@@ -49,9 +111,10 @@ export default function BatchTray({ batches }) {
     return { status, name, count: matching.length, nearestExpiry };
   });
   const scale = Math.max(1, ...groups.map(group => Math.ceil(group.count / pocketCapacity)));
+  useTrayEntry(tray, legend, groups.map(group => group.count), scale);
   return (
     <>
-      <svg className="batch-tray" viewBox="0 0 346 119" aria-hidden="true">
+      <svg ref={tray} className="batch-tray" viewBox="0 0 346 119" aria-hidden="true">
         <defs>
           <linearGradient id={id + '-floor'} x2="0" y2="1">
             <stop stopColor="#303a33" /><stop offset="1" stopColor="#131b17" />
@@ -74,11 +137,12 @@ export default function BatchTray({ batches }) {
         {groups.map(({ status }, i) => <rect key={status} className={`tray-slot tray-${status}`}
           x={48 + i * 100} y="94" width="19" height="3" rx="1.5" />)}
       </svg>
-      <dl className="tray-legend">{groups.map(group => (
+      <dl ref={legend} className="tray-legend">{groups.map(group => (
         <div key={group.status} className={'tray-' + group.status}>
           <dt>{group.name}</dt>
           <dd className="data-value">
-            {group.count.toLocaleString('ru-RU')}
+            <span className="tray-progress" aria-hidden="true" />
+            <span className="tray-total">{group.count.toLocaleString('ru-RU')}</span>
             {group.nearestExpiry && <span className="tray-date-description">. Ближайший срок годности {calendarDate(group.nearestExpiry, true)}</span>}
           </dd>
         </div>

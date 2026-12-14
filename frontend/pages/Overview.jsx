@@ -1,6 +1,8 @@
+import LoadFailure from '../components/LoadFailure.jsx';
 import React from 'react';
-import useDemoSnapshot from '../mocks/useDemoSnapshot.js';
-import { calendarDate, counted, quantity } from '../format.js';
+import { calendarDate, counted } from '../format.js';
+import { describeOperation, operationLabels } from '../operations.js';
+import { demoImages } from '../mocks/productImages.js';
 import Icon from '../components/Icon.jsx';
 import BatchTray from '../components/BatchTray.jsx';
 import BatchCalendar from '../components/BatchCalendar.jsx';
@@ -8,8 +10,6 @@ import OperationIcon from '../components/OperationIcon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
 import './workspace.css';
 import './overview.css';
-
-const operationLabels = { delivery: 'Поставка', writeoff: 'Списание', cook: 'Приготовление' };
 
 function SectionHeading({ title, count, href, link }) {
   return (
@@ -20,7 +20,7 @@ function SectionHeading({ title, count, href, link }) {
   );
 }
 
-function AttentionBatches({ batches, products, snapshotDate }) {
+function AttentionBatches({ batches, products, snapshotDate, images }) {
   const attention = batches
     .filter(batch => batch.status === 'expired' || batch.status === 'expiring')
     .sort((a, b) => a.expiryDate.localeCompare(b.expiryDate) || a.status.localeCompare(b.status) || a.id - b.id);
@@ -29,7 +29,7 @@ function AttentionBatches({ batches, products, snapshotDate }) {
     <section className="attention">
       <SectionHeading title="Партии на контроле" count={attention.length} href="#/stock" link="На склад" />
       {attention.length === 0 ? <p className="empty-note">Партий с предупреждениями нет.</p> : (
-        <BatchCalendar batches={attention} products={products} snapshotDate={snapshotDate} />
+        <BatchCalendar batches={attention} products={products} snapshotDate={snapshotDate} images={images} />
       )}
     </section>
   );
@@ -47,26 +47,13 @@ function StockSummary({ productCount, batches }) {
 
 function RecentOperations({ operations, products, dishes, timeZone }) {
   const clock = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone });
+  const dishById = new Map(dishes.map(dish => [dish.id, dish]));
   return (
     <section className="recent">
       <SectionHeading title="Последние операции" href="#/history" link="Вся история" />
       {operations.length === 0 && <p className="empty-note">Операций пока нет.</p>}
       <ul>{operations.slice(0, 3).map(operation => {
-        let subject;
-        let amount;
-        if (operation.type === 'cook') {
-          subject = dishes.find(dish => dish.id === operation.dishId)?.name ?? ('Блюдо № ' + operation.dishId);
-          amount = counted(operation.portions, 'порция', 'порции', 'порций');
-        } else if (operation.movements.length === 1) {
-          const [movement] = operation.movements;
-          const product = products.get(movement.productId);
-          subject = product?.name ?? ('Продукт № ' + movement.productId);
-          const sign = movement.quantityChange < 0 ? '−' : '+';
-          amount = sign + quantity(Math.abs(movement.quantityChange), product?.unit);
-        } else {
-          subject = counted(operation.movements.length, 'движение', 'движения', 'движений');
-          amount = '—';
-        }
+        const { subject, amount } = describeOperation(operation, products, dishById);
         return (
           <li key={operation.id}>
             <OperationIcon type={operation.type} />
@@ -79,8 +66,7 @@ function RecentOperations({ operations, products, dishes, timeZone }) {
   );
 }
 
-export default function Overview() {
-  const { data, failed, retry } = useDemoSnapshot();
+export default function Overview({ model: { data, demo, loadError, retrying, retry } }) {
 
   const products = new Map(data?.products.map(product => [product.id, product]));
   const batches = data?.batches.filter(batch => batch.quantityRemaining > 0);
@@ -90,14 +76,12 @@ export default function Overview() {
       <PageHeading title="Обзор склада" action={<a className="action-link" href="#/deliveries"><Icon name="plus" />Новая поставка</a>}>
         {data && <p className="snapshot-date"><Icon name="calendar" size={15} /><time dateTime={data.snapshotDate}>{calendarDate(data.snapshotDate, true)}</time></p>}
       </PageHeading>
-      {failed ? (
-        <div className="load-error">
-          <p role="alert">Не удалось загрузить демоданные.</p>
-          <button type="button" onClick={retry}>Повторить</button>
-        </div>
+      {loadError ? (
+        <LoadFailure error={loadError} retrying={retrying} message="Не удалось загрузить обзор." retry={retry} />
       ) : !data ? <p role="status">Загружаем обзор…</p> : (
         <div className="workspace-surface overview-grid">
-          <AttentionBatches batches={batches} products={products} snapshotDate={data.snapshotDate} />
+          <AttentionBatches batches={batches} products={products} snapshotDate={data.snapshotDate}
+            images={demo ? demoImages : undefined} />
           <aside>
             <StockSummary productCount={products.size} batches={batches} />
             <RecentOperations operations={data.operations} products={products} dishes={data.dishes} timeZone={data.timeZone} />

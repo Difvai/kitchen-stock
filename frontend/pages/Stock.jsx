@@ -1,13 +1,14 @@
+import LoadFailure from '../components/LoadFailure.jsx';
 import React from 'react';
 import Icon from '../components/Icon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
+import { newProductHash } from '../navigation.js';
 import { calendarDate, counted, quantity } from '../format.js';
 import { demoImages } from '../mocks/productImages.js';
-import useDemoSnapshot from '../mocks/useDemoSnapshot.js';
+import { batchStatus } from '../warehouseInput.js';
 import './workspace.css';
 import './stock.css';
 
-const batchStatus = { valid: 'Годна', expiring: 'Истекает срок', expired: 'Просрочена' };
 const expiryDate = new Intl.DateTimeFormat('ru-RU', {
   day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC'
 });
@@ -42,8 +43,7 @@ function BatchCard({ batch, unit }) {
   );
 }
 
-function ProductRow({ product, batches }) {
-  const image = demoImages[product.productId];
+function ProductRow({ product, batches, image }) {
   return (
     <details className="stock-item">
       <summary className="stock-columns">
@@ -75,7 +75,7 @@ function ProductRow({ product, batches }) {
   );
 }
 
-function StockList({ stock, batches }) {
+function StockList({ stock, batches, images }) {
   const batchesByProduct = new Map();
   for (const batch of batches) {
     if (!batchesByProduct.has(batch.productId)) batchesByProduct.set(batch.productId, []);
@@ -95,7 +95,8 @@ function StockList({ stock, batches }) {
             {measures.map(({ field, label }) => <span key={field}>{label}</span>)}
           </div>
           {stock.map(product => (
-            <ProductRow key={product.productId} product={product} batches={batchesByProduct.get(product.productId) ?? []} />
+            <ProductRow key={product.productId} product={product} image={images?.[product.productId]}
+              batches={batchesByProduct.get(product.productId) ?? []} />
           ))}
         </>
       )}
@@ -103,21 +104,23 @@ function StockList({ stock, batches }) {
   );
 }
 
-export default function Stock() {
-  const { data, failed, retry } = useDemoSnapshot();
+export default function Stock({ model: { data, demo, loadError, retrying, retry }, onAddProduct }) {
   return (
     <div className="workspace-page stock-page">
-      <PageHeading title="Склад">
+      <PageHeading title="Склад" action={
+        <a className="action-link" href={newProductHash} onClick={onAddProduct}>
+          <Icon name="plus" />Добавить продукт
+        </a>
+      }>
         {data && <p className="snapshot-date"><Icon name="calendar" size={15} />
           <time dateTime={data.snapshotDate}>{calendarDate(data.snapshotDate, true)}</time>
         </p>}
       </PageHeading>
-      {failed ? (
-        <div className="load-error">
-          <p role="alert">Не удалось загрузить остатки.</p>
-          <button type="button" onClick={retry}>Повторить</button>
-        </div>
-      ) : data ? <StockList stock={data.stock} batches={data.batches} /> : <p role="status">Загружаем остатки…</p>}
+      {loadError ? (
+        <LoadFailure error={loadError} retrying={retrying} message="Не удалось загрузить остатки." retry={retry} />
+      ) : data ? (
+        <StockList stock={data.stock} batches={data.batches} images={demo ? demoImages : undefined} />
+      ) : <p role="status">Загружаем остатки…</p>}
     </div>
   );
 }

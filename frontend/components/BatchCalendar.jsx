@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { quantity } from '../format.js';
-import { demoImages } from '../mocks/productImages.js';
 import Icon from './Icon.jsx';
 import './batch-calendar.css';
 
@@ -19,8 +18,7 @@ function groupByDay(batches) {
   return days;
 }
 
-function BatchRow({ batch, product, firstRevealed }) {
-  const image = demoImages[batch.productId];
+function BatchRow({ batch, product, image, firstRevealed }) {
   return (
     <li className="calendar-batch" ref={firstRevealed} tabIndex={firstRevealed ? -1 : undefined}>
       <div className="calendar-product">
@@ -39,7 +37,7 @@ function BatchRow({ batch, product, firstRevealed }) {
   );
 }
 
-function CalendarDay({ isoDate, groups, currentYear, products, revealId, firstRevealed }) {
+function CalendarDay({ isoDate, groups, currentYear, products, images, revealId, firstRevealed }) {
   const parts = calendarDate.formatToParts(new Date(isoDate + 'T00:00:00Z'));
   const day = parts.find(part => part.type === 'day').value;
   const month = parts.find(part => part.type === 'month').value;
@@ -58,6 +56,7 @@ function CalendarDay({ isoDate, groups, currentYear, products, revealId, firstRe
           <section className={'calendar-status calendar-' + status} key={status}>
             <h4><Icon name={status === 'expired' ? 'close' : 'clock'} size={15} />{captions[status]}</h4>
             <ul>{batches.map(batch => <BatchRow key={batch.id} batch={batch} product={products.get(batch.productId)}
+              image={images?.[batch.productId]}
               firstRevealed={batch.id === revealId ? firstRevealed : undefined} />)}</ul>
           </section>
         ))}
@@ -66,7 +65,7 @@ function CalendarDay({ isoDate, groups, currentYear, products, revealId, firstRe
   );
 }
 
-export default function BatchCalendar({ batches, products, snapshotDate }) {
+export default function BatchCalendar({ batches, products, snapshotDate, images }) {
   const [showAll, setShowAll] = useState(false);
   const firstRevealed = useRef(null);
   const visible = showAll ? batches : batches.slice(0, previewSize);
@@ -80,7 +79,7 @@ export default function BatchCalendar({ batches, products, snapshotDate }) {
     <>
       <ol className="batch-calendar" aria-label="Партии по датам годности">
         {[...days].map(([isoDate, groups]) => <CalendarDay key={isoDate} isoDate={isoDate} groups={groups}
-          currentYear={snapshotDate.slice(0, 4)} products={products} revealId={batches[previewSize]?.id}
+          currentYear={snapshotDate.slice(0, 4)} products={products} images={images} revealId={batches[previewSize]?.id}
           firstRevealed={firstRevealed} />)}
       </ol>
       {!showAll && batches.length > previewSize && (

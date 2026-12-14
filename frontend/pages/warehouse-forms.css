@@ -1,0 +1,247 @@
+.warehouse-form-entry {
+  /* The document already reserves the sticky header and 8px of space. */
+  scroll-margin-top: 7px;
+  min-block-size: calc(100svh - var(--top-row-height) - 15px - 37px);
+}
+
+.warehouse-surface {
+  max-inline-size: calc(38rem + 2 * var(--workspace-inset));
+  padding-block: clamp(18px, 3vw, 36px);
+}
+
+.warehouse-form {
+  display: grid;
+  gap: 20px;
+  max-inline-size: 38rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.warehouse-fields, .warehouse-dates {
+  display: grid;
+  gap: 17px;
+  min-inline-size: 0;
+}
+
+.warehouse-fields {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.warehouse-stock-link {
+  min-block-size: 44px;
+}
+
+.warehouse-field {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-inline-size: 0;
+}
+
+.warehouse-field label {
+  font-weight: 650;
+}
+
+.warehouse-field :is(input, select, textarea) {
+  min-block-size: 46px;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 8px 12px;
+  border: 1px solid #788277;
+  border-radius: 6px;
+  background: #232a25;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.warehouse-field select {
+  padding-inline-end: 8px;
+  text-overflow: ellipsis;
+}
+
+.warehouse-field textarea {
+  resize: vertical;
+}
+
+.warehouse-field :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.warehouse-field [aria-invalid="true"] {
+  border-color: #efa78f;
+}
+
+.warehouse-control { display: contents; }
+
+.delivery-pane .warehouse-control {
+  --arrow-width: 50px;
+  display: grid;
+  position: relative;
+  min-width: 0;
+  align-items: center;
+}
+
+.delivery-pane .warehouse-control :is(input, select) {
+  min-height: 48px;
+  border-radius: 11px;
+  background-color: #202621;
+  box-shadow: inset 0 3px 7px rgb(9 15 11 / 36%), 0 1px 0 rgb(255 255 255 / 5%);
+}
+
+.warehouse-control > svg {
+  position: absolute;
+  inset-inline-start: 14px;
+  color: #b6cba8;
+  pointer-events: none;
+}
+
+.warehouse-control > svg + :is(input, select) { padding-inline-start: 48px; }
+.warehouse-control > svg + select {
+  appearance: none;
+  padding-inline-end: calc(var(--arrow-width) + 10px);
+  cursor: pointer;
+}
+
+.warehouse-chevron, .warehouse-calendar {
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-end: 1px;
+  width: var(--arrow-width);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0 10px 10px 0;
+  border-inline-start: 1px solid #71806e;
+  background: linear-gradient(120deg, #384438, #414f42);
+}
+.warehouse-chevron { pointer-events: none; }
+.warehouse-control input[data-calendar] {
+  padding-inline-end: calc(var(--arrow-width) + 6px);
+}
+.warehouse-control input[data-calendar]::-webkit-calendar-picker-indicator { display: none; }
+.warehouse-calendar:focus-visible { outline-offset: -4px; }
+.warehouse-calendar:disabled { opacity: .6; cursor: wait; }
+@media (hover: hover) {
+  .warehouse-calendar:enabled:hover {
+    background: #516650;
+    color: #f0ffe7;
+  }
+  .warehouse-calendar:enabled:hover svg { transform: scale(1.1); }
+}
+.warehouse-control .warehouse-calendar:enabled:active {
+  background: #303e32;
+  box-shadow: inset 0 2px 6px #10171066;
+}
+.warehouse-control .warehouse-calendar:enabled:active svg { transform: scale(.93); }
+
+.delivery-pane .warehouse-control :is(input, select):hover:not(:disabled, [aria-invalid="true"]) {
+  border-color: #a3b59b;
+}
+.delivery-pane .warehouse-control :is(input, select):focus {
+  outline: 2px solid #b8d2ac;
+  outline-offset: 2px;
+  box-shadow: inset 0 2px 6px #10171066, 0 0 12px #b8d2ac26;
+}
+.warehouse-control select:focus + .warehouse-chevron { background: #4a5e4d; }
+.warehouse-control select:open + .warehouse-chevron svg { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .warehouse-chevron svg, .warehouse-calendar svg { transition: transform 180ms ease-out; }
+  .warehouse-calendar { transition: background-color 150ms, color 150ms; }
+  .delivery-pane .warehouse-control :is(input, select) { transition: border-color 150ms, box-shadow 150ms; }
+}
+@media (max-width: 420px) {
+  .delivery-pane .warehouse-control { --arrow-width: 39px; }
+  .warehouse-control > svg { inset-inline-start: 10px; width: 19px; }
+  .warehouse-control > svg + :is(input, select) { padding-inline-start: 37px; }
+}
+@media (forced-colors: active) {
+  .warehouse-control > svg + select { appearance: auto; padding-inline-end: 8px; }
+  .warehouse-chevron { display: none; }
+}
+
+.warehouse-amount {
+  max-inline-size: 13rem;
+}
+
+.warehouse-submit {
+  justify-self: start;
+  border: 1px solid transparent;
+  white-space: normal;
+  text-align: start;
+}
+
+.warehouse-submit[aria-disabled="true"] {
+  cursor: wait;
+  background: #b6c1af;
+}
+
+.warehouse-hint, .warehouse-error {
+  font-size: 14px;
+}
+
+.warehouse-hint {
+  color: #c5ccc1;
+}
+
+.warehouse-error {
+  color: #ffc2ae;
+}
+
+.warehouse-batch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-block-start: 4px;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid #a7bba2;
+}
+
+.warehouse-batch strong, .warehouse-success {
+  color: #d3ebcc;
+}
+
+.warehouse-batch[data-status="expired"] {
+  border-color: #efb69f;
+}
+
+.warehouse-batch[data-status="expired"] strong {
+  color: #ffc2ae;
+}
+
+.warehouse-batch[data-status="expiring"] {
+  border-color: #d9bc7a;
+}
+
+.warehouse-batch[data-status="expiring"] strong {
+  color: #efd697;
+}
+
+.warehouse-feedback:has(> :not(:empty)) {
+  padding: 8px 0 8px 12px;
+  border-inline-start: 2px solid #a7bba2;
+}
+
+.warehouse-feedback:has(> [role="alert"]:not(:empty)) {
+  border-color: #efa78f;
+}
+
+.warehouse-feedback:not(:has(> :not(:empty))) {
+  position: absolute;
+}
+
+.warehouse-empty {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+@container delivery-workspace (min-width: 32rem) {
+  .warehouse-dates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
