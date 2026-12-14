@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { readList, sendJson } from './http.js';
+import { employeePortraits } from '../shared/employeePortraits.js';
 
-const demoEmployees = [
-  { id: 1, name: 'Анна Волкова', avatarKey: null, isActive: true },
-  { id: 2, name: 'Борис Орлов', avatarKey: null, isActive: true },
-  { id: 3, name: 'Вера Летова', avatarKey: null, isActive: false }
-];
+const demoEmployees = employeePortraits.map((person, index) => ({
+  ...person, id: index + 1, isActive: true
+}));
 
 export default function useEmployees(demo) {
   const [employees, setEmployees] = useState(null);
