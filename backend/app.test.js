@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createApp, parseId, requireJsonObject } from './app.js';
 import express from 'express';
 import { createProductsRouter } from './routes/products.js';
+import { createEmployeesRouter } from './routes/employees.js';
 
 async function withApiServer(run, options) {
   const server = createApp(options).listen(0, '127.0.0.1');
@@ -150,5 +151,52 @@ test('POST /api/products validates input before creating a product', async () =>
     assert.equal(created.status, 201);
     assert.deepEqual(await created.json(), { id: 1, name: 'Рис', unit: 'g' });
     assert.deepEqual(calls, [{ name: 'Рис', unit: 'g' }]);
+  }, { apiRoutes: routes });
+});
+test('employees API creates, deactivates and lists an employee', async () => {
+  let employee;
+
+  const routes = createEmployeesRouter({
+    listEmployees: async () => employee ? [employee] : [],
+    createEmployee: async data => {
+      employee = { id: 1, ...data, isActive: true };
+      return employee;
+    },
+    updateEmployee: async (id, changes) => {
+      if (employee?.id !== id) return null;
+      employee = { ...employee, ...changes };
+      return employee;
+    }
+  });
+
+  await withApiServer(async base => {
+    const send = (path, method, values) => fetch(base + path, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(values)
+    });
+
+    const invalid = await send('/api/employees', 'POST', { name: '   ' });
+    assert.equal(invalid.status, 400);
+    assert.equal(employee, undefined);
+
+    const created = await send('/api/employees', 'POST', { name: ' Test cook ' });
+    assert.equal(created.status, 201);
+    assert.deepEqual(await created.json(), {
+      id: 1, name: 'Test cook', avatarKey: null, isActive: true
+    });
+
+    const updated = await send('/api/employees/1', 'PATCH', { isActive: false });
+    assert.equal(updated.status, 200);
+    assert.equal((await updated.json()).isActive, false);
+
+    const list = await fetch(base + '/api/employees');
+    assert.equal(list.status, 200);
+    assert.deepEqual(await list.json(), [
+      { id: 1, name: 'Test cook', avatarKey: null, isActive: false }
+    ]);
+
+    const missing = await send('/api/employees/999', 'PATCH', { isActive: false });
+    assert.equal(missing.status, 404);
   }, { apiRoutes: routes });
 });
