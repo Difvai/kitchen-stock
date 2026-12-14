@@ -129,7 +129,7 @@ function OperationLog({ operations, products, dishes, timeZone, authors }) {
   ));
 }
 
-export default function History({ model: { data, loadError, retrying, retry } }) {
+export default function History({ model: { data, demo, loadError, refreshing, refreshFailed, retrying, retry } }) {
   const { employees } = useCurrentEmployee();
   const [filters, setFilters] = useState({ employee: '', type: '' });
   const operations = data?.operations ?? [];
@@ -146,7 +146,11 @@ export default function History({ model: { data, loadError, retrying, retry } })
 
   return (
     <div className="workspace-page history-page">
-      <PageHeading title="История" />
+      <PageHeading title="История" action={data && !demo && !refreshFailed && (
+        <button type="button" className="action-link" disabled={refreshing} onClick={() => retry()}>
+          {refreshing ? 'Обновляем…' : 'Обновить историю'}
+        </button>
+      )} />
       <div className="workspace-surface history-log">
         {loadError ? (
           <LoadFailure error={loadError} retrying={retrying} message="Не удалось загрузить историю." retry={retry} />
@@ -155,6 +159,9 @@ export default function History({ model: { data, loadError, retrying, retry } })
         ) : (
           <>
             <HistoryFilters filters={filters} onChange={setFilters} authors={[...authors.values()]} count={matches.length} />
+            {data.dishNamesUnavailable && matches.some(entry => entry.type === 'cook') && (
+              <p role="status">Названия блюд временно недоступны. Показаны номера блюд.</p>
+            )}
             {operations.length === 0 ? (
               <div className="history-state">
                 <h2>Операций пока нет</h2>

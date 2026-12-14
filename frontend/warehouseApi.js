@@ -13,13 +13,20 @@ export const warehouseApi = {
       readList('stock', signal),
       readList('operations', signal)
     ]);
-    // Dish names are a lookup from #8. An unavailable lookup leaves the operation visible by dish ID.
-    const dishes = entries.some(entry => entry.type === 'cook')
-      ? await readList('dishes', signal).catch(() => [])
-      : [];
+    // Keep the journal readable by dish ID if only the recipe directory is down.
+    let dishes = [];
+    let dishNamesUnavailable = false;
+    if (entries.some(entry => entry.type === 'cook')) {
+      try {
+        dishes = await readList('dishes', signal);
+      } catch (error) {
+        if (error.name === 'AbortError') throw error;
+        dishNamesUnavailable = true;
+      }
+    }
     return {
       snapshotDate: calendarDay(new Date()), timeZone,
-      products, batches, stock, dishes, operations: newestFirst(entries)
+      products, batches, stock, dishes, dishNamesUnavailable, operations: newestFirst(entries)
     };
   },
   createProduct: values => sendJson('products', 'POST', values),
