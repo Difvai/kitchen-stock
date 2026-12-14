@@ -94,7 +94,7 @@ function App() {
   }
 
   return (
-    <CurrentEmployeeProvider staff={employees}>
+    <CurrentEmployeeProvider staff={employees} demo={model.demo}>
       <a className="skip-link" href="#content" onClick={event => {
         event.preventDefault();
         main.current.focus();
