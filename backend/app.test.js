@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp, parseId, requireJsonObject } from './app.js';
 import express from 'express';
+import { createProductsRouter } from './routes/products.js';
 
 async function withApiServer(run, options) {
   const server = createApp(options).listen(0, '127.0.0.1');
@@ -110,5 +111,44 @@ test('API requires a JSON object on routes with body validation', async () => {
         }
       });
     }
+  }, { apiRoutes: routes });
+});
+test('POST /api/products validates input before creating a product', async () => {
+  const calls = [];
+  const routes = createProductsRouter({
+    async createProduct(data) {
+      calls.push(data);
+      return { id: 1, ...data };
+    }
+  });
+
+  await withApiServer(async base => {
+    const send = body => fetch(base + '/api/products', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+
+    const emptyName = await send({ name: '   ', unit: 'g' });
+    assert.equal(emptyName.status, 400);
+    assert.deepEqual(await emptyName.json(), {
+      error: { code: 'INVALID_INPUT', message: 'Укажите название продукта' }
+    });
+
+    const invalidUnit = await send({ name: 'Рис', unit: 'kg' });
+    assert.equal(invalidUnit.status, 400);
+    assert.deepEqual(await invalidUnit.json(), {
+      error: {
+        code: 'INVALID_INPUT',
+        message: 'Единица измерения должна быть g, ml или pcs'
+      }
+    });
+
+    assert.equal(calls.length, 0);
+
+    const created = await send({ name: ' Рис ', unit: 'g' });
+    assert.equal(created.status, 201);
+    assert.deepEqual(await created.json(), { id: 1, name: 'Рис', unit: 'g' });
+    assert.deepEqual(calls, [{ name: 'Рис', unit: 'g' }]);
   }, { apiRoutes: routes });
 });
