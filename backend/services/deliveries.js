@@ -15,10 +15,6 @@ export function createDelivery({ productId, quantity, receivedDate, expiryDate, 
 
     await requireActiveEmployee(tx, employeeId);
 
-    if (!employee.isActive) {
-      throw new ApiError(409, 'EMPLOYEE_INACTIVE', 'Сотрудник неактивен');
-    }
-
     const batch = await tx.batch.create({
       data: {
         productId,
