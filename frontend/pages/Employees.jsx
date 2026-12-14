@@ -3,26 +3,27 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import EmployeeAvatar, { avatarKeys } from '../components/EmployeeAvatar.jsx';
 import Icon from '../components/Icon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
+import { profileChanges } from '../employeeProfile.js';
 import './workspace.css';
 import './employees.css';
 
 const byName = new Intl.Collator('ru');
 
 function AvatarField({ name, avatarKey, choose, group, disabled }) {
-  if (avatarKeys.length === 0) {
-    return (
-      <div className="employee-preview">
-        <EmployeeAvatar name={name} />
-        <div><strong>Аватар</strong><small>Инициалы</small></div>
-        {avatarKey && <button className="employee-button" type="button" disabled={disabled}
-          onClick={() => choose(null)}>Сбросить аватар</button>}
-      </div>
-    );
-  }
+  const missing = avatarKey && !avatarKeys.includes(avatarKey);
   return (
     <fieldset className="employee-choices" disabled={disabled}>
       <legend>Аватар</legend>
-      <div className="employee-choice-list">
+      {(missing || avatarKeys.length === 0) && (
+        <div className="employee-preview">
+          <EmployeeAvatar name={name} />
+          <small>{missing ? 'Портрет недоступен. Показываем инициалы.' : 'Инициалы'}</small>
+          {missing && avatarKeys.length === 0 && (
+            <button className="employee-button" type="button" onClick={() => choose(null)}>Сбросить аватар</button>
+          )}
+        </div>
+      )}
+      {avatarKeys.length > 0 && <div className="employee-choice-list">
         {[null, ...avatarKeys].map(key => (
           <label key={key ?? 'initials'}>
             <input type="radio" name={group} checked={avatarKey === key} onChange={() => choose(key)} />
@@ -32,7 +33,7 @@ function AvatarField({ name, avatarKey, choose, group, disabled }) {
             </span>
           </label>
         ))}
-      </div>
+      </div>}
     </fieldset>
   );
 }
@@ -57,9 +58,7 @@ function EmployeeEditor({ employee, saving, onSave, onClose }) {
       return;
     }
 
-    const changes = {};
-    if (cleanName !== employee?.name) changes.name = cleanName;
-    if (avatarKey !== (employee?.avatarKey ?? null)) changes.avatarKey = avatarKey;
+    const changes = profileChanges(employee, cleanName, avatarKey);
     if (Object.keys(changes).length === 0) {
       onClose();
       return;
@@ -105,7 +104,7 @@ function EmployeeEditor({ employee, saving, onSave, onClose }) {
   );
 }
 
-function EmployeeList({ employees, editingId, saving, edit, toggle }) {
+function EmployeeList({ employees, editingId, disabled, edit, toggle }) {
   const sorted = [...employees].sort((a, b) => byName.compare(a.name, b.name) || a.id - b.id);
   return (
     <ul className="employee-list" role="list">
@@ -120,10 +119,10 @@ function EmployeeList({ employees, editingId, saving, edit, toggle }) {
             </div>
           </div>
           <div className="employee-row-actions">
-            <button type="button" className="employee-button" disabled={saving}
+            <button type="button" className="employee-button" disabled={disabled}
               aria-label={'Редактировать ' + employee.name}
               onClick={event => edit(employee, event)}>Редактировать</button>
-            <button type="button" className="employee-button" disabled={saving}
+            <button type="button" className="employee-button" disabled={disabled}
               aria-label={(employee.isActive ? 'Деактивировать ' : 'Активировать ') + employee.name}
               onClick={() => toggle(employee)}>{employee.isActive ? 'Деактивировать' : 'Активировать'}</button>
           </div>
@@ -133,7 +132,7 @@ function EmployeeList({ employees, editingId, saving, edit, toggle }) {
   );
 }
 
-export default function Employees({ model: { employees, status: loadStatus, loadError, retry, saving, save } }) {
+export default function Employees({ model: { demo, employees, status: loadStatus, loadError, retry, saving, save } }) {
   const [editor, setEditor] = useState(null);
   const [status, setStatus] = useState(null);
   const trigger = useRef(null);
@@ -170,10 +169,18 @@ export default function Employees({ model: { employees, status: loadStatus, load
   return (
     <div className="workspace-page employees-page">
       <PageHeading title="Сотрудники" action={
-        <button ref={addButton} className="action-link employee-add" type="button"
-          disabled={loadStatus !== 'ready' || saving} onClick={event => edit(null, event)}>
-          <Icon name="plus" />Добавить сотрудника
-        </button>
+        <div className="employee-directory-actions">
+          {!demo && !loadError && (
+            <button type="button" className="employee-button" disabled={loadStatus !== 'ready' || saving || !!editor}
+              onClick={() => { setStatus(null); retry(); }}>
+              Обновить список
+            </button>
+          )}
+          <button ref={addButton} className="action-link employee-add" type="button"
+            disabled={loadStatus !== 'ready' || saving || !!editor} onClick={event => edit(null, event)}>
+            <Icon name="plus" />Добавить сотрудника
+          </button>
+        </div>
       } />
       <div className="workspace-surface employee-surface">
         {loadError ? (
@@ -192,7 +199,7 @@ export default function Employees({ model: { employees, status: loadStatus, load
               {employees.length === 0
                 ? <h2 className="employee-state">Сотрудников пока нет</h2>
                 : <EmployeeList employees={employees} editingId={editor?.employee?.id}
-                    saving={saving} edit={edit} toggle={toggle} />}
+                    disabled={saving || !!editor} edit={edit} toggle={toggle} />}
             </section>
           </div>
         )}

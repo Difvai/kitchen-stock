@@ -55,7 +55,8 @@
   flex: none;
 }
 .employee-row-actions .employee-button { padding-inline: 8px; overflow-wrap: anywhere; }
-.employee-editor-actions { display: flex; flex-wrap: wrap; gap: 7px 10px; }
+.employee-directory-actions, .employee-editor-actions { display: flex; flex-wrap: wrap; gap: 7px 10px; }
+.employee-directory-actions .employee-button { border-color: #576257; }
 .employee-button {
   min-height: 44px;
   padding: 6px 12px;

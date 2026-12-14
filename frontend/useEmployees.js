@@ -74,5 +74,5 @@ export default function useEmployees(demo) {
     }
   }
 
-  return { employees, status, loadError, retry: reload, saving, save, findEmployee };
+  return { demo, employees, status, loadError, retry: reload, saving, save, findEmployee };
 }
