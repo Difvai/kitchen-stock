@@ -4,7 +4,7 @@ import { loadDemoSnapshot } from './mocks/loadOverview.js';
 import { newestFirst } from './operations.js';
 import { warehouseApi } from './warehouseApi.js';
 
-export const demoMode = import.meta.env.VITE_WAREHOUSE_SOURCE !== 'api';
+export const demoMode = import.meta.env.VITE_WAREHOUSE_SOURCE === 'demo';
 
 export default function useWarehouse(findEmployee, reloadEmployees) {
   const demoWarehouse = useRef(null);
