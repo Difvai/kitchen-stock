@@ -1,29 +1,24 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { isPositiveInteger } from './warehouseInput.js';
+import { employeeStorageKey, parseEmployeeId, selectedEmployee } from './employeeSelection.js';
 
 const CurrentEmployee = createContext(null);
-const storageKey = 'kitchenstock.employeeId';
 const employeeOrder = new Intl.Collator('ru');
 
-function readEmployeeId() {
+function readEmployeeId(storageKey) {
   try {
-    const saved = localStorage.getItem(storageKey);
-    if (!saved) return null;
-    const id = Number(saved);
-    return isPositiveInteger(id) ? id : null;
+    return parseEmployeeId(localStorage.getItem(storageKey));
   } catch {
     return null;
   }
 }
 
-export function CurrentEmployeeProvider({ staff, children }) {
-  const [selectedId, setSelectedId] = useState(readEmployeeId);
+export function CurrentEmployeeProvider({ staff, demo, children }) {
+  const storageKey = employeeStorageKey(demo);
+  const [selectedId, setSelectedId] = useState(() => readEmployeeId(storageKey));
   const control = useRef(null);
   const employees = [...(staff.employees ?? [])].sort((a, b) => employeeOrder.compare(a.name, b.name) || a.id - b.id);
   const activeEmployees = employees.filter(employee => employee.isActive);
-  const employee = staff.status === 'ready'
-    ? activeEmployees.find(person => person.id === selectedId) ?? null
-    : null;
+  const employee = selectedEmployee(staff.status, employees, selectedId);
   const remember = useCallback(id => {
     setSelectedId(id);
     try {
@@ -32,7 +27,7 @@ export function CurrentEmployeeProvider({ staff, children }) {
     } catch {
       // The selection still works in this session when storage is unavailable.
     }
-  }, []);
+  }, [storageKey]);
 
   useEffect(() => {
     if (staff.status === 'ready' && selectedId != null && !employee) remember(null);
