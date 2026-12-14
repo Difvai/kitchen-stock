@@ -6,16 +6,13 @@ import OperationIcon from '../components/OperationIcon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
 import { useCurrentEmployee } from '../CurrentEmployee.jsx';
 import { calendarDate, calendarDayFormatter, counted } from '../format.js';
+import { authorId, filterHistory, historyAuthors } from '../historyAuthors.js';
 import { describeMovement, describeOperation, operationLabels } from '../operations.js';
 import './workspace.css';
 import './history.css';
 
 function BatchNumber({ id }) {
   return <span>Партия <span className="identifier">№ {id}</span></span>;
-}
-
-function authorId(operation) {
-  return operation.employeeId ?? operation.employee?.id ?? null;
 }
 
 function HistoryFilters({ filters, onChange, authors, count }) {
@@ -28,6 +25,7 @@ function HistoryFilters({ filters, onChange, authors, count }) {
         <select ref={employeeSelect} value={filters.employee}
           onChange={event => onChange({ ...filters, employee: event.currentTarget.value })}>
           <option value="">Все</option>
+          <option value="missing">Не указан</option>
           {authors.map(author => (
             <option key={author.id} value={author.id}>
               {author.name}{author.isActive === false ? ' (неактивен)' : ''}
@@ -133,16 +131,8 @@ export default function History({ model: { data, loadError, retrying, retry } })
   const { employees } = useCurrentEmployee();
   const [filters, setFilters] = useState({ employee: '', type: '' });
   const operations = data?.operations ?? [];
-  const authors = new Map(employees.map(person => [person.id, person]));
-  for (const operation of operations) {
-    const id = authorId(operation);
-    if (id != null && !authors.has(id)) {
-      authors.set(id, operation.employee ?? { id, name: 'Сотрудник № ' + id });
-    }
-  }
-  const matches = operations.filter(operation =>
-    (!filters.employee || authorId(operation) === Number(filters.employee))
-    && (!filters.type || operation.type === filters.type));
+  const authors = historyAuthors(employees, operations);
+  const matches = filterHistory(operations, filters);
 
   return (
     <div className="workspace-page history-page">
