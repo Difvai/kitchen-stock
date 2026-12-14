@@ -1,6 +1,6 @@
 import LoadFailure from '../components/LoadFailure.jsx';
 import React, { useEffect, useId, useRef, useState } from 'react';
-import EmployeeAvatar, { avatarKeys } from '../components/EmployeeAvatar.jsx';
+import EmployeeAvatar, { availablePortraits } from '../components/EmployeeAvatar.jsx';
 import Icon from '../components/Icon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
 import { profileChanges } from '../employeeProfile.js';
@@ -10,30 +10,26 @@ import './employees.css';
 const byName = new Intl.Collator('ru');
 
 function AvatarField({ name, avatarKey, choose, group, disabled }) {
-  const missing = avatarKey && !avatarKeys.includes(avatarKey);
+  const missing = avatarKey && !availablePortraits.some(person => person.avatarKey === avatarKey);
+  const choices = [...availablePortraits, { avatarKey: null, name: 'Инициалы' }];
   return (
     <fieldset className="employee-choices" disabled={disabled}>
       <legend>Аватар</legend>
-      {(missing || avatarKeys.length === 0) && (
-        <div className="employee-preview">
-          <EmployeeAvatar name={name} />
-          <small>{missing ? 'Портрет недоступен. Показываем инициалы.' : 'Инициалы'}</small>
-          {missing && avatarKeys.length === 0 && (
-            <button className="employee-button" type="button" onClick={() => choose(null)}>Сбросить аватар</button>
-          )}
-        </div>
-      )}
-      {avatarKeys.length > 0 && <div className="employee-choice-list">
-        {[null, ...avatarKeys].map(key => (
+      {missing && <p className="employee-notice">Портрет недоступен. Показываем инициалы.</p>}
+      <div className="employee-choice-list">
+        {choices.map(({ avatarKey: key, name: label }) => (
           <label key={key ?? 'initials'}>
-            <input type="radio" name={group} checked={avatarKey === key} onChange={() => choose(key)} />
+            <input type="radio" name={group} value={key ?? ''} checked={avatarKey === key} onChange={() => choose(key)} />
             <span className="employee-choice">
-              <EmployeeAvatar name={name} avatarKey={key} />
-              <small>{key ? 'Портрет ' + key.slice(7) : 'Инициалы'}</small>
+              <span className="employee-choice-photo">
+                <EmployeeAvatar name={key ? label : name} avatarKey={key} />
+                {avatarKey === key && <span className="employee-choice-check"><Icon name="check" size={12} /></span>}
+              </span>
+              <small>{label}</small>
             </span>
           </label>
         ))}
-      </div>}
+      </div>
     </fieldset>
   );
 }

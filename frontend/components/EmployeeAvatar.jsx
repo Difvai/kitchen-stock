@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import { employeeInitials } from '../employeeProfile.js';
+import { employeePortraits } from '../../shared/employeePortraits.js';
 import './employee-avatar.css';
 
-const files = import.meta.glob('../assets/avatars/avatar-*.{avif,jpg,jpeg,png,webp}', {
+const files = import.meta.glob('../assets/avatars/avatar-*.webp', {
   eager: true, import: 'default', query: '?url&no-inline'
 });
-const portraits = new Map(Object.entries(files).sort().flatMap(([path, url]) => {
-  const key = path.match(/\/(avatar-[a-z0-9-]+)\.[^.]+$/)?.[1];
-  return key ? [[key, url]] : [];
-}));
-export const avatarKeys = [...portraits.keys()];
+const portraits = new Map(employeePortraits.map(({ avatarKey }) => [
+  avatarKey, files['../assets/avatars/' + avatarKey + '.webp']
+]));
+export const availablePortraits = employeePortraits.filter(person => portraits.get(person.avatarKey));
 
 export default function EmployeeAvatar({ name = '', avatarKey }) {
   const [failed, setFailed] = useState(null);
