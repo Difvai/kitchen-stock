@@ -24,5 +24,6 @@ export const warehouseApi = {
   },
   createProduct: values => sendJson('products', 'POST', values),
   createDelivery: values => sendJson('deliveries', 'POST', values),
-  createWriteoff: values => sendJson('writeoffs', 'POST', values)
+  createWriteoff: values => sendJson('writeoffs', 'POST', values),
+  cook: values => sendJson('cook', 'POST', values)
 };

@@ -14,6 +14,7 @@ import { CurrentEmployeeProvider } from './CurrentEmployee.jsx';
 import useWarehouse, { demoMode } from './useWarehouse.js';
 import useEmployees from './useEmployees.js';
 import './style.css';
+import Dishes from './pages/Dishes.jsx';
 
 function App() {
   const [{ pageId, query, hash, animateProductEntry }, setRoute] = useState(currentRoute);
@@ -72,6 +73,9 @@ function App() {
     }
     case 'writeoffs':
       content = <Writeoffs model={model} title={title} />;
+      break;
+    case 'dishes':
+      content = <Dishes model={model} />;
       break;
     case 'history':
       content = <History model={model} />;

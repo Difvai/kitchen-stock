@@ -20,6 +20,10 @@ async function apiRequest(path, options) {
   return body;
 }
 
+export function readJson(path, signal) {
+  return apiRequest(path, { signal });
+}
+
 export async function readList(path, signal) {
   const rows = await apiRequest(path, { signal });
   if (!Array.isArray(rows)) throw new Error('Сервер не вернул список.');

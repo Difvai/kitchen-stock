@@ -10,6 +10,10 @@ import { createWriteoffsRouter } from './routes/writeoffs.js';
 import { createWriteoff } from './services/writeoffs.js';
 import { createOperationsRouter } from './routes/operations.js';
 import { listOperations } from './services/operations.js';
+import { createDishesRouter } from './routes/dishes.js';
+import { createDish, listDishes, updateDish, getDishAvailability } from './services/dishes.js';
+import { createCookingRouter } from './routes/cooking.js';
+import { cookDish } from './services/cooking.js';
 
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '127.0.0.1';
@@ -43,6 +47,8 @@ apiRoutes.use(createStockRouter({
 }));
 apiRoutes.use(createWriteoffsRouter({ createWriteoff }));
 apiRoutes.use(createOperationsRouter({ listOperations }));
+apiRoutes.use(createDishesRouter({ listDishes, createDish, updateDish, getDishAvailability }));
+apiRoutes.use(createCookingRouter({ cookDish }));
 createApp({ apiRoutes }).listen(port, host, () => {
   console.log('KitchenStock API: http://localhost:' + port);
 });
