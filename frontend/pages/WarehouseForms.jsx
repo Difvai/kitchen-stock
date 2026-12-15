@@ -1,3 +1,4 @@
+import LotLabel from '../components/LotLabel.jsx';
 import LoadFailure from '../components/LoadFailure.jsx';
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import Icon from '../components/Icon.jsx';
@@ -128,6 +129,7 @@ function DeliveryForm({ model, data, initialValues, draft, onPendingChange }) {
                 <input className="data-value" type="date" min={values.receivedDate || undefined} />
               </WarehouseField>
             </div>
+            <LotLabel product={product} values={values} today={data.snapshotDate} />
           </>
         );
       }}
@@ -219,6 +221,8 @@ function DeliveryForms({ model, data, productId, startWithProduct, animateProduc
               Количество и даты останутся в черновике.
             </span>
           </p>
+          <LotLabel product={data.products.find(row => row.id === Number(draft[0].productId))}
+            values={draft[0]} today={data.snapshotDate} />
         </div>
 
         <div className="delivery-forms" ref={formsRef}>
@@ -250,7 +254,11 @@ export function Deliveries({ model, title, productId, startWithProduct, animateP
   );
 }
 
-function WriteoffForm({ model, data }) {
+function WriteoffForm({ model, data, batchId }) {
+  const initialValues = { batchId: '', quantity: '', reason: '' };
+  const draft = useState(() => ({ ...initialValues, batchId:
+    data.batches.some(b => b.id === batchId && b.quantityRemaining > 0) ? String(batchId) : '' }));
+  const selected = data.batches.find(b => b.id === Number(draft[0].batchId));
   const { employeeId } = useCurrentEmployee();
   const products = new Map(data.products.map(product => [product.id, product]));
   const batches = data.batches.filter(batch => batch.quantityRemaining > 0 && products.has(batch.productId));
@@ -270,7 +278,8 @@ function WriteoffForm({ model, data }) {
   }
 
   return (
-    <WarehouseForm initialValues={{ batchId: '', quantity: '', reason: '' }} validate={validate}
+    <div className="writeoff-layout">
+    <WarehouseForm initialValues={initialValues} draft={draft} validate={validate}
       save={values => model.save('createWriteoff', {
         batchId: Number(values.batchId), quantity: Number(values.quantity), reason: values.reason.trim(), employeeId
       })}
@@ -321,13 +330,15 @@ function WriteoffForm({ model, data }) {
         );
       }}
     </WarehouseForm>
+    <LotLabel product={products.get(selected?.productId)} values={draft[0]} batch={selected} writeoff />
+    </div>
   );
 }
 
-export function Writeoffs({ model, title }) {
+export function Writeoffs({ model, title, batchId }) {
   return (
-    <FormPage model={model} title={title}>
-      {data => <WriteoffForm model={model} data={data} />}
+    <FormPage model={model} title={title} surfaceClass="workspace-surface writeoff-surface">
+      {data => <WriteoffForm model={model} data={data} batchId={batchId} />}
     </FormPage>
   );
 }

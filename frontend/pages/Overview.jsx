@@ -35,12 +35,12 @@ function AttentionBatches({ batches, products, snapshotDate }) {
   );
 }
 
-function StockSummary({ productCount, batches }) {
+function StockSummary({ productCount, batches, trayMemory }) {
   return (
     <section className="stock-summary">
       <h2>Состояние склада</h2>
       <p>{counted(productCount, 'продукт', 'продукта', 'продуктов')} · {counted(batches.length, 'партия', 'партии', 'партий')}</p>
-      <BatchTray batches={batches} />
+      <BatchTray batches={batches} memory={trayMemory} />
     </section>
   );
 }
@@ -66,7 +66,7 @@ function RecentOperations({ operations, products, dishes, timeZone }) {
   );
 }
 
-export default function Overview({ model: { data, demo, loadError, retrying, retry }, batchId }) {
+export default function Overview({ model: { data, demo, loadError, retrying, retry }, batchId, trayMemory }) {
 
   const products = new Map(data?.products.map(product => [product.id, product]));
   const batches = data?.batches.filter(batch => batch.quantityRemaining > 0);
@@ -85,7 +85,7 @@ export default function Overview({ model: { data, demo, loadError, retrying, ret
             <AttentionBatches batches={batches} products={products} snapshotDate={data.snapshotDate} />
           </div>
           <aside>
-            <StockSummary productCount={products.size} batches={batches} />
+            <StockSummary trayMemory={trayMemory} productCount={products.size} batches={batches} />
             <RecentOperations operations={data.operations} products={products} dishes={data.dishes} timeZone={data.timeZone} />
           </aside>
         </div>

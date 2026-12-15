@@ -1,5 +1,7 @@
 import LoadFailure from '../components/LoadFailure.jsx';
-import React from 'react';
+import React, { useState } from 'react';
+import { suggestions } from '../kitchenPlan.js';
+import { stockRows, batchNumber } from '../catalog.js';
 import Icon from '../components/Icon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
 import { newProductHash } from '../navigation.js';
@@ -23,7 +25,7 @@ function BatchDate({ value }) {
   return <time dateTime={value}>{day}.{month}.{year}</time>;
 }
 
-function BatchCard({ batch, unit }) {
+function BatchCard({ batch, unit, canPlan }) {
   return (
     <li className={'batch-card batch-' + batch.status}>
       <strong className="batch-id">Партия <span className="identifier">№ {batch.id}</span></strong>
@@ -39,13 +41,18 @@ function BatchCard({ batch, unit }) {
         <span>Остаток <b className="data-value">{quantity(batch.quantityRemaining, unit)}</b></span>
         <small>Поступила <BatchDate value={batch.receivedDate} /></small>
       </div>
+      <div className="lot-actions">
+        <a href={'#/history?batch=' + batch.id}>История</a>
+        {canPlan && <a href={'#/overview?batch=' + batch.id}>Рецепты</a>}
+        <a href={'#/writeoffs?batch=' + batch.id}>Списать</a>
+      </div>
     </li>
   );
 }
 
-function ProductRow({ product, batches }) {
+function ProductRow({ product, batches, expand, planned }) {
   return (
-    <details className="stock-item">
+    <details className="stock-item" open={expand}>
       <summary className="stock-columns">
         <span className="stock-product">
           <ProductPhoto name={product.name} size={44}>
@@ -69,35 +76,56 @@ function ProductRow({ product, batches }) {
       </summary>
       {batches.length > 0 ? (
         <ul className="batch-cards" aria-label={'Партии продукта «' + product.name + '»'}>
-          {batches.map(batch => <BatchCard key={batch.id} batch={batch} unit={product.unit} />)}
+          {batches.map(batch => <BatchCard key={batch.id} batch={batch} unit={product.unit} canPlan={planned.has(batch.id)} />)}
         </ul>
       ) : <p className="stock-no-batches">У этого продукта пока нет партий.</p>}
     </details>
   );
 }
 
-function StockList({ stock, batches }) {
-  const batchesByProduct = new Map();
-  for (const batch of batches) {
-    if (!batchesByProduct.has(batch.productId)) batchesByProduct.set(batch.productId, []);
-    batchesByProduct.get(batch.productId).push(batch);
-  }
-  for (const group of batchesByProduct.values()) {
-    group.sort((a, b) => a.expiryDate.localeCompare(b.expiryDate) || a.id - b.id);
-  }
-
+function StockList({ data, params }) {
+  const [query, setQuery] = useState(params.get('batch') ? '№ ' + params.get('batch') : '');
+  const [status, setStatus] = useState(Object.hasOwn(batchStatus, params.get('status')) ? params.get('status') : '');
+  const [sort, setSort] = useState(status ? 'date' : '');
+  const [productId, setProductId] = useState(Number(params.get('product')));
+  const rows = stockRows(data.stock, data.batches, { status, query, sort, productId });
+  const expand = Boolean(status || productId || batchNumber(query) != null);
+  const planned = new Set(suggestions(data.dishes, data.batches, data.snapshotDate).map(o => o.batch.id));
+  const filtered = Boolean(query || status || productId);
   return (
     <section className="workspace-surface stock-list" aria-labelledby="stock-heading">
-      <h2 id="stock-heading">Остатки по продуктам <span className="count data-value">{stock.length}</span></h2>
-      {stock.length === 0 ? <p className="empty-note">На складе пока нет продуктов.</p> : (
+      <h2 id="stock-heading">Остатки по продуктам <span className="count data-value">{rows.length}</span></h2>
+      <div className="lot-tools">
+        <label className="catalog-search">
+          <Icon name="search" size={19} />
+          <input type="search" aria-label="Поиск по складу" placeholder="Продукт или № партии"
+            value={query} onChange={event => { setProductId(0); setQuery(event.target.value); }} />
+        </label>
+        <select aria-label="Статус партии" value={status} onChange={event => setStatus(event.target.value)}>
+          <option value="">Все партии</option>
+          <option value="valid">В норме</option>
+          <option value="expiring">Истекают</option>
+          <option value="expired">Просрочены</option>
+        </select>
+        <select aria-label="Порядок продуктов" value={sort} onChange={event => setSort(event.target.value)}>
+          <option value="">По умолчанию</option>
+          <option value="date">По сроку годности</option>
+          <option value="name">По алфавиту</option>
+        </select>
+        {filtered && <button type="button" className="lot-clear" onClick={() => {
+          setQuery(''); setStatus(''); setProductId(0); setSort('');
+        }}>Сбросить</button>}
+      </div>
+      {expand && <p className="lot-note">Итоги по всему продукту. В раскрытых строках показаны только выбранные партии.</p>}
+      {!rows.length ? <p role="status" className="empty-note">{filtered ? 'По запросу ничего не найдено.' : 'На складе пока нет продуктов.'}</p> : (
         <>
           <div className="stock-columns stock-labels" aria-hidden="true">
             <span>Продукт</span>
             {measures.map(({ field, label }) => <span key={field}>{label}</span>)}
           </div>
-          {stock.map(product => (
-            <ProductRow key={product.productId} product={product}
-              batches={batchesByProduct.get(product.productId) ?? []} />
+          {rows.map(({ product, lots }) => (
+            <ProductRow key={product.productId + status + expand} product={product}
+              batches={lots} expand={expand} planned={planned} />
           ))}
         </>
       )}
@@ -105,7 +133,7 @@ function StockList({ stock, batches }) {
   );
 }
 
-export default function Stock({ model: { data, loadError, retrying, retry }, onAddProduct }) {
+export default function Stock({ model: { data, loadError, retrying, retry }, onAddProduct, params }) {
   return (
     <div className="workspace-page stock-page">
       <PageHeading title="Склад" action={
@@ -120,7 +148,7 @@ export default function Stock({ model: { data, loadError, retrying, retry }, onA
       {loadError ? (
         <LoadFailure error={loadError} retrying={retrying} message="Не удалось загрузить остатки." retry={retry} />
       ) : data ? (
-        <StockList stock={data.stock} batches={data.batches} />
+        <StockList data={data} params={params} />
       ) : <p role="status">Загружаем остатки…</p>}
     </div>
   );

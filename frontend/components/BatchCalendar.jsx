@@ -22,7 +22,7 @@ function groupByDay(batches) {
 function BatchRow({ batch, product, firstRevealed }) {
   return (
     <li className="calendar-batch" ref={firstRevealed} tabIndex={firstRevealed ? -1 : undefined}>
-      <div className="calendar-product">
+      <a className="calendar-product" href={'#/stock?batch=' + batch.id}>
         <ProductPhoto name={product?.name} size={34}>
           <span className="calendar-placeholder"><Icon name="box" size={17} /></span>
         </ProductPhoto>
@@ -30,11 +30,13 @@ function BatchRow({ batch, product, firstRevealed }) {
           <strong>{product?.name ?? ('Продукт № ' + batch.productId)}</strong>
           <small>Партия <span className="identifier">№ {batch.id}</span></small>
         </div>
-      </div>
+      </a>
       <dl className="calendar-quantity">
         <dt>Остаток</dt>
         <dd className="data-value">{quantity(batch.quantityRemaining, product?.unit)}</dd>
       </dl>
+      {batch.status === 'expired' && <a className="calendar-writeoff"
+        href={'#/writeoffs?batch=' + batch.id} aria-label={'Списать из партии № ' + batch.id}>Списать</a>}
     </li>
   );
 }

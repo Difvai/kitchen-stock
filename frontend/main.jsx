@@ -22,6 +22,7 @@ function App() {
   const main = useRef(null);
   const productEntryClick = useRef(false);
   const leaveGuard = useRef(null);
+  const trayMemory = useRef(null);
   const staff = useEmployees(demoMode);
   const warehouse = useWarehouse(staff.findEmployee, staff.retry, demoMode || pageId !== 'dishes');
 
@@ -86,10 +87,10 @@ function App() {
   let content;
   switch (pageId) {
     case 'overview':
-      content = <Overview key={hash} model={model} batchId={Number(params.get('batch'))} />;
+      content = <Overview trayMemory={trayMemory} key={hash} model={model} batchId={Number(params.get('batch'))} />;
       break;
     case 'stock':
-      content = <Stock model={model} onAddProduct={rememberProductEntry} />;
+      content = <Stock key={hash} params={params} model={model} onAddProduct={rememberProductEntry} />;
       break;
     case 'deliveries': {
       content = <Deliveries model={model} title={title} key={hash}
@@ -98,7 +99,7 @@ function App() {
       break;
     }
     case 'writeoffs':
-      content = <Writeoffs model={model} title={title} />;
+      content = <Writeoffs key={hash} batchId={Number(params.get('batch'))} model={model} title={title} />;
       break;
     case 'dishes':
       content = <Dishes key={hash} params={params} model={model} leaveGuard={leaveGuard} />;

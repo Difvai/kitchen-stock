@@ -10,16 +10,32 @@ const marks = {
   expired: 'm1-3 6 6m0-6-6 6'
 };
 
-function useTrayEntry(tray, legend, counts, scale) {
+function useTrayEntry(tray, legend, counts, scale, memory) {
   const [valid, expiring, expired] = counts;
-  const entered = useRef(false);
   useLayoutEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (entered.current || motion.matches) return;
+    const previous = memory.current;
+    const totals = [valid, expiring, expired];
+    memory.current = totals;
+    if (motion.matches) return;
+    if (previous) {
+      const animations = [];
+      const stacks = tray.current.querySelectorAll('.tray-stack');
+      totals.forEach((value, i) => {
+        if (value === previous[i]) return;
+        const adding = value > previous[i];
+        const node = adding ? stacks[i].querySelector('g:last-child .tray-card') : stacks[i].nextElementSibling;
+        if (!node) return;
+        const frames = adding
+          ? [{ transform: 'translateY(-76px)' }, { transform: 'translateY(3px)', offset: .78 }, { transform: 'none' }]
+          : [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-44px) rotate(5deg)', opacity: 0 }];
+        animations.push(node.animate(frames, { duration: 460, easing: 'ease-out' }));
+      });
+      return () => animations.forEach(a => a.cancel());
+    }
     const cards = tray.current.querySelectorAll('.tray-card');
     if (!cards.length) return;
     const counters = legend.current.querySelectorAll('.tray-progress');
-    const totals = [valid, expiring, expired];
     const sequence = traySequence(totals, scale);
     let observer, frame, origin;
     let first = 0;
@@ -52,7 +68,6 @@ function useTrayEntry(tray, legend, counts, scale) {
 
     function start() {
       observer?.disconnect();
-      entered.current = true;
       frame = requestAnimationFrame(tick);
     }
 
@@ -66,7 +81,7 @@ function useTrayEntry(tray, legend, counts, scale) {
       observer.observe(tray.current);
     } else start();
     return finish;
-  }, [tray, legend, valid, expiring, expired, scale]);
+  }, [tray, legend, valid, expiring, expired, scale, memory]);
 }
 
 function Pocket({ status, index, count, nearestExpiry, scale }) {
@@ -96,11 +111,12 @@ function Pocket({ status, index, count, nearestExpiry, scale }) {
           );
         })}
       </g>
+      <path className="tray-ticket tray-ticket-front" opacity="0" d="M2 91 8 47q.4-3 3.5-3h62l8 7-5 40Z" />
     </g>
   );
 }
 
-export default function BatchTray({ batches }) {
+export default function BatchTray({ batches, memory }) {
   const id = useId();
   const tray = useRef(null);
   const legend = useRef(null);
@@ -111,9 +127,9 @@ export default function BatchTray({ batches }) {
     return { status, name, count: matching.length, nearestExpiry };
   });
   const scale = Math.max(1, ...groups.map(group => Math.ceil(group.count / pocketCapacity)));
-  useTrayEntry(tray, legend, groups.map(group => group.count), scale);
+  useTrayEntry(tray, legend, groups.map(group => group.count), scale, memory);
   return (
-    <>
+    <div className="tray-interactive">
       <svg ref={tray} className="batch-tray" viewBox="0 0 346 119" aria-hidden="true">
         <defs>
           <linearGradient id={id + '-floor'} x2="0" y2="1">
@@ -147,7 +163,13 @@ export default function BatchTray({ batches }) {
           </dd>
         </div>
       ))}</dl>
+      <div className="tray-links">
+        {groups.map(group => (
+          <a key={group.status} href={'#/stock?status=' + group.status} data-status={group.status}
+            aria-label={group.name + ' · ' + counted(group.count, 'партия', 'партии', 'партий')} />
+        ))}
+      </div>
       {scale > 1 && <p className="tray-scale">В полной группе {counted(scale, 'партия', 'партии', 'партий')} на этикетку.</p>}
-    </>
+    </div>
   );
 }

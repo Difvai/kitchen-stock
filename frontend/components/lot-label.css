@@ -1,0 +1,53 @@
+.label-stage { display: grid; place-items: center; padding: 18px 0; width: 100%; }
+.lot-label {
+  width: min(94%, 345px); background: linear-gradient(225deg, transparent 12px, var(--ticket,#eeeade) 12.5px);
+  color: #293029; border-radius: 6px; transform: rotate(-2deg);
+  padding: clamp(16px, 2vw, 24px); filter: drop-shadow(0 11px 9px #0e201c2b); overflow-wrap: anywhere;
+}
+.lot-label[data-status="expired"] { --ticket: #f5d6c6; }
+.lot-label[data-status="valid"] { --ticket: #e0ebce; }
+.lot-label[data-status="expiring"] { --ticket: #f6e8c1; }
+.label-head, .label-facts, .label-bottom { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.label-head, .label-bottom { font-size: 13px; font-weight: 650; }
+.label-product { margin-block: 18px; font-weight: 700; font-size: 21px; line-height: 1.22; letter-spacing: -.03em; }
+.label-product .ingredient > span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: clip; }
+.label-facts { font-size: 13px; padding-block: 13px; border-block: 1px dashed #626c5590; }
+.label-facts strong { display: block; font-size: 19px; }
+.label-facts > :last-child { text-align: right; }
+.label-bottom { margin-top: 16px; }
+.label-balance { margin-top: 12px; font-weight: 650; }
+.delivery-switch .lot-label { text-align: start; }
+.delivery-stage[data-form="product"] .label-stage { display: none; }
+.workspace-surface.writeoff-surface { padding-block: 26px; }
+.writeoff-layout { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 28px; }
+.writeoff-layout .label-stage { border-radius: 14px; align-content: center;
+  background: linear-gradient(145deg,var(--tint),var(--panel)); }
+@container delivery-workspace (min-width:52rem) {
+  .delivery-stage .delivery-switch { inset-block: 0; align-content: center; }
+}
+@container delivery-workspace (width < 52rem) {
+  .delivery-switch .label-stage { display: none; }
+}
+.delivery-pane .label-stage { display: none; }
+@container delivery-workspace (width < 52rem) {
+  .delivery-pane .label-stage[data-empty=false] { display: grid; padding: 2px 0; }
+}
+@media (width <= 820px) {
+  .writeoff-layout { display: flex; flex-direction: column-reverse; gap: 14px; }
+  .writeoff-layout .label-stage[data-empty=true] { display: none; }
+  .writeoff-layout .label-stage { background: transparent; padding: 0 0 4px; }
+  .writeoff-layout .warehouse-form { max-inline-size: 100%; }
+}
+@media (width <= 820px) {
+  .label-stage .lot-label { padding: 12px 16px; width: 100%; transform: none; max-width: 470px; }
+  .label-stage .label-product { margin-block: 8px; font-size: 16px; }
+  .label-stage .ingredient img { width: 32px; height: 32px; }
+  .label-facts { padding-block: 7px; }
+  .label-facts strong { font-size: 16px; }
+  .label-bottom { margin-top: 8px; }
+  .label-bars { height: 13px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .lot-label { animation: label-in 290ms ease-out; transition: background-color 200ms; }
+  @keyframes label-in { from { opacity: 0; transform: translateY(9px) rotate(2deg); } }
+}
