@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import PageHeading from '../components/PageHeading.jsx';
 import Icon from '../components/Icon.jsx';
 import { counted, quantity } from '../format.js';
@@ -6,6 +6,7 @@ import { readJson, readList } from '../http.js';
 import './workspace.css';
 import './dishes.css';
 import DishForm from './DishForm.jsx';
+import DishError from './DishError.jsx';
 import CookForm from './CookForm.jsx';
 
 export default function Dishes({ model }) {
@@ -13,6 +14,7 @@ export default function Dishes({ model }) {
     const [data, setData] = useState(null);
     const [error, setError] = useState(null);
     const [editing, setEditing] = useState(null);
+    const [saving, setSaving] = useState(false);
 
     const [query, setQuery] = useState('');
     const [selected, setSelected] = useState(null);
@@ -79,6 +81,10 @@ export default function Dishes({ model }) {
         setEditing(item);
     }
 
+    useLayoutEffect(() => {
+        if (editing) stage.current?.querySelector('.page-heading')?.scrollIntoView({ block: 'nearest' });
+    }, [editing]);
+
     function close(saved) {
         setEditing(null);
         if (saved) {
@@ -102,19 +108,26 @@ export default function Dishes({ model }) {
 
     return (
         <div className="workspace-page dishes" ref={stage}>
-            <PageHeading title="Блюда" action={data && !editing && (
-                <button className="action-link" onClick={() => edit({})}>
-                    <Icon name="plus" size={19} /> Добавить блюдо
+            <PageHeading title="Блюда" action={data && (
+                <button type="button" className="action-link dish-navigation" data-back={Boolean(editing)} disabled={saving}
+                    onClick={() => editing ? close() : edit({})}>
+                    {editing ? <><Icon name="arrow" size={19} /> К списку блюд</>
+                        : <><Icon name="plus" size={19} /> Добавить блюдо</>}
                 </button>
             )} />
-            {error && <p role="alert">{error.message} <button className="dish-link" onClick={retry}>Повторить</button></p>}
+            {error && (
+                <DishError>
+                    {error.message}
+                    <button className="dish-link" onClick={retry}>Повторить</button>
+                </DishError>
+            )}
             {!data && !error && <p role="status">Загружаем блюда…</p>}
             {data && (
                 <div className="workspace-surface dish-stage" data-editing={Boolean(editing)}>
                     <div className="dish-glass" aria-hidden="true" />
                     {editing ? (
                         <DishForm dish={editing} products={[...data.productsById.values()]}
-                            onSaved={close} onCancel={() => close()} />
+                            saving={saving} setSaving={setSaving} onSaved={close} onCancel={() => close()} />
                     ) : (
                         <>
                             <aside className="dish-menu" aria-label="Список блюд">
@@ -190,7 +203,7 @@ function Recipe({ dish, stock, products, edit, model, retry, blocked }) {
             {dish.description && <p className="dish-description">{dish.description}</p>}
             {dish.ingredients.length > 0 && (
                 <table>
-                    <thead><tr><th>Ингредиент</th><th>На порцию</th><th>{valid && count > 1 ? 'На ' + portionsLabel(count) : 'Итого'}</th></tr></thead>
+                    <thead><tr><th>Ингредиент</th><th>На порцию</th><th>{valid && count > 1 ? 'На ' + counted(count, 'порцию', 'порции', 'порций') : 'Итого'}</th></tr></thead>
                     <tbody>{dish.ingredients.map(item => {
                         const product = products.get(item.productId);
                         return (
@@ -210,7 +223,7 @@ function Recipe({ dish, stock, products, edit, model, retry, blocked }) {
             {!model.demo && Number.isInteger(stock?.portions) && (
                 <CookForm dishId={dish.id} available={stock.portions} save={model.save}
                     onRefresh={retry} portions={portions} setPortions={setPortions} blocked={blocked}
-                    label={valid ? 'Приготовить ' + portionsLabel(count) : 'Приготовить'} />
+                    label={valid ? 'Приготовить ' + counted(count, 'порцию', 'порции', 'порций') : 'Приготовить'} />
             )}
         </article>
     );
