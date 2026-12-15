@@ -4,7 +4,7 @@ import Icon from '../components/Icon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
 import { newProductHash } from '../navigation.js';
 import { calendarDate, counted, quantity } from '../format.js';
-import { demoImages } from '../mocks/productImages.js';
+import ProductPhoto from '../components/ProductPhoto.jsx';
 import { batchStatus } from '../warehouseInput.js';
 import './workspace.css';
 import './stock.css';
@@ -43,13 +43,14 @@ function BatchCard({ batch, unit }) {
   );
 }
 
-function ProductRow({ product, batches, image }) {
+function ProductRow({ product, batches }) {
   return (
     <details className="stock-item">
       <summary className="stock-columns">
         <span className="stock-product">
-          {image ? <img src={image} alt="" width="42" height="42" /> :
-            <span className="stock-placeholder"><Icon name="box" size={20} /></span>}
+          <ProductPhoto name={product.name} size={44}>
+            <span className="stock-placeholder"><Icon name="box" size={20} /></span>
+          </ProductPhoto>
           <span>
             <strong>{product.name}</strong>
             <small className="stock-tab">
@@ -75,7 +76,7 @@ function ProductRow({ product, batches, image }) {
   );
 }
 
-function StockList({ stock, batches, images }) {
+function StockList({ stock, batches }) {
   const batchesByProduct = new Map();
   for (const batch of batches) {
     if (!batchesByProduct.has(batch.productId)) batchesByProduct.set(batch.productId, []);
@@ -95,7 +96,7 @@ function StockList({ stock, batches, images }) {
             {measures.map(({ field, label }) => <span key={field}>{label}</span>)}
           </div>
           {stock.map(product => (
-            <ProductRow key={product.productId} product={product} image={images?.[product.productId]}
+            <ProductRow key={product.productId} product={product}
               batches={batchesByProduct.get(product.productId) ?? []} />
           ))}
         </>
@@ -104,7 +105,7 @@ function StockList({ stock, batches, images }) {
   );
 }
 
-export default function Stock({ model: { data, demo, loadError, retrying, retry }, onAddProduct }) {
+export default function Stock({ model: { data, loadError, retrying, retry }, onAddProduct }) {
   return (
     <div className="workspace-page stock-page">
       <PageHeading title="Склад" action={
@@ -119,7 +120,7 @@ export default function Stock({ model: { data, demo, loadError, retrying, retry 
       {loadError ? (
         <LoadFailure error={loadError} retrying={retrying} message="Не удалось загрузить остатки." retry={retry} />
       ) : data ? (
-        <StockList stock={data.stock} batches={data.batches} images={demo ? demoImages : undefined} />
+        <StockList stock={data.stock} batches={data.batches} />
       ) : <p role="status">Загружаем остатки…</p>}
     </div>
   );

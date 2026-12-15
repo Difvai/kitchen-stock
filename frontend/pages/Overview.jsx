@@ -2,7 +2,6 @@ import LoadFailure from '../components/LoadFailure.jsx';
 import React from 'react';
 import { calendarDate, counted } from '../format.js';
 import { describeOperation, operationLabels } from '../operations.js';
-import { demoImages } from '../mocks/productImages.js';
 import Icon from '../components/Icon.jsx';
 import BatchTray from '../components/BatchTray.jsx';
 import BatchCalendar from '../components/BatchCalendar.jsx';
@@ -20,7 +19,7 @@ function SectionHeading({ title, count, href, link }) {
   );
 }
 
-function AttentionBatches({ batches, products, snapshotDate, images }) {
+function AttentionBatches({ batches, products, snapshotDate }) {
   const attention = batches
     .filter(batch => batch.status === 'expired' || batch.status === 'expiring')
     .sort((a, b) => a.expiryDate.localeCompare(b.expiryDate) || a.status.localeCompare(b.status) || a.id - b.id);
@@ -29,7 +28,7 @@ function AttentionBatches({ batches, products, snapshotDate, images }) {
     <section className="attention">
       <SectionHeading title="Партии на контроле" count={attention.length} href="#/stock" link="На склад" />
       {attention.length === 0 ? <p className="empty-note">Партий с предупреждениями нет.</p> : (
-        <BatchCalendar batches={attention} products={products} snapshotDate={snapshotDate} images={images} />
+        <BatchCalendar batches={attention} products={products} snapshotDate={snapshotDate} />
       )}
     </section>
   );
@@ -66,7 +65,7 @@ function RecentOperations({ operations, products, dishes, timeZone }) {
   );
 }
 
-export default function Overview({ model: { data, demo, loadError, retrying, retry } }) {
+export default function Overview({ model: { data, loadError, retrying, retry } }) {
 
   const products = new Map(data?.products.map(product => [product.id, product]));
   const batches = data?.batches.filter(batch => batch.quantityRemaining > 0);
@@ -80,8 +79,7 @@ export default function Overview({ model: { data, demo, loadError, retrying, ret
         <LoadFailure error={loadError} retrying={retrying} message="Не удалось загрузить обзор." retry={retry} />
       ) : !data ? <p role="status">Загружаем обзор…</p> : (
         <div className="workspace-surface overview-grid">
-          <AttentionBatches batches={batches} products={products} snapshotDate={data.snapshotDate}
-            images={demo ? demoImages : undefined} />
+          <AttentionBatches batches={batches} products={products} snapshotDate={data.snapshotDate} />
           <aside>
             <StockSummary productCount={products.size} batches={batches} />
             <RecentOperations operations={data.operations} products={products} dishes={data.dishes} timeZone={data.timeZone} />
