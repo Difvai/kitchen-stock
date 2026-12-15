@@ -35,6 +35,17 @@
 }
 
 /* The original green theme is the default, including when storage is unavailable. */
+:root {
+  --panel: #282f29;
+  --tint: #303932;
+  --hover: #364037;
+  --control: #9cad98;
+  --accent: #c2dda9;
+  --success: #d3ebcc;
+  --warning: #efd697;
+  --danger: #ffc2ae;
+}
+
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #fffcf5;
@@ -44,6 +55,7 @@
   --focus: #006366;
   --accent: #52e4d8;
   --teal: #00635f;
+  --success: var(--teal);
   --warning: #805000;
   --danger: #992b17;
   --panel: #fff;
@@ -92,7 +104,7 @@
   .batch-tray { filter: drop-shadow(0 4px 4px #163c3930); }
   .tray-valid { --paper: #b6f3e7; --paper-layer: #8cdbce; --ticket-edge: #5da69b; }
   .tray-legend .tray-valid dd, .warehouse-success, .warehouse-batch strong, .batch-status,
-  .history-entry[data-type="delivery"] .history-amount { color: var(--teal); }
+  .history-entry[data-type="delivery"] .history-amount { color: var(--success); }
   .tray-legend .tray-expired dd, .status-expired, .warehouse-error, .employee-notice.warehouse-error,
   .batch-expired .batch-status, .warehouse-batch[data-status="expired"] strong,
   .history-entry[data-type="writeoff"] .history-amount { color: var(--danger); }
