@@ -6,6 +6,7 @@ import NotFound from './pages/NotFound.jsx';
 import Stock from './pages/Stock.jsx';
 import History from './pages/History.jsx';
 import Employees from './pages/Employees.jsx';
+import { DemoStaff, ExpectedDeliveries, PlanningLinks } from './pages/Planning.jsx';
 import { Deliveries, Writeoffs } from './pages/WarehouseForms.jsx';
 import PageHeading from './components/PageHeading.jsx';
 import ServerStatus from './components/ServerStatus.jsx';
@@ -93,9 +94,9 @@ function App() {
       content = <Stock key={hash} params={params} model={model} onAddProduct={rememberProductEntry} />;
       break;
     case 'deliveries': {
-      content = <Deliveries model={model} title={title} key={hash}
+      content = params.get('view') === 'expected' ? <ExpectedDeliveries key={hash} model={model}/> : <><PlanningLinks section="deliveries"/><Deliveries model={model} title={title} key={hash}
         productId={Number(params.get('product'))} startWithProduct={params.get('form') === 'product'}
-        animateProductEntry={animateProductEntry} />;
+        animateProductEntry={animateProductEntry} /></>;
       break;
     }
     case 'writeoffs':
@@ -108,7 +109,9 @@ function App() {
       content = <History model={model} params={params} key={hash} />;
       break;
     case 'employees':
-      content = <Employees model={employees} warehouse={model} />;
+      content = ['cooks', 'invitations'].includes(params.get('view'))
+        ? <DemoStaff key={hash} mode={params.get('view')} demo={model.demo}/>
+        : <><PlanningLinks section="employees"/><Employees model={employees} warehouse={model} /></>;
       break;
     default:
       content = section ? (

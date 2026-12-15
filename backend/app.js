@@ -23,7 +23,7 @@ export function parseId(value) {
 const hasJsonBody = Symbol('hasJsonBody');
 
 export function requireJsonObject(req, res, next) {
-  if (!req[hasJsonBody] || Array.isArray(req.body)) {
+  if (!req[hasJsonBody] || !req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
     return next(new ApiError(400, 'INVALID_INPUT', 'Ожидается объект JSON'));
   }
 

@@ -24,6 +24,7 @@ model Product {
   unit        ProductUnit
   batches     Batch[]
   ingredients RecipeIngredient[]
+  plannedItems PlannedDeliveryItem[]
 }
 
 model Batch {
@@ -89,4 +90,40 @@ model Employee {
   avatarKey  String?
   isActive   Boolean     @default(true)
   operations Operation[]
+}
+
+model PlannedDelivery {
+  id         Int       @id @default(autoincrement())
+  supplier   String
+  routeKey   String
+  arrivesAt  DateTime
+  delayed    Boolean   @default(false)
+  acceptedAt DateTime?
+  items      PlannedDeliveryItem[]
+
+  @@index([acceptedAt, arrivesAt])
+}
+
+model PlannedDeliveryItem {
+  id                 Int             @id @default(autoincrement())
+  plannedDeliveryId  Int
+  productId          Int
+  quantity           Int
+  expiryDate         String
+  delivery           PlannedDelivery @relation(fields: [plannedDeliveryId], references: [id], onDelete: Cascade)
+  product            Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([plannedDeliveryId, productId])
+}
+
+model DemoShiftInvitation {
+  id         Int      @id @default(autoincrement())
+  cookKey    String
+  workDate   String
+  startHour  Int
+  endHour    Int
+  cost       Int
+  createdAt  DateTime @default(now())
+
+  @@index([cookKey, workDate])
 }

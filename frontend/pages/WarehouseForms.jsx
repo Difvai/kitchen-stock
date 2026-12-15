@@ -102,7 +102,7 @@ function DeliveryForm({ model, data, initialValues, draft, onPendingChange }) {
       notice={products.length > 0 && <EmployeePrompt />}
       empty={products.length === 0 && <p>Чтобы зарегистрировать поставку, добавьте продукт.</p>}
       success={batch => (
-        <p>Поставка зарегистрирована. Добавлена партия <span className="identifier">№ {batch.id}</span>.</p>
+        <p className="receipt-motion">Поставка зарегистрирована. Добавлена партия <span className="identifier">№ {batch.id}</span>.</p>
       )}>
       {(values, field) => {
         const product = products.find(row => row.id === Number(values.productId));
@@ -295,7 +295,7 @@ function WriteoffForm({ model, data, batchId }) {
       success={operation => {
         const [movement] = operation.movements;
         return (
-          <p>Списано <strong className="data-value">{quantity(-movement.quantityChange, products.get(movement.productId).unit)}</strong>{' '}
+          <p className="writeoff-motion">Списано <strong className="data-value">{quantity(-movement.quantityChange, products.get(movement.productId).unit)}</strong>{' '}
             из партии <span className="identifier">№ {movement.batchId}</span>.</p>
         );
       }}>

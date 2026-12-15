@@ -1,3 +1,4 @@
+import { KitchenForecast } from './Planning.jsx';
 import LoadFailure from '../components/LoadFailure.jsx';
 import React from 'react';
 import { calendarDate, counted } from '../format.js';
@@ -82,6 +83,7 @@ export default function Overview({ model: { data, demo, loadError, retrying, ret
         <div className="workspace-surface overview-grid">
           <div className="overview-primary">
             <KitchenPlan data={data} products={products} demo={demo} batchId={batchId} />
+            <KitchenForecast demo={demo} revision={data}/>
             <AttentionBatches batches={batches} products={products} snapshotDate={data.snapshotDate} />
           </div>
           <aside>
