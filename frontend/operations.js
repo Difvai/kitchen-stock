@@ -1,4 +1,5 @@
 import { counted, quantity } from './format.js';
+import { dishIcons } from '../shared/dishIcons.js';
 
 export const operationLabels = {
   delivery: 'Поставка',
@@ -21,8 +22,10 @@ export function describeMovement(movement, products) {
 
 export function describeOperation(operation, products, dishes) {
   if (operation.type === 'cook') {
+    const dish = dishes.get(operation.dishId);
     return {
-      subject: dishes.get(operation.dishId)?.name ?? ('Блюдо № ' + operation.dishId),
+      subject: dish?.name ?? ('Блюдо № ' + operation.dishId),
+      illustrationKey: dishIcons.find(icon => icon.key === dish?.illustrationKey)?.key ?? null,
       amount: counted(operation.portions, 'порция', 'порции', 'порций')
     };
   }
