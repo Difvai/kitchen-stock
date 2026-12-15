@@ -68,7 +68,7 @@ function ProductRow({ product, batches, expand, planned }) {
         {measures.map(({ field, label }) => (
           <span className={'stock-amount ' + field} key={field}>
             <small>{label}</small>
-            <span className={field === 'expiredQuantity' && product[field] > 0 ? 'data-value status-expired' : 'data-value'}>
+            <span key={product[field]} className={field === 'expiredQuantity' && product[field] > 0 ? 'data-value stock-counter status-expired' : 'data-value stock-counter'}>
               {quantity(product[field], product.unit)}
             </span>
           </span>

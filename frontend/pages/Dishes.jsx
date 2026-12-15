@@ -254,7 +254,7 @@ function Recipe({ dish, stock, products, edit, model, retry, blocked, batches, t
                 {missing ? 'Не хватает продуктов: ' + missing : stock?.portions ? 'Доступно ' + stockLabel(stock) : stockLabel(stock)}
             </div>
             {!model.demo && Number.isInteger(stock?.portions) && (
-                <CookForm dishId={dish.id} available={stock.portions} save={model.save}
+                <CookForm ingredientNames={dish.ingredients.map(item => products.get(item.productId)?.name).filter(Boolean)} dishId={dish.id} available={stock.portions} save={model.save}
                     onRefresh={retry} afterCook={afterCook} portions={portions} setPortions={setPortions} blocked={blocked}
                     label={valid ? 'Приготовить ' + counted(count, 'порцию', 'порции', 'порций') : 'Приготовить'} />
             )}

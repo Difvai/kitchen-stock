@@ -15,11 +15,13 @@ import { createDish, listDishes, updateDish, getDishAvailability } from './servi
 import { createCookingRouter } from './routes/cooking.js';
 import { cookDish } from './services/cooking.js';
 import { createEmployeesRouter } from './routes/employees.js';
+import { createPlanningRouter } from './routes/planning.js';
 
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '127.0.0.1';
 
 const apiRoutes = express.Router();
+apiRoutes.use(createPlanningRouter(prisma));
 
 apiRoutes.use(createProductsRouter({
   createProduct: data => prisma.product.create({ data }),

@@ -2,12 +2,13 @@ import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useCurrentEmployee } from '../CurrentEmployee.jsx';
 import EmployeeAvatar from '../components/EmployeeAvatar.jsx';
 import { EmployeePrompt } from '../components/EmployeePicker.jsx';
+import ProductPhoto from '../components/ProductPhoto.jsx';
 import Icon from '../components/Icon.jsx';
 import DishError from './DishError.jsx';
 import { portionError } from '../dishValidation.js';
 import './warehouse-forms.css';
 
-export default function CookForm({ dishId, available, save, onRefresh, afterCook, portions, setPortions, blocked, label }) {
+export default function CookForm({ ingredientNames = [], dishId, available, save, onRefresh, afterCook, portions, setPortions, blocked, label }) {
   const { employee, activeEmployees, status, choose } = useCurrentEmployee();
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState(null);
@@ -130,7 +131,15 @@ export default function CookForm({ dishId, available, save, onRefresh, afterCook
         </>
       ))}
       {message && (message.error ? <DishError>{message.text}</DishError> : (
-        <p role="status" className="warehouse-success"><Icon name="check" /> {message.text}</p>
+        <div className="cook-confirmation">
+          {ingredientNames.length > 0 && <div className="cook-motion" aria-hidden="true">
+            {ingredientNames.slice(0, 4).map((name, index) => <span key={index} style={{ '--ingredient-order': index }}>
+              <ProductPhoto name={name} size={24}><Icon name="box" size={16}/></ProductPhoto>
+            </span>)}
+            <Icon name="check" size={24}/>
+          </div>}
+          <p role="status" className="warehouse-success">{message.text}</p>
+        </div>
       ))}
       {message?.next && (
         <a ref={nextDish} className="text-link prep-next" href={message.next.href}>
