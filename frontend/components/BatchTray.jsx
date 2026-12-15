@@ -1,5 +1,6 @@
 import React, { useId, useLayoutEffect, useRef } from 'react';
 import { calendarDate, counted } from '../format.js';
+import { motionAllowed, motionEvent } from '../motion.js';
 import { ticketFrame, traySequence } from './trayMotion.js';
 
 const pocketCapacity = 20;
@@ -17,7 +18,7 @@ function useTrayEntry(tray, legend, counts, scale, memory) {
     const previous = memory.current;
     const totals = [valid, expiring, expired];
     memory.current = totals;
-    if (motion.matches) return;
+    if (!motionAllowed()) return;
     if (previous) {
       const animations = [];
       const stacks = tray.current.querySelectorAll('.tray-stack');
@@ -44,6 +45,7 @@ function useTrayEntry(tray, legend, counts, scale, memory) {
       observer?.disconnect();
       cancelAnimationFrame(frame);
       motion.removeEventListener('change', finish);
+      window.removeEventListener(motionEvent, finish);
       cards.forEach(card => card.removeAttribute('transform'));
       counters.forEach(counter => { counter.textContent = ''; });
     }
@@ -74,6 +76,7 @@ function useTrayEntry(tray, legend, counts, scale, memory) {
     cards.forEach(card => card.setAttribute('transform', 'translate(0 -100)'));
     counters.forEach(counter => { counter.textContent = '0'; });
     motion.addEventListener('change', finish);
+    window.addEventListener(motionEvent, finish);
     if ('IntersectionObserver' in window) {
       observer = new IntersectionObserver(([entry]) => {
         if (entry.intersectionRatio >= 0.35) start();

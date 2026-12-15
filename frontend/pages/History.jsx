@@ -80,7 +80,7 @@ function MovementDetails({ operation, products, author, subject, expanded, clock
           {operation.movements.map((movement, index) => {
             const line = describeMovement(movement, products);
             return (
-              <li key={movement.batchId + '-' + index}>
+              <li key={movement.batchId + '-' + index} style={{ '--print-line': Math.min(index, 9) }}>
                 <Ingredient name={line.subject}>
                   <strong>{line.subject}</strong><small><BatchNumber id={movement.batchId} /></small>
                 </Ingredient>
@@ -90,7 +90,7 @@ function MovementDetails({ operation, products, author, subject, expanded, clock
           })}
         </ul>
         {operation.reason && <p className="history-reason">{operation.reason}</p>}
-        <div className="slip-sign">
+        <div className="slip-sign" style={{ '--print-line': Math.min(operation.movements.length, 10) }}>
           {author && <EmployeeAvatar name={author.name} avatarKey={author.avatarKey} />}
           <span>{author?.name ?? 'Сотрудник не указан'}</span>
           <i className="label-bars" aria-hidden="true" />

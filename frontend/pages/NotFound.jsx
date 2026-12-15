@@ -1,3 +1,4 @@
+import { motionAllowed } from '../motion.js';
 import React, { useEffect, useRef } from 'react';
 import Keeper from '../components/Keeper.jsx';
 import Icon from '../components/Icon.jsx';
@@ -58,7 +59,6 @@ function SearchScene() {
 
   useEffect(() => {
     const svg = scene.current;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame;
     let lastTime = 0;
     let x = 245;
@@ -76,14 +76,14 @@ function SearchScene() {
       const elapsed = Math.min(64, time - lastTime);
       lastTime = time;
       const approach = (from, to, speed) => {
-        if (reduced.matches || Math.abs(to - from) < 0.3) return to;
+        if (!motionAllowed() || Math.abs(to - from) < 0.3) return to;
         return to + (from - to) * Math.exp(-elapsed / speed);
       };
       x = approach(x, targetX, 65);
       y = approach(y, targetY, 65);
       mouseX = approach(mouseX, goal, 125);
       keeper.current.setAttribute('transform', `translate(${mouseX} 265) scale(${facing} 1)`);
-      keeper.current.classList.toggle('walking', Math.abs(goal - mouseX) > 3 && !reduced.matches);
+      keeper.current.classList.toggle('walking', Math.abs(goal - mouseX) > 3 && motionAllowed());
       handle.current.setAttribute('d', `M${mouseX + facing * 19} 227L${x} ${y}`);
       lens.current.setAttribute('transform', `translate(${x} ${y})`);
       enlarged.current.setAttribute('transform', `scale(1.65) translate(${-x} ${-y})`);

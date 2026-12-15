@@ -1,8 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { coversShift, demoCooks, routes, warehouseDate } from '../../shared/planning.js';
 import { useCurrentEmployee } from '../CurrentEmployee.jsx';
 import { readJson, sendJson } from '../http.js';
 import PageHeading from '../components/PageHeading.jsx';
+import { DeliveryMotion } from '../components/PhysicalMotion.jsx';
+import { flyBetween, motionAllowed } from '../motion.js';
 import DishIcon from '../components/DishIcon.jsx';
 import ProductPhoto from '../components/ProductPhoto.jsx';
 import './planning.css';
@@ -82,8 +84,13 @@ function RouteMap({ route, replay }) {
       {Object.values(routes).map(item => <path key={item.name} className={route === item ? 'map-route active' : 'map-route'} d={item.path}/>)}
       <circle cx="215" cy="96" r="7" className="map-pin" />
       <text x="226" y="118">Кухня</text>
-      {route && replay > 0 && <g key={replay} className="map-vehicle">
-        <circle r="6"/><animateMotion dur="2.4s" repeatCount="1" fill="freeze" path={route.path}/>
+      {route && replay > 0 && motionAllowed() && <g key={replay} className="map-vehicle">
+        <g transform="translate(-13 -10)" className="motion-truck">
+          <path d="M1 1h16v13H1zm16 4h6l4 4v5H17z" />
+          <circle cx="7" cy="15" r="3"/><circle cx="21" cy="15" r="3"/>
+        </g>
+        <animateMotion dur="2.1s" repeatCount="1" fill="freeze" path={route.path}
+          calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".23 .06 .24 1"/>
       </g>}
     </svg>
     <p>Демонстрационная схема. Не GPS и не данные перевозчика.</p>
@@ -164,6 +171,7 @@ export function ExpectedDeliveries({ model }) {
       }
       confirm(null);
       setArrivedId(id);
+      setReplay(0);
       query.retry();
       await model.retry();
     }, 'Принято. Партии и запись в истории сохранены.');
@@ -181,7 +189,10 @@ export function ExpectedDeliveries({ model }) {
       <div className="planning-banner"><span>Диспетчерская · МСК</span><h2>Ожидаемые поставки</h2>
         <p>Рейс не меняет остатки до подтверждения приёмки.</p></div>
       <ActionStatus action={action}/>
-      {arrivedId && <a className="text-link planning-receipt" href="#/overview">Открыть лоток партий →</a>}
+      {arrivedId && <div className="motion-completion" key={arrivedId}>
+        <DeliveryMotion label={'Рейс № ' + arrivedId}/>
+        <a className="text-link" href="#/overview">Открыть лоток партий →</a>
+      </div>}
       {!query.value ? <Status query={query}/> : <div className="planning-split">
         <div className="planning-list" aria-label="Рейсы">
           {!all.length && <p>Рейсов пока нет. Создайте первый ниже.</p>}
@@ -263,18 +274,31 @@ export function DemoStaff({ mode, demo }) {
   const [endHour, setEnd] = useState(16);
   const [pending, setPending] = useState(null);
   const [last, setLast] = useState(null);
+  const shiftLanding = useRef(null);
+  useLayoutEffect(() => {
+    if (!last || !shiftLanding.current) return;
+    const destination = shiftLanding.current;
+    if (motionAllowed() && last.from?.width) destination.closest('a').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    return flyBetween(last.from, destination, ghost => {
+      const photo = document.createElement('img');
+      photo.src = import.meta.env.BASE_URL + 'shift/' + last.cook.key + '.webp';
+      photo.alt = '';
+      ghost.append(photo);
+    });
+  }, [last]);
   const records = query.value ?? [];
   const candidates = date && date >= today ? demoCooks.filter(cook => coversShift(cook, startHour, endHour) &&
     !records.some(item => item.cookKey === cook.key && item.workDate === date
       && item.startHour < endHour && item.endHour > startHour)) : [];
   const selected = candidates.find(cook => cook.key === pending);
   const label = mode === 'invitations' ? 'Приглашения' : 'Найти повара на смену';
-  function invite() {
+  function invite(event) {
     if (!selected) return;
+    const from = event.currentTarget.closest('.planning-person')?.querySelector('.planning-portrait img')?.getBoundingClientRect();
     action.run(async () => {
       try {
         const record = await sendJson('demo-shift-invitations', 'POST', { cookKey: selected.key, workDate: date, startHour, endHour });
-        setLast(record.id);
+        setLast({ record, cook: selected, from });
       } catch (error) {
         if (error.status === 409) query.retry();
         throw error;
@@ -290,7 +314,11 @@ export function DemoStaff({ mode, demo }) {
       <div className="planning-banner"><span>Демо · Смены</span><h2>{label}</h2>
         <p>Вымышленные профили и ставки. Без реального найма, сообщений и платежей.</p></div>
       <ActionStatus action={action}/>
-      {last && mode === 'cooks' && <a className="text-link planning-receipt" href="#/employees?view=invitations">Открыть приглашения →</a>}
+      {last && mode === 'cooks' && <a className="motion-shift-slot" href="#/employees?view=invitations">
+        <img ref={shiftLanding} src={import.meta.env.BASE_URL + 'shift/' + last.cook.key + '.webp'} alt="" width="44" height="44"/>
+        <span><small>В расписании демосмен</small><strong>{last.cook.name}</strong>
+          <span>{last.record.workDate} · {hourLabel(last.record.startHour)}–{hourLabel(last.record.endHour)}</span></span>
+      </a>}
       {demo ? <p>Демоприглашения сохраняются только в режиме API.</p> : !query.value ? <Status query={query}/> : mode === 'invitations'
         ? <ul className="planning-invitations">{records.length === 0 && <li>Демоприглашений пока нет.</li>}
           {records.map(item => <li key={item.id}><strong>{demoCooks.find(cook => cook.key === item.cookKey)?.name}</strong>
