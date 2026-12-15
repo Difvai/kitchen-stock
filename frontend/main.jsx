@@ -22,7 +22,7 @@ function App() {
   const main = useRef(null);
   const productEntryClick = useRef(false);
   const staff = useEmployees(demoMode);
-  const warehouse = useWarehouse(staff.findEmployee, staff.retry);
+  const warehouse = useWarehouse(staff.findEmployee, staff.retry, demoMode || pageId !== 'dishes');
 
   // A single outage can take down both initial reads. Retry only the missing data.
   function reconnect(options) {

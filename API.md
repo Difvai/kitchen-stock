@@ -11,6 +11,7 @@
 | POST | /deliveries | {productId, quantity, receivedDate, expiryDate, employeeId} → Batch |
 | GET | /stock | Stock[] |
 | GET | /dishes | Dish[] |
+| GET | /dishes?include=availability | Dish[] с полем `availability` у каждого блюда. Значение — `{portions, limitingProductIds}` или `null` для пустого рецепта. Расчёт независимый по одному снимку остатков. |
 | POST | /dishes | {name, description, illustrationKey?, ingredients:[{productId, quantityPerPortion}]} → Dish |
 | PATCH | /dishes/:id | те же поля, при передаче ingredients — замена рецептуры → Dish |
 | GET | /dishes/:id/availability | {dishId, portions, limitingProductIds} |

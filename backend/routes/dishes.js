@@ -39,7 +39,7 @@ export function createDishesRouter({ listDishes, createDish, updateDish, getDish
   const router = express.Router();
 
   router.get('/dishes', async (req, res) => {
-    res.json(await listDishes());
+    res.json(await listDishes({ includeAvailability: req.query.include === 'availability' }));
   });
 
   router.post('/dishes', requireJsonObject, async (req, res) => {
