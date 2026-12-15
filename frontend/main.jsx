@@ -21,8 +21,9 @@ function App() {
   const [{ pageId, query, hash, animateProductEntry }, setRoute] = useState(currentRoute);
   const main = useRef(null);
   const productEntryClick = useRef(false);
+  const leaveGuard = useRef(null);
   const staff = useEmployees(demoMode);
-  const warehouse = useWarehouse(staff.findEmployee, staff.retry);
+  const warehouse = useWarehouse(staff.findEmployee, staff.retry, demoMode || pageId !== 'dishes');
 
   // A single outage can take down both initial reads. Retry only the missing data.
   function reconnect(options) {
@@ -37,12 +38,36 @@ function App() {
   const title = section?.title ?? section?.label ?? '404 · Страница не найдена';
 
   useEffect(() => {
+    let activeHash = window.location.hash;
+    let activeIndex = window.navigation?.currentEntry?.index;
+
     function onNavigate() {
-      const animateProductEntry = productEntryClick.current && window.location.hash === newProductHash;
-      productEntryClick.current = false;
-      setRoute({ ...currentRoute(), animateProductEntry });
-      window.scrollTo(0, 0);
-      main.current.focus({ preventScroll: true });
+      const next = currentRoute();
+      const nextIndex = window.navigation?.currentEntry?.index;
+      if (next.hash === activeHash) {
+        leaveGuard.current?.(null);
+        return;
+      }
+
+      function leave() {
+        activeHash = next.hash;
+        activeIndex = nextIndex;
+        const animateProductEntry = productEntryClick.current && next.hash === newProductHash;
+        productEntryClick.current = false;
+        setRoute({ ...next, animateProductEntry });
+        window.scrollTo(0, 0);
+        main.current.focus({ preventScroll: true });
+      }
+
+      // hashchange runs after the browser has moved. Undo that move on cancel.
+      function stay() {
+        const delta = activeIndex - nextIndex;
+        if (delta) window.history.go(delta);
+        else window.history.pushState(null, '', activeHash);
+      }
+
+      if (leaveGuard.current) leaveGuard.current({ leave, stay });
+      else leave();
     }
     window.addEventListener('hashchange', onNavigate);
     return () => window.removeEventListener('hashchange', onNavigate);
@@ -76,7 +101,7 @@ function App() {
       content = <Writeoffs model={model} title={title} />;
       break;
     case 'dishes':
-      content = <Dishes model={model} />;
+      content = <Dishes model={model} leaveGuard={leaveGuard} />;
       break;
     case 'history':
       content = <History model={model} />;

@@ -25,3 +25,17 @@ export function recipeErrors(name, ingredients) {
   }
   return errors;
 }
+
+export function hasRecipeChanges(dish, draft) {
+  if (draft.name !== (dish.name ?? '') ||
+      draft.description !== (dish.description ?? '') ||
+      draft.illustrationKey !== (dish.illustrationKey ?? null)) return true;
+
+  const original = dish.ingredients ?? [];
+  if (draft.ingredients.length !== original.length) return true;
+  // The API orders rows by product. Form controls return string IDs and quantities.
+  const amounts = new Map(original.map(row => [row.productId, row.quantityPerPortion]));
+  return draft.ingredients.some(row =>
+    amounts.get(Number(row.productId)) !== Number(row.quantityPerPortion)
+  );
+}

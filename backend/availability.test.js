@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { calculateDishAvailability } from './domain/availability.js';
+import { calculateDishAvailability, withDishAvailability } from './domain/availability.js';
 
 const today = '2026-12-11';
 const recipe = [
@@ -46,4 +46,17 @@ test('missing stock limits availability to zero', () => {
 
 test('empty recipes have no availability calculation', () => {
   assert.equal(calculateDishAvailability([], [], today), null);
+});
+
+test('Каталог и отдельные рецепты дают одинаковые порции без взаимного резервирования', () => {
+  const batches = [batch(1, 200), batch(1, 100), batch(1, 900, '2026-12-10'), batch(2, 240)];
+  const dishes = [recipe, [recipe[0]], [], [{ productId: 3, quantityPerPortion: 10 }]]
+    .map((ingredients, id) => ({ id, ingredients }));
+  const catalog = withDishAvailability(dishes, batches, today);
+  assert.deepEqual(catalog.map(d => d.availability?.portions ?? null), [3, 3, null, 0]);
+  for (const dish of dishes) {
+    assert.deepEqual(catalog[dish.id], {
+      ...dish, availability: calculateDishAvailability(dish.ingredients, batches, today)
+    });
+  }
 });

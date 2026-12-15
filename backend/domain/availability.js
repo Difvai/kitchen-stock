@@ -3,10 +3,19 @@
  * Both quantities use the product's fixed unit. Returns null for an empty recipe.
  */
 export function calculateDishAvailability(ingredients, batches, today) {
-  if (ingredients.length === 0) {
-    return null;
-  }
+  return portionsForRecipe(ingredients, sumByProduct(batches, today));
+}
 
+// Each recipe uses the same stock independently, without reserving any product.
+export function withDishAvailability(dishes, batches, today) {
+  const available = sumByProduct(batches, today);
+  return dishes.map(dish => ({
+    ...dish,
+    availability: portionsForRecipe(dish.ingredients, available)
+  }));
+}
+
+function sumByProduct(batches, today) {
   const availableByProduct = new Map();
   for (const { productId, expiryDate, quantityRemaining } of batches) {
     if (expiryDate < today) {
@@ -15,6 +24,12 @@ export function calculateDishAvailability(ingredients, batches, today) {
     const available = availableByProduct.get(productId) ?? 0;
     availableByProduct.set(productId, available + quantityRemaining);
   }
+
+  return availableByProduct;
+}
+
+function portionsForRecipe(ingredients, availableByProduct) {
+  if (ingredients.length === 0) return null;
 
   const portionsByIngredient = ingredients.map(({ productId, quantityPerPortion }) => ({
     productId,

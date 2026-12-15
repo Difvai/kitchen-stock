@@ -8,6 +8,7 @@
   mask: url('../assets/dish-icons.png') no-repeat;
   mask-size: 400% 400%;
 }
+.operation-icon > .dish-icon { color: var(--success); }
 .dish-list .dish-icon {
   width: clamp(42px, 5cqi, 64px);
   color: var(--success);

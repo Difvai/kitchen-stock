@@ -75,11 +75,11 @@ function MovementDetails({ movements, products }) {
 }
 
 function OperationRow({ operation, products, dishes, clock, author }) {
-  const { subject, amount, batchId } = describeOperation(operation, products, dishes);
+  const { subject, amount, batchId, illustrationKey } = describeOperation(operation, products, dishes);
   return (
     <li className="history-entry" data-type={operation.type}>
       <time className="history-time" dateTime={operation.createdAt}>{clock.format(new Date(operation.createdAt))}</time>
-      <OperationIcon type={operation.type} />
+      <OperationIcon type={operation.type} illustrationKey={illustrationKey} />
       <div className="history-subject">
         <strong>{subject}</strong>
         <div className="history-meta">

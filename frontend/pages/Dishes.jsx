@@ -3,14 +3,14 @@ import DishIcon from '../components/DishIcon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
 import Icon from '../components/Icon.jsx';
 import { counted, quantity } from '../format.js';
-import { readJson, readList } from '../http.js';
+import { readList } from '../http.js';
 import './workspace.css';
 import './dishes.css';
 import DishForm from './DishForm.jsx';
 import DishError from './DishError.jsx';
 import CookForm from './CookForm.jsx';
 
-export default function Dishes({ model }) {
+export default function Dishes({ model, leaveGuard }) {
     const [attempt, setAttempt] = useState(0);
     const [data, setData] = useState(null);
     const [error, setError] = useState(null);
@@ -31,26 +31,18 @@ export default function Dishes({ model }) {
         async function load() {
             try {
                 const [dishes, products] = await Promise.all([
-                    readList('dishes', signal),
+                    readList('dishes?include=availability', signal),
                     readList('products', signal)
                 ]);
 
-                const availability = await Promise.all(
-                    dishes.filter(dish => dish.ingredients.length > 0).map(async dish => {
-                        try {
-                            const result = await readJson(`dishes/${dish.id}/availability`, signal);
-                            return [dish.id, result];
-                        } catch (error) {
-                            return [dish.id, { error: error.message }];
-                        }
-                    })
-                );
+                if (dishes.some(dish => dish.ingredients.length && !dish.availability)) {
+                    throw new Error('Не удалось проверить наличие продуктов для блюд.');
+                }
 
                 if (!signal.aborted) {
                     setData({
                         dishes,
-                        productsById: new Map(products.map(product => [product.id, product])),
-                        availabilityByDish: new Map(availability)
+                        productsById: new Map(products.map(product => [product.id, product]))
                     });
                 }
             } catch (error) {
@@ -75,7 +67,6 @@ export default function Dishes({ model }) {
         item.name.toLowerCase().includes(query.trim().toLowerCase())
     ) ?? [];
     const dish = matches.find(item => item.id === selected) ?? matches[0];
-    const availability = data?.availabilityByDish.get(dish?.id);
 
     function edit(item) {
         returnToAdd.current = !item.id;
@@ -85,6 +76,11 @@ export default function Dishes({ model }) {
     useLayoutEffect(() => {
         if (editing) stage.current?.querySelector('.page-heading')?.scrollIntoView({ block: 'nearest' });
     }, [editing]);
+
+    function cancel() {
+        if (leaveGuard.current) leaveGuard.current({ leave: () => close() });
+        else close();
+    }
 
     function close(saved) {
         setEditing(null);
@@ -112,7 +108,7 @@ export default function Dishes({ model }) {
         <div className="workspace-page dishes" ref={stage}>
             <PageHeading title="Блюда" action={data && (
                 <button type="button" className="action-link dish-navigation" data-back={Boolean(editing)} disabled={saving}
-                    onClick={() => editing ? close() : edit({})}>
+                    onClick={() => editing ? cancel() : edit({})}>
                     {editing ? <><Icon name="arrow" size={19} /> К списку блюд</>
                         : <><Icon name="plus" size={19} /> Добавить блюдо</>}
                 </button>
@@ -129,7 +125,7 @@ export default function Dishes({ model }) {
                     <div className="dish-glass" aria-hidden="true" />
                     {editing ? (
                         <DishForm dish={editing} products={[...data.productsById.values()]}
-                            saving={saving} setSaving={setSaving} onSaved={close} onCancel={() => close()} />
+                            saving={saving} setSaving={setSaving} onSaved={close} onCancel={cancel} leaveGuard={leaveGuard} />
                     ) : (
                         <>
                             <aside className="dish-menu" aria-label="Список блюд">
@@ -142,13 +138,13 @@ export default function Dishes({ model }) {
                                 </label>
                                 <div className="dish-list" ref={list}>
                                     {matches.map(item => {
-                                        const stock = data.availabilityByDish.get(item.id);
+                                        const stock = item.availability;
                                         return (
                                             <button key={item.id} aria-current={item.id === dish.id}
                                                 onClick={() => setSelected(item.id)}>
                                                 <DishIcon iconKey={item.illustrationKey} />
                                                 <span className="dish-label">{item.name}
-                                                    <small data-error={Boolean(stock?.error)} data-warning={stock?.portions === 0}>{stockLabel(stock)}</small>
+                                                    <small data-warning={stock?.portions === 0}>{stockLabel(stock)}</small>
                                                 </span>
                                                 {item.id === dish.id && <Icon name="chevron" size={20} />}
                                             </button>
@@ -158,7 +154,7 @@ export default function Dishes({ model }) {
                             </aside>
                             {dish ? (
                                 <Recipe key={dish.id} dish={dish} products={data.productsById}
-                                    stock={availability} model={model} retry={retry} blocked={refreshing || Boolean(error)}
+                                    stock={dish.availability} model={model} retry={retry} blocked={refreshing || Boolean(error)}
                                     edit={() => edit(dish)} />
                             ) : (
                                 <div className="dish-detail">
@@ -176,7 +172,6 @@ export default function Dishes({ model }) {
 
 function stockLabel(stock) {
     if (!stock) return 'Нет ингредиентов';
-    if (stock.error) return 'Не удалось проверить наличие';
     return stock.portions ? portionsLabel(stock.portions) : 'Не хватает продуктов';
 }
 
@@ -219,9 +214,8 @@ function Recipe({ dish, stock, products, edit, model, retry, blocked }) {
                     })}</tbody>
                 </table>
             )}
-            <div className="dish-stock" data-error={Boolean(stock?.error)} data-warning={!stock?.portions}>
+            <div className="dish-stock" data-warning={!stock?.portions}>
                 {missing ? 'Не хватает продуктов: ' + missing : stock?.portions ? 'Доступно ' + stockLabel(stock) : stockLabel(stock)}
-                {stock?.error && <button className="dish-link" onClick={retry}>Повторить</button>}
             </div>
             {!model.demo && Number.isInteger(stock?.portions) && (
                 <CookForm dishId={dish.id} available={stock.portions} save={model.save}
