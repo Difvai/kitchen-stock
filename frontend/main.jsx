@@ -105,10 +105,10 @@ function App() {
       content = <Dishes key={hash} params={params} model={model} leaveGuard={leaveGuard} />;
       break;
     case 'history':
-      content = <History model={model} />;
+      content = <History model={model} params={params} key={hash} />;
       break;
     case 'employees':
-      content = <Employees model={employees} />;
+      content = <Employees model={employees} warehouse={model} />;
       break;
     default:
       content = section ? (

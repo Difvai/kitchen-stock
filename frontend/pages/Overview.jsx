@@ -57,7 +57,7 @@ function RecentOperations({ operations, products, dishes, timeZone }) {
         return (
           <li key={operation.id}>
             <OperationIcon type={operation.type} illustrationKey={illustrationKey} />
-            <div className="operation-subject"><strong>{operationLabels[operation.type]}</strong><small>{subject}</small></div>
+            <div className="operation-subject"><strong><a className="recent-link" href={'#/history?operation=' + operation.id}>{operationLabels[operation.type]}</a></strong><small>{subject}</small></div>
             <div className="operation-amount"><strong className="data-value">{amount}</strong><time dateTime={operation.createdAt}>{clock.format(new Date(operation.createdAt))}</time></div>
           </li>
         );

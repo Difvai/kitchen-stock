@@ -1,4 +1,5 @@
 import LoadFailure from '../components/LoadFailure.jsx';
+import { employeeActivity } from '../ledger.js';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import EmployeeAvatar, { availablePortraits } from '../components/EmployeeAvatar.jsx';
 import Icon from '../components/Icon.jsx';
@@ -100,20 +101,39 @@ function EmployeeEditor({ employee, saving, onSave, onClose }) {
   );
 }
 
-function EmployeeList({ employees, editingId, disabled, edit, toggle }) {
+function EmployeeActivity({ warehouse, employee }) {
+  if (!warehouse.data) return <p role="status">{warehouse.loadError ? 'Журнал недоступен.' : 'Загружаем журнал…'}</p>;
+  const stats = employeeActivity(warehouse.data.operations, employee.id);
+  const metrics = [['Поставки', stats.delivery], ['Списания', stats.writeoff],
+    ['Приготовления', stats.cook], ['Порции', stats.portions]];
+  return (
+    <div className="staff-stats">
+      <dl>{metrics.map(([label, amount]) => <div key={label}><dt>{label}</dt><dd>{amount}</dd></div>)}</dl>
+      {stats.last ? <a className="text-link" href={'#/history?employee=' + employee.id}>
+        История сотрудника <Icon name="arrow" /></a> : <p>Операций пока нет</p>}
+    </div>
+  );
+}
+
+function EmployeeList({ employees, editingId, disabled, edit, toggle, warehouse }) {
+  const [active, setActive] = useState(null);
   const sorted = [...employees].sort((a, b) => byName.compare(a.name, b.name) || a.id - b.id);
   return (
     <ul className="employee-list" role="list">
       {sorted.map(employee => (
         <li className="employee-row" key={employee.id} data-active={employee.isActive}
           data-editing={editingId === employee.id ? '' : undefined}>
-          <div className="employee-identity">
+          <button type="button" className="employee-identity profile-toggle"
+            aria-expanded={active === employee.id} aria-label={'Статистика · ' + employee.name}
+            onClick={() => setActive(active === employee.id ? null : employee.id)}>
+
             <EmployeeAvatar name={employee.name} avatarKey={employee.avatarKey} />
-            <div className="employee-name">
+            <span className="employee-name">
               <strong>{employee.name}</strong>
               <span className="employee-tag">{employee.isActive ? 'Активен' : 'Неактивен'}</span>
-            </div>
-          </div>
+            </span>
+            <Icon name="chevron" />
+          </button>
           <div className="employee-row-actions">
             <button type="button" className="employee-button" disabled={disabled}
               aria-label={'Редактировать ' + employee.name}
@@ -122,13 +142,14 @@ function EmployeeList({ employees, editingId, disabled, edit, toggle }) {
               aria-label={(employee.isActive ? 'Деактивировать ' : 'Активировать ') + employee.name}
               onClick={() => toggle(employee)}>{employee.isActive ? 'Деактивировать' : 'Активировать'}</button>
           </div>
+          {active === employee.id && <EmployeeActivity employee={employee} warehouse={warehouse} />}
         </li>
       ))}
     </ul>
   );
 }
 
-export default function Employees({ model: { demo, employees, status: loadStatus, loadError, retry, saving, save } }) {
+export default function Employees({ model: { demo, employees, status: loadStatus, loadError, retry, saving, save }, warehouse }) {
   const [editor, setEditor] = useState(null);
   const [status, setStatus] = useState(null);
   const trigger = useRef(null);
@@ -194,7 +215,7 @@ export default function Employees({ model: { demo, employees, status: loadStatus
               {status?.error && <p className="employee-notice warehouse-error" role="alert">{status.error}</p>}
               {employees.length === 0
                 ? <h2 className="employee-state">Сотрудников пока нет</h2>
-                : <EmployeeList employees={employees} editingId={editor?.employee?.id}
+                : <EmployeeList warehouse={warehouse} employees={employees} editingId={editor?.employee?.id}
                     disabled={saving || !!editor} edit={edit} toggle={toggle} />}
             </section>
           </div>
