@@ -3,6 +3,9 @@ import { readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createApp, parseId, requireJsonObject } from './app.js';
 import express from 'express';
+import { createDishesRouter } from './routes/dishes.js';
+import { demoDishes } from './prisma/demo-data.js';
+import { dishIcons } from '../shared/dishIcons.js';
 import { createProductsRouter } from './routes/products.js';
 import { createEmployeesRouter } from './routes/employees.js';
 import { employeePortraits } from '../shared/employeePortraits.js';
@@ -230,6 +233,44 @@ test('employees API accepts bundled portraits, rejects arbitrary paths and resto
     }
     for (const key of ['avatar-999', '../avatar-01', 'https://example.org/face.webp', 1]) {
       assert.equal((await save(key)).status, 400);
+    }
+  }, { apiRoutes: routes });
+});
+
+test('dish icon catalog covers the demo recipes and has one default icon', () => {
+  const keys = dishIcons.map(icon => icon.key);
+  assert.equal(new Set(keys).size, keys.length);
+  assert.equal(keys.at(-1), null);
+  for (const [key] of demoDishes) assert.ok(keys.includes(key), key);
+});
+
+test('dish API validates icons, preserves an omitted field and supports reset', async () => {
+  const routes = createDishesRouter({
+    createDish: values => values,
+    updateDish: (id, changes) => changes
+  });
+
+  await withApiServer(async base => {
+    const send = async (method, body, status) => {
+      const url = base + '/api/dishes' + (method === 'POST' ? '' : '/1');
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      assert.equal(response.status, status);
+      return response.json();
+    };
+    const dish = { name: 'Салат', description: '', ingredients: [] };
+    assert.equal((await send('POST', dish, 201)).illustrationKey, null);
+    assert.equal((await send('POST', { ...dish, illustrationKey: 'salad' }, 201)).illustrationKey, 'salad');
+    assert.deepEqual(await send('PATCH', { name: 'Обед' }, 200), { name: 'Обед' });
+    for (const illustrationKey of ['burger', null]) {
+      assert.deepEqual(await send('PATCH', { illustrationKey }, 200), { illustrationKey });
+    }
+    for (const illustrationKey of ['unknown', 1, ['salad']]) {
+      await send('POST', { ...dish, illustrationKey }, 400);
+      await send('PATCH', { illustrationKey }, 400);
     }
   }, { apiRoutes: routes });
 });

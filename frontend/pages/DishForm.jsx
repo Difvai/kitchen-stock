@@ -1,5 +1,6 @@
 import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { sendJson } from '../http.js';
+import { DishPreview } from '../components/DishIcon.jsx';
 import Icon from '../components/Icon.jsx';
 import { unitLabel } from '../format.js';
 import DishError from './DishError.jsx';
@@ -8,6 +9,7 @@ import './warehouse-forms.css';
 
 export default function DishForm({ dish, products, saving, setSaving, onSaved, onCancel }) {
   const [name, setName] = useState(dish.name ?? '');
+  const [illustrationKey, setIllustrationKey] = useState(dish.illustrationKey ?? null);
   const [description, setDescription] = useState(dish.description ?? '');
   const [ingredients, setIngredients] = useState(() =>
     (dish.ingredients ?? []).map((item, index) => ({ ...item, key: index }))
@@ -63,6 +65,7 @@ export default function DishForm({ dish, products, saving, setSaving, onSaved, o
     try {
       const values = {
         name,
+        illustrationKey,
         description,
         ingredients: ingredients.map(({ productId, quantityPerPortion }) => ({
           productId: Number(productId),
@@ -83,12 +86,7 @@ export default function DishForm({ dish, products, saving, setSaving, onSaved, o
 
   return (
     <>
-      <aside className="dish-preview">
-        <svg viewBox="0 0 160 110" width="154" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          <path d="M10 80h140l-8 7H18zM20 75a60 54 0 0 1 120 0zM30 65q8-30 39-36M72 20v-6a8 7 0 0 1 16 0v6M31 94h98M51 100h58" />
-        </svg>
-        <h2>{name.trim() || 'Новое блюдо'}</h2>
-      </aside>
+      <DishPreview name={name} iconKey={illustrationKey} onChange={setIllustrationKey} disabled={saving} />
       <section className="dish-detail delivery-pane">
         <h2 id="recipe-title" ref={title} tabIndex={-1}>
           {dish.id ? 'Редактировать блюдо' : 'Новое блюдо'}

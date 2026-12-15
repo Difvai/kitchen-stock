@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | `Product` | `id`, `name`, `unit`; один продукт связан с несколькими партиями и строками рецептов | Единица `g`, `ml` или `pcs`; после операций смена единицы запрещена |
 | `Batch` | `id`, `productId`, `receivedDate`, `expiryDate`, `quantityRemaining` | Остаток ≥ 0; дата годности ≥ даты поступления; пустые партии остаются в БД |
-| `Dish` | `id`, `name`, `description`; одно блюдо связано со строками рецепта и операциями приготовления | Изменение рецепта сохраняет проведённые операции и движения |
+| `Dish` | `id`, `name`, `description`, `illustrationKey?`. С блюдом связаны строки рецепта и операции приготовления | При `null` отображается общая иконка. Изменение рецепта сохраняет проведённые операции и движения |
 | `RecipeIngredient` | `dishId`, `productId`, `quantityPerPortion` | Пара `(dishId, productId)` уникальна; количество > 0 в единице продукта |
 | `Operation` | `id`, `type`, `createdAt`, `dishId?`, `portions?`, `reason?`, `employeeId?` | Типы `delivery`, `writeoff`, `cook`; блюдо и число порций относятся к приготовлению, причина обязательна для ручного списания |
 | `StockMovement` | `id`, `operationId`, `batchId`, `quantityChange` | Поставка положительна, расход отрицателен; `productId` берётся из партии при формировании API-ответа |

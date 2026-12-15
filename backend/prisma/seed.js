@@ -71,7 +71,7 @@ async function seed(tx) {
       quantityPerPortion,
     }));
     const dish = await tx.dish.create({
-      data: { name, description, ingredients: { create: ingredients } },
+      data: { name, description, illustrationKey: key, ingredients: { create: ingredients } },
       include: { ingredients: true },
     });
     dishes.set(key, dish);

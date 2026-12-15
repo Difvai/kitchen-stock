@@ -1,0 +1,108 @@
+.dish-icon {
+  display: block;
+  flex: none;
+  pointer-events: none;
+  width: 100%;
+  aspect-ratio: 1;
+  background-color: currentColor;
+  mask: url('../assets/dish-icons.png') no-repeat;
+  mask-size: 400% 400%;
+}
+.dish-list .dish-icon {
+  width: clamp(42px, 5cqi, 64px);
+  color: var(--success);
+}
+.dish-list .dish-label { flex: 1; min-width: 0; }
+
+.dish-preview > .dish-icon {
+  width: min(68%, 172px);
+  color: var(--success);
+}
+.dish-icon-picker { width: min(100%, 256px); }
+.dish-icon-picker summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  width: fit-content;
+  margin: auto;
+  padding: 6px 14px;
+  background: transparent;
+  border: 1px solid var(--control);
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 550;
+}
+.dish-icon-picker summary::-webkit-details-marker { display: none; }
+.dish-icon-picker[open] summary svg { transform: rotate(180deg); }
+.dish-icon-picker fieldset {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+.dish-icon-picker label {
+  display: grid;
+  place-items: center;
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  border: 1px solid var(--dish-edge);
+  color: var(--ink);
+  background: var(--dish-field);
+  cursor: pointer;
+}
+.dish-icon-picker label .dish-icon { width: 78%; }
+.dish-icon-picker input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: inherit;
+  margin: 0;
+}
+.dish-icon-picker label:has(:checked) {
+  border-color: var(--success);
+  background: var(--dish-selection);
+  color: var(--success);
+  box-shadow: inset 0 0 0 1px var(--success);
+}
+.dish-icon-picker label:has(:focus-visible), .dish-icon-picker summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .dish-icon-picker summary:hover, .dish-icon-picker label:hover { background: var(--hover); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dish-icon-picker summary svg { transition: transform 160ms ease-out; }
+  .dish-icon-picker label { transition: background-color 140ms, border-color 140ms; }
+}
+@media (max-width: 830px) {
+  .dish-stage .dish-preview {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--tint);
+  }
+  .dish-preview h2 { display: none; }
+  .dish-preview > .dish-icon { width: 56px; align-self: start; }
+  .dish-icon-picker { width: 100%; }
+  .dish-icon-picker summary { margin: 6px 0; font-size: 14px; }
+  .dish-icon-picker fieldset {
+    width: min(304px, 100% + 68px);
+    margin-left: -68px;
+  }
+}
+@media (forced-colors: active) {
+  .dish-icon { forced-color-adjust: none; background-color: CanvasText; }
+  .dish-icon-picker label:has(:checked) { border: 3px solid Highlight; }
+}

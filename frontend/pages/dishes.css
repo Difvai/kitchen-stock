@@ -188,8 +188,7 @@
 .recipe-step input { text-align: center; appearance: textfield; width: 66px; }
 .recipe-step input::-webkit-inner-spin-button { appearance: none; }
 .recipe-step button { font-size: 22px; justify-content: center; width: 44px; }
-.dish-preview { position: relative; z-index: 1; display: grid; align-content: center; justify-items: center; gap: 20px; text-align: center; padding-right: 5cqi; }
-.dish-preview > svg { color: var(--success); }
+.dish-preview { position: relative; z-index: 1; display: grid; align-content: start; justify-items: center; gap: 14px; text-align: center; padding-top: clamp(32px, 4cqi, 52px); padding-right: 5cqi; }
 .dish-detail .warehouse-form { margin-top: 22px; max-width: none; }
 .dish-detail .warehouse-field { font-weight: 650; }
 .dish-detail :is(input,textarea,select) { font-weight: 400; }
@@ -223,7 +222,6 @@
   .dish-search { margin-bottom: 10px; }
   .dish-list { contain: none; flex: none; height: auto; max-height: 155px; }
   .dish-list button { padding: 8px 10px; }
-  .dish-preview { display: none; }
 }
 @container recipes (width < 33rem) {
   .dish-team > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }

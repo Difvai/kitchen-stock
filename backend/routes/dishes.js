@@ -1,6 +1,14 @@
 import express from 'express';
 import { ApiError, requireJsonObject, parseId } from '../app.js';
 import { requirePositiveInt } from './validation.js';
+import { dishIcons } from '../../shared/dishIcons.js';
+
+function parseIllustration(key = null) {
+  if (!dishIcons.some(icon => icon.key === key)) {
+    throw new ApiError(400, 'INVALID_INPUT', 'Выберите иконку из списка');
+  }
+  return key;
+}
 
 function parseIngredients(ingredients) {
   if (!Array.isArray(ingredients)) {
@@ -48,12 +56,13 @@ export function createDishesRouter({ listDishes, createDish, updateDish, getDish
     const dish = await createDish({
       name: name.trim(),
       description: description.trim(),
+      illustrationKey: parseIllustration(req.body.illustrationKey),
       ingredients: parseIngredients(ingredients)
     });
 
     res.status(201).json(dish);
   });
-    router.patch('/dishes/:id', requireJsonObject, async (req, res) => {
+  router.patch('/dishes/:id', requireJsonObject, async (req, res) => {
     const id = parseId(req.params.id);
     requirePositiveInt(id, 'id');
     const changes = {};
@@ -74,13 +83,17 @@ export function createDishesRouter({ listDishes, createDish, updateDish, getDish
       changes.description = description.trim();
     }
 
+    if (Object.hasOwn(req.body, 'illustrationKey')) {
+      changes.illustrationKey = parseIllustration(req.body.illustrationKey);
+    }
+
     if (Object.hasOwn(req.body, 'ingredients')) {
       changes.ingredients = parseIngredients(req.body.ingredients);
     }
 
     res.json(await updateDish(id, changes));
   });
-    router.get('/dishes/:id/availability', async (req, res) => {
+  router.get('/dishes/:id/availability', async (req, res) => {
     const id = parseId(req.params.id);
     requirePositiveInt(id, 'id');
     res.json(await getDishAvailability(id));
