@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { describeOperation } from './operations.js';
-import { warehouseApi } from './warehouseApi.js';
+import { warehouseApi, withSavedDish } from './warehouseApi.js';
 
 const cook = { id: 2, type: 'cook', dishId: 7, portions: 2, createdAt: '2026-12-14T08:00:00Z' };
 
@@ -41,4 +41,15 @@ test('При сбое рецептов сохраняем операции, по
 test('Ошибка основного журнала не выглядит как пустая история', async t => {
   serve(t, { '/api/operations': new Response(null, { status: 503 }) });
   await assert.rejects(warehouseApi.read(), { status: 503 });
+});
+
+test('После сохранения блюда журнал и обзор сразу используют новое имя без изменения операций', () => {
+  const before = { dishes: [{ id: 7, name: 'Салат' }], operations: [cook] };
+  const renamed = withSavedDish(before, { id: 7, name: 'Летний салат' });
+  const next = withSavedDish(renamed, { id: 9, name: 'Суп' });
+  assert.equal(before.dishes[0].name, 'Салат');
+  assert.equal(next.operations, before.operations);
+  assert.deepEqual(next.dishes.map(dish => dish.id), [7, 9]);
+  const dishes = new Map(next.dishes.map(row => [row.id, row]));
+  assert.equal(describeOperation(cook, new Map(), dishes).subject, 'Летний салат');
 });

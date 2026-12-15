@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createDemoWarehouse } from './mocks/demoWarehouse.js';
 import { loadDemoSnapshot } from './mocks/loadOverview.js';
 import { newestFirst } from './operations.js';
-import { warehouseApi } from './warehouseApi.js';
+import { warehouseApi, withSavedDish } from './warehouseApi.js';
 
 export const demoMode = import.meta.env.VITE_WAREHOUSE_SOURCE === 'demo';
 
@@ -46,6 +46,15 @@ export default function useWarehouse(findEmployee, reloadEmployees) {
     };
   }, [reload]);
 
+  function onDishSaved(saved) {
+    if (demoMode) return;
+    setSnapshot(previous => previous.data
+      ? { ...previous, data: withSavedDish(previous.data, saved) }
+      : previous);
+    // A read started before the PATCH may still contain the old name.
+    if (loading || data?.dishNamesUnavailable) reload();
+  }
+
   async function save(action, payload) {
     const warehouse = demoMode ? demoWarehouse.current : warehouseApi;
     let result;
@@ -69,7 +78,7 @@ export default function useWarehouse(findEmployee, reloadEmployees) {
   }
 
   return {
-    data, demo: demoMode, retry: reload, save,
+    data, demo: demoMode, retry: reload, save, onDishSaved,
     loadError: !data ? loadError : null,
     retrying: loading && Boolean(loadError),
     refreshFailed: Boolean(data && loadError),

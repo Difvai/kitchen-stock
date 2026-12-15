@@ -5,6 +5,15 @@ import { newestFirst } from './operations.js';
 const timeZone = 'Europe/Moscow';
 const calendarDay = calendarDayFormatter(timeZone);
 
+// History and the overview resolve dish names from the same directory.
+export function withSavedDish(snapshot, saved) {
+  const dishes = snapshot.dishes;
+  const next = dishes.some(dish => dish.id === saved.id)
+    ? dishes.map(dish => dish.id === saved.id ? saved : dish)
+    : [...dishes, saved];
+  return { ...snapshot, dishes: next };
+}
+
 export const warehouseApi = {
   async read(signal) {
     const [products, batches, stock, entries] = await Promise.all([

@@ -89,6 +89,7 @@ export default function Dishes({ model }) {
     function close(saved) {
         setEditing(null);
         if (saved) {
+            model.onDishSaved(saved);
             setQuery('');
             setSelected(saved.id);
             retry();
