@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import DishIcon from '../components/DishIcon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
 import Icon from '../components/Icon.jsx';
 import { counted, quantity } from '../format.js';
@@ -144,7 +145,8 @@ export default function Dishes({ model }) {
                                         return (
                                             <button key={item.id} aria-current={item.id === dish.id}
                                                 onClick={() => setSelected(item.id)}>
-                                                <span>{item.name}
+                                                <DishIcon iconKey={item.illustrationKey} />
+                                                <span className="dish-label">{item.name}
                                                     <small data-error={Boolean(stock?.error)} data-warning={stock?.portions === 0}>{stockLabel(stock)}</small>
                                                 </span>
                                                 {item.id === dish.id && <Icon name="chevron" size={20} />}
