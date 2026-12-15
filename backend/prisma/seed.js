@@ -1,4 +1,5 @@
 import { prisma } from '../db/client.js';
+import { employeePortraits } from '../../shared/employeePortraits.js';
 
 const today = new Date();
 
@@ -18,9 +19,9 @@ async function seed(tx) {
     return false;
   }
 
-  const anna = await tx.employee.create({ data: { name: 'Анна Волкова' } });
-  const boris = await tx.employee.create({ data: { name: 'Борис Орлов' } });
-  await tx.employee.create({ data: { name: 'Вера Летова', isActive: false } });
+  const [georgy, grigory, sergey, ilya, arseniy] = await Promise.all(
+    employeePortraits.map(data => tx.employee.create({ data }))
+  );
 
   const tomatoes = await tx.product.create({ data: { name: 'Томаты', unit: 'g' } });
   const cucumbers = await tx.product.create({ data: { name: 'Огурцы', unit: 'g' } });
@@ -58,16 +59,16 @@ async function seed(tx) {
   }
 
   const expiredTomatoes = await receive(tomatoes.id, 1000, 7, -2, null);
-  const firstTomatoes = await receive(tomatoes.id, 2000, 1, 2, anna.id);
-  await receive(tomatoes.id, 5000, 1, 7, anna.id);
-  const freshCucumbers = await receive(cucumbers.id, 4000, 1, 7, anna.id);
+  const firstTomatoes = await receive(tomatoes.id, 2000, 1, 2, arseniy.id);
+  await receive(tomatoes.id, 5000, 1, 7, grigory.id);
+  const freshCucumbers = await receive(cucumbers.id, 4000, 1, 7, ilya.id);
 
   await tx.operation.create({
     data: {
       type: 'cook',
       dishId: salad.id,
       portions: 2,
-      employeeId: boris.id,
+      employeeId: sergey.id,
       movements: {
         create: [
           { batchId: firstTomatoes.id, quantityChange: -200 },
@@ -88,7 +89,7 @@ async function seed(tx) {
   await tx.operation.create({
     data: {
       type: 'writeoff',
-      employeeId: anna.id,
+      employeeId: georgy.id,
       reason: 'Истёк срок годности',
       movements: { create: { batchId: expiredTomatoes.id, quantityChange: -200 } },
     },

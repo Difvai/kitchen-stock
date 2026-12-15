@@ -81,27 +81,55 @@
 }
 .employee-editor h2 { font-size: clamp(21px, 2vw, 28px); }
 .employee-form { display: grid; gap: 16px; margin-block-start: 15px; }
-.employee-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
-.employee-preview small { display: block; color: var(--employee-muted); }
 .employee-choices { min-width: 0; margin: 0; padding: 0; border: 0; }
 .employee-choices legend { padding: 0; margin-block-end: 6px; font-weight: 600; }
-.employee-choice-list { display: flex; flex-wrap: wrap; gap: 8px; }
-.employee-choice-list label { position: relative; }
+.employee-choice-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-inline-size: 390px;
+}
+.employee-choice-list label { position: relative; display: grid; }
+.employee-choice-list label:last-child { grid-column: 1 / -1; }
 .employee-choice-list input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .employee-choice {
-  --employee-avatar-size: 38px;
+  --employee-avatar-size: 48px;
   --employee-avatar-type: 12px;
-  display: grid;
-  justify-items: center;
-  row-gap: 4px;
-  min-inline-size: 76px;
-  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 8px 2px;
   border: 1px solid var(--employee-line);
-  border-radius: 7px;
+  border-radius: 10px;
   color: var(--employee-muted);
   cursor: pointer;
 }
+.employee-choice small { font-size: 12px; overflow-wrap: anywhere; }
+.employee-choice-photo { position: relative; display: flex; }
+.employee-choice-check {
+  position: absolute;
+  right: -3px;
+  bottom: -1px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: #20271e;
+  background: #d3efbb;
+  border: 1px solid #283029;
+  border-radius: 50%;
+}
+.employee-choice-list label:last-child .employee-choice {
+  --employee-avatar-size: 32px;
+  flex-direction: row;
+  gap: 12px;
+}
+.employee-choice-list input:enabled + .employee-choice:hover { background: rgb(218 233 215 / .06); }
 .employee-choice-list input:checked + .employee-choice {
+  background: rgb(184 197 179 / .09);
   border-color: #b8c5b3;
   box-shadow: inset 0 0 0 1px #b8c5b3;
   color: var(--ink);

@@ -1,9 +1,11 @@
 import { test } from 'node:test';
+import { readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createApp, parseId, requireJsonObject } from './app.js';
 import express from 'express';
 import { createProductsRouter } from './routes/products.js';
 import { createEmployeesRouter } from './routes/employees.js';
+import { employeePortraits } from '../shared/employeePortraits.js';
 
 async function withApiServer(run, options) {
   const server = createApp(options).listen(0, '127.0.0.1');
@@ -198,5 +200,36 @@ test('employees API creates, deactivates and lists an employee', async () => {
 
     const missing = await send('/api/employees/999', 'PATCH', { isActive: false });
     assert.equal(missing.status, 404);
+  }, { apiRoutes: routes });
+});
+
+test('employees API accepts bundled portraits, rejects arbitrary paths and restores initials', async () => {
+  const files = readdirSync(new URL('../frontend/assets/avatars/', import.meta.url));
+  const keys = files.filter(file => /^avatar-[a-z0-9-]+\.webp$/.test(file))
+    .map(file => file.slice(0, -5)).sort();
+  assert.ok(keys.length > 0);
+  assert.deepEqual(keys, employeePortraits.map(person => person.avatarKey).sort());
+
+  const routes = createEmployeesRouter({
+    createEmployee: async data => ({ id: 1, ...data, isActive: true }),
+    updateEmployee: async (id, changes) => ({ id, ...changes })
+  });
+  await withApiServer(async base => {
+    const save = (avatarKey, create = false) => fetch(base + (create ? '/api/employees' : '/api/employees/1'), {
+      method: create ? 'POST' : 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Повар', avatarKey })
+    });
+    const created = await save(keys[0], true);
+    assert.equal(created.status, 201);
+    assert.equal((await created.json()).avatarKey, keys[0]);
+    for (const key of [...keys, null]) {
+      const response = await save(key);
+      assert.equal(response.status, 200);
+      assert.equal((await response.json()).avatarKey, key);
+    }
+    for (const key of ['avatar-999', '../avatar-01', 'https://example.org/face.webp', 1]) {
+      assert.equal((await save(key)).status, 400);
+    }
   }, { apiRoutes: routes });
 });
