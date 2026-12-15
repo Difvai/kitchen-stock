@@ -39,3 +39,24 @@ jobs:
         run: npm run build
         env:
           VITE_WAREHOUSE_SOURCE: api
+  deploy:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Install Railway CLI
+        run: npm install --global @railway/cli@5.77.0
+
+      - name: Deploy to Railway
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: railway up --ci --environment production --service tranquil-miracle
