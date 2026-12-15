@@ -1,13 +1,8 @@
 import { prisma } from '../db/client.js';
+import { planFefo } from '../domain/fefo.js';
+import { getWarehouseToday } from '../services/batch-status.js';
 import { employeePortraits } from '../../shared/employeePortraits.js';
-
-const today = new Date();
-
-function dateOnly(daysFromToday) {
-  const date = new Date(today);
-  date.setUTCDate(date.getUTCDate() + daysFromToday);
-  return date.toISOString().slice(0, 10);
-}
+import { demoDishes, demoProducts, extraBatches, recentOperations } from './demo-data.js';
 
 async function seed(tx) {
   if (
@@ -19,85 +14,102 @@ async function seed(tx) {
     return false;
   }
 
-  const [georgy, grigory, sergey, ilya, arseniy] = await Promise.all(
-    employeePortraits.map(data => tx.employee.create({ data }))
+  const today = getWarehouseToday();
+  const dayStart = Date.parse(today + 'T00:00:00+03:00');
+  const elapsedToday = Date.now() - dayStart;
+
+  function dateOnly(offset) {
+    const date = new Date(today);
+    date.setUTCDate(date.getUTCDate() + offset);
+    return date.toISOString().slice(0, 10);
+  }
+
+  const employees = await tx.employee.createManyAndReturn({ data: employeePortraits });
+  const employeeIds = employeePortraits.map(({ avatarKey }) =>
+    employees.find(employee => employee.avatarKey === avatarKey).id
   );
+  const productIds = new Map();
+  const batchIds = new Map();
+  const dishes = new Map();
 
-  const tomatoes = await tx.product.create({ data: { name: 'Томаты', unit: 'g' } });
-  const cucumbers = await tx.product.create({ data: { name: 'Огурцы', unit: 'g' } });
-  const salad = await tx.dish.create({
-    data: {
-      name: 'Салат',
-      description: 'Салат из томатов и огурцов',
-      ingredients: {
-        create: [
-          { productId: tomatoes.id, quantityPerPortion: 100 },
-          { productId: cucumbers.id, quantityPerPortion: 80 },
-        ],
-      },
-    },
-  });
-
-  async function receive(productId, quantity, daysBefore, daysUntilExpiry, employeeId) {
+  async function receive(batchKey, productKey, daysAgo, quantity, expiresIn, employeeId) {
+    const receivedDate = dateOnly(-daysAgo);
     const batch = await tx.batch.create({
       data: {
-        productId,
+        productId: productIds.get(productKey),
+        receivedDate,
+        expiryDate: dateOnly(expiresIn),
         quantityRemaining: quantity,
-        receivedDate: dateOnly(-daysBefore),
-        expiryDate: dateOnly(daysUntilExpiry),
       },
     });
+    batchIds.set(batchKey, batch.id);
+
     await tx.operation.create({
       data: {
         type: 'delivery',
         employeeId,
-        createdAt: new Date(batch.receivedDate),
+        createdAt: new Date(receivedDate + 'T09:00:00+03:00'),
         movements: { create: { batchId: batch.id, quantityChange: quantity } },
       },
     });
-    return batch;
   }
 
-  const expiredTomatoes = await receive(tomatoes.id, 1000, 7, -2, null);
-  const firstTomatoes = await receive(tomatoes.id, 2000, 1, 2, arseniy.id);
-  await receive(tomatoes.id, 5000, 1, 7, grigory.id);
-  const freshCucumbers = await receive(cucumbers.id, 4000, 1, 7, ilya.id);
+  for (const [index, [key, [name, unit, quantity, expiresIn]]] of Object.entries(demoProducts).entries()) {
+    const product = await tx.product.create({ data: { name, unit } });
+    productIds.set(key, product.id);
+    await receive(key, key, 3 + index % 5, quantity, expiresIn, employeeIds[index % employeeIds.length]);
+  }
 
-  await tx.operation.create({
-    data: {
-      type: 'cook',
-      dishId: salad.id,
-      portions: 2,
-      employeeId: sergey.id,
-      movements: {
-        create: [
-          { batchId: firstTomatoes.id, quantityChange: -200 },
-          { batchId: freshCucumbers.id, quantityChange: -160 },
-        ],
-      },
-    },
-  });
-  await tx.batch.update({
-    where: { id: firstTomatoes.id },
-    data: { quantityRemaining: { decrement: 200 } },
-  });
-  await tx.batch.update({
-    where: { id: freshCucumbers.id },
-    data: { quantityRemaining: { decrement: 160 } },
-  });
+  for (const [index, [key, productKey, daysAgo, quantity, expiresIn]] of extraBatches.entries()) {
+    const employeeId = index === 0 ? null : employeeIds[index % employeeIds.length];
+    await receive(key, productKey, daysAgo, quantity, expiresIn, employeeId);
+  }
 
-  await tx.operation.create({
-    data: {
-      type: 'writeoff',
-      employeeId: georgy.id,
-      reason: 'Истёк срок годности',
-      movements: { create: { batchId: expiredTomatoes.id, quantityChange: -200 } },
-    },
-  });
-  await tx.batch.update({
-    where: { id: expiredTomatoes.id },
-    data: { quantityRemaining: { decrement: 200 } },
-  });
+  for (const [key, name, description, recipe] of demoDishes) {
+    const ingredients = Object.entries(recipe).map(([productKey, quantityPerPortion]) => ({
+      productId: productIds.get(productKey),
+      quantityPerPortion,
+    }));
+    const dish = await tx.dish.create({
+      data: { name, description, ingredients: { create: ingredients } },
+      include: { ingredients: true },
+    });
+    dishes.set(key, dish);
+  }
+
+  // Replay actual stock changes so each batch's balance agrees with its history.
+  for (const [index, operation] of recentOperations.entries()) {
+    const data = {
+      type: operation.type,
+      createdAt: new Date(dayStart + elapsedToday * (index + 1) / (recentOperations.length + 1)),
+      employeeId: employeeIds[operation.employee],
+    };
+    let movements;
+
+    if (operation.type === 'cook') {
+      const dish = dishes.get(operation.dish);
+      const batches = await tx.batch.findMany({
+        where: { productId: { in: dish.ingredients.map(ingredient => ingredient.productId) } },
+      });
+      movements = planFefo(dish.ingredients, batches, operation.portions, today);
+      if (movements === null) {
+        throw new Error(`Недостаточно демоданных для блюда «${dish.name}»`);
+      }
+      data.dishId = dish.id;
+      data.portions = operation.portions;
+    } else {
+      movements = [{ batchId: batchIds.get(operation.batch), quantityChange: -operation.quantity }];
+      data.reason = operation.reason;
+    }
+
+    for (const { batchId, quantityChange } of movements) {
+      await tx.batch.update({
+        where: { id: batchId },
+        data: { quantityRemaining: { increment: quantityChange } },
+      });
+    }
+    await tx.operation.create({ data: { ...data, movements: { create: movements } } });
+  }
 
   return true;
 }
