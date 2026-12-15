@@ -2,14 +2,13 @@ import React, { useRef, useState } from 'react';
 import { useCurrentEmployee } from '../CurrentEmployee.jsx';
 import './warehouse-forms.css';
 
-export default function CookForm({ dishId, available, save, onRefresh }) {
+export default function CookForm({ dishId, available, save, onRefresh, portions, setPortions, blocked, label }) {
   const { employeeId, status } = useCurrentEmployee();
-  const [portions, setPortions] = useState('1');
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState(null);
   const inFlight = useRef(false);
 
-  const canCook = Boolean(employeeId) && available > 0;
+  const canCook = Boolean(employeeId) && available > 0 && !blocked;
   const employeeHint = status === 'failed'
     ? 'Не удалось загрузить сотрудников.'
     : 'Выберите сотрудника в шапке.';
@@ -29,7 +28,7 @@ export default function CookForm({ dishId, available, save, onRefresh }) {
         employeeId
       });
       setPortions('1');
-      setMessage({ text: `Приготовлено порций: ${operation.portions}` });
+      setMessage({ text: `✓ Приготовлено порций: ${operation.portions}` });
       onRefresh();
     } catch (error) {
       setMessage({ text: error.message, error: true });
@@ -41,16 +40,21 @@ export default function CookForm({ dishId, available, save, onRefresh }) {
   }
 
   return (
-    <form className="warehouse-form" onSubmit={submit}>
+    <form className="recipe-cook" onSubmit={submit}>
       {!employeeId && <p className="warehouse-hint">{employeeHint}</p>}
-      <label className="warehouse-field">
-        Количество порций
-        <input type="number" min="1" max={available} step="1" required
-          value={portions} disabled={!canCook || saving}
+      <div className="recipe-step">
+        <button type="button" aria-label="Уменьшить количество порций"
+          disabled={!available || saving || Number(portions) <= 1}
+          onClick={() => setPortions(String(Math.max(1, Number(portions) - 1)))}>−</button>
+        <input aria-label="Количество порций" type="number" min="1" max={available} step="1" required
+          value={portions} disabled={!available || saving}
           onChange={event => setPortions(event.target.value)} />
-      </label>
+        <button type="button" aria-label="Увеличить количество порций"
+          disabled={!available || saving || Number(portions) >= available}
+          onClick={() => setPortions(String(Math.min(available, Number(portions) + 1)))}>+</button>
+      </div>
       <button type="submit" className="action-link" disabled={!canCook || saving}>
-        {saving ? 'Готовим…' : 'Приготовить'}
+        {saving ? 'Готовим…' : label}
       </button>
       {message && (
         <p role={message.error ? 'alert' : 'status'}
