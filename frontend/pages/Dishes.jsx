@@ -23,7 +23,6 @@ export default function Dishes({ model, leaveGuard, params }) {
     const [query, setQuery] = useState('');
     const requested = Number(params.get('dish'));
     const [selected, setSelected] = useState(requested);
-    const [followUp, setFollowUp] = useState(null);
     const [refreshing, setRefreshing] = useState(false);
     const returnToAdd = useRef(false);
     const stage = useRef(null);
@@ -81,9 +80,13 @@ export default function Dishes({ model, leaveGuard, params }) {
     function afterCook(id, count) {
         const next = data.dishes.find(item => item.id === Number(params.get('next')));
         const then = Number(params.get('then'));
-        setFollowUp(id === requested && count === Number(params.get('portions')) && next &&
-            Number.isSafeInteger(then) && then > 0 ? { next, then } : null);
         retry();
+        if (id !== requested || count !== Number(params.get('portions')) || !next ||
+            !Number.isSafeInteger(then) || then < 1) return null;
+        return {
+            href: '#/dishes?dish=' + next.id + '&portions=' + then,
+            label: 'Следующее блюдо · ' + next.name + ' · ' + portionsLabel(then)
+        };
     }
 
     function edit(item) {
@@ -131,11 +134,6 @@ export default function Dishes({ model, leaveGuard, params }) {
                         : <><Icon name="plus" size={19} /> Добавить блюдо</>}
                 </button>
             )} />
-            {followUp && (
-                <a className="text-link prep-next" href={'#/dishes?dish=' + followUp.next.id + '&portions=' + followUp.then}>
-                    Следующее блюдо · {followUp.next.name} · {portionsLabel(followUp.then)} <Icon name="arrow" />
-                </a>
-            )}
             {data && requested && !data.dishes.some(item => item.id === requested) ?
                 <p role="status">Блюдо больше недоступно. Выберите другое из списка.</p> : null}
             {error && (

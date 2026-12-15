@@ -110,6 +110,15 @@ export default function KitchenPlan({ data, products, demo, batchId }) {
   const [picked, pick] = useState(batchId);
   const [recipe, setRecipe] = useState(null);
   const option = options.find(o => o.batch.id === picked) ?? options[0];
+  if (batchId && picked === batchId && option?.batch.id !== batchId) {
+    return (
+      <section className="prep" aria-label="Что приготовить сегодня">
+        <h2>Что приготовить сегодня</h2>
+        <p role="status">Для партии № {batchId} больше нет доступных рецептов.</p>
+        <a className="text-link" href="#/overview">К обзору склада <Icon name="arrow" /></a>
+      </section>
+    );
+  }
   if (!option) return null;
   const { batch, matches } = option;
   const match = matches.find(m => m.dish.id === recipe) ?? matches[0];

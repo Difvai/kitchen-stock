@@ -57,7 +57,10 @@
 .prep-pair { border-top: 1px solid var(--line); }
 .prep-pair .prep-title { margin-top: 8px; }
 .prep-pair p { margin-block: 12px 4px; }
-.prep-next { margin-bottom: 15px; }
+.recipe-cook .prep-next {
+  order: 3; flex-basis: 100%; min-height: 46px; padding: 10px 14px; border-radius: 10px;
+  background: var(--hover); white-space: normal; overflow-wrap: anywhere; scroll-margin-block: 14px;
+}
 .prep-sheet summary, .prep-pair summary { font-weight: 600; min-height: 46px; cursor: pointer; color: var(--success); }
 .prep-sheet summary::-webkit-details-marker, .prep-pair summary::-webkit-details-marker { display: none; }
 :is(.prep-sheet,.prep-pair) summary svg:last-child { margin-left: auto; }

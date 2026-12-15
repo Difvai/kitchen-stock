@@ -17,6 +17,13 @@ export default function CookForm({ dishId, available, save, onRefresh, afterCook
   const amount = useRef(null);
   const action = useRef(null);
   const picker = useRef(null);
+  const nextDish = useRef(null);
+  useLayoutEffect(() => {
+    if (!blocked && message?.next) {
+      nextDish.current?.focus({ preventScroll: true });
+      nextDish.current?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [message, blocked]);
   const id = useId();
   const ready = status === 'ready' && activeEmployees.length > 0;
   const open = choosing && !employee && ready && available > 0;
@@ -71,8 +78,8 @@ export default function CookForm({ dishId, available, save, onRefresh, afterCook
         employeeId: employee.id
       });
       setPortions('1');
-      setMessage({ text: `Приготовлено порций: ${operation.portions}` });
-      afterCook(dishId, operation.portions);
+      const next = afterCook(dishId, operation.portions);
+      setMessage({ text: `Приготовлено порций: ${operation.portions}`, next });
     } catch (failure) {
       setMessage({ text: failure.message, error: true });
       if (failure.status === 409) onRefresh();
@@ -125,6 +132,11 @@ export default function CookForm({ dishId, available, save, onRefresh, afterCook
       {message && (message.error ? <DishError>{message.text}</DishError> : (
         <p role="status" className="warehouse-success"><Icon name="check" /> {message.text}</p>
       ))}
+      {message?.next && (
+        <a ref={nextDish} className="text-link prep-next" href={message.next.href}>
+          {message.next.label} <Icon name="arrow" />
+        </a>
+      )}
     </form>
   );
 }

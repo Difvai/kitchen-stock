@@ -12,7 +12,7 @@ export default function LotLabel({ product, values, batch, today, writeoff = fal
   const status = batch?.status ?? (valid ? getBatchStatus(expiry, today) : '');
   const amount = Number(values.quantity);
   const known = product && isPositiveInteger(amount);
-  const format = n => quantity(n, product.unit);
+  const format = n => quantity(n, product?.unit);
   const left = known && batch ? batch.quantityRemaining - amount : null;
   return (
     <div className="label-stage" data-empty={!product}>

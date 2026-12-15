@@ -33,3 +33,29 @@ export function stockRows(stock, batches, { status, query, sort, productId }) {
     (a.lots[0]?.expiryDate ?? 'z').localeCompare(b.lots[0]?.expiryDate ?? 'z'));
   return rows;
 }
+
+export function catalogResults(data, employees, query) {
+  const name = normalized(query);
+  if (!name) return [];
+  const number = batchNumber(query);
+  const hits = [];
+  for (const product of data.products) {
+    const matches = normalized(product.name).includes(name);
+    if (!matches && number === null) continue;
+    const batches = data.batches.filter(b => b.productId === product.id &&
+      (matches ? b.quantityRemaining > 0 : b.id === number));
+    if (!matches && !batches.length) continue;
+    batches.sort((a, b) => a.expiryDate.localeCompare(b.expiryDate) || a.id - b.id);
+    const stock = data.stock.find(row => row.productId === product.id);
+    const dishes = data.dishes.filter(d => d.ingredients?.some(i => i.productId === product.id));
+    hits.push({ product, stock, batches, dishes, batchId: matches ? null : number });
+  }
+  for (const dish of data.dishes) {
+    if (normalized(dish.name).includes(name)) hits.push({ dish });
+  }
+  for (const employee of employees) {
+    if (normalized(employee.name).includes(name)) hits.push({ employee });
+  }
+  const rank = hit => hit.batchId ? 2 : Number(normalized((hit.dish ?? hit.employee ?? hit.product).name) === name);
+  return hits.sort((a, b) => rank(b) - rank(a));
+}

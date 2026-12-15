@@ -1,5 +1,5 @@
 import LoadFailure from '../components/LoadFailure.jsx';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { suggestions } from '../kitchenPlan.js';
 import { stockRows, batchNumber } from '../catalog.js';
 import Icon from '../components/Icon.jsx';
@@ -90,7 +90,8 @@ function StockList({ data, params }) {
   const [productId, setProductId] = useState(Number(params.get('product')));
   const rows = stockRows(data.stock, data.batches, { status, query, sort, productId });
   const expand = Boolean(status || productId || batchNumber(query) != null);
-  const planned = new Set(suggestions(data.dishes, data.batches, data.snapshotDate).map(o => o.batch.id));
+  const planned = useMemo(() =>
+    new Set(suggestions(data.dishes, data.batches, data.snapshotDate).map(o => o.batch.id)), [data]);
   const filtered = Boolean(query || status || productId);
   return (
     <section className="workspace-surface stock-list" aria-labelledby="stock-heading">

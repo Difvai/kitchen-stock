@@ -12,7 +12,7 @@ function serve(t, routes) {
   });
 }
 
-test('История сортируется по времени и ID, без приготовлений не запрашиваем блюда', async t => {
+test('История сортируется по времени и ID, без приготовлений и истекающих партий не запрашиваем блюда', async t => {
   serve(t, { '/api/operations': [
     { id: 4, type: 'delivery', createdAt: '2026-12-13T23:00:00Z' },
     { id: 1, type: 'delivery', createdAt: cook.createdAt },
@@ -67,4 +67,15 @@ test('Иконка приготовления зависит от блюда, п
   for (const id of [10, 11, 12]) assert.equal(icon(id), null);
   dishes.get(7).illustrationKey = 'cabbage';
   assert.equal(icon(7), 'cabbage');
+});
+
+
+test('Для рекомендаций по истекающим остаткам нужен один запрос рецептов даже без истории', async t => {
+  serve(t, {
+    '/api/batches': [{ id: 1, status: 'expiring', quantityRemaining: 3 }],
+    '/api/dishes': [{ id: 5, name: 'Гренки' }]
+  });
+  const result = await warehouseApi.read();
+  assert.equal(result.dishes[0].name, 'Гренки');
+  assert.equal(fetch.mock.calls.filter(call => call.arguments[0] === '/api/dishes').length, 1);
 });

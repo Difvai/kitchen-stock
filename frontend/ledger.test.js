@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { batchTimeline, employeeActivity, findOperations } from './ledger.js';
-import { stockRows } from './catalog.js';
+import { catalogResults, stockRows } from './catalog.js';
 
 const products = [{ id: 2, name: 'Свёкла' }, { id: 1, name: 'Молоко' }];
 const dishes = [{ id: 3, name: 'Борщ' }];
@@ -40,4 +40,21 @@ test('Фильтры лотка показывают только нужные �
   assert.deepEqual(rows[0].lots.map(b => b.id), [24]);
   assert.deepEqual(stockRows(stock, lots, { query: '№ 2' })[0].lots.map(b => b.id), [2]);
   assert.equal(stockRows(stock, lots, { sort: 'name' })[0].product.name, 'Молоко');
+});
+
+test('Палитра ищет архивную партию по точному номеру, подбирает рецепты и сотрудников', () => {
+  const db = { ...data, dishes: [{ ...dishes[0], ingredients: [{ productId: 2 }] }],
+    stock: [], batches: [{ id: 24, productId: 2, quantityRemaining: 0 }] };
+  assert.equal(catalogResults(db, [], '№ 24')[0].batches[0].id, 24);
+  assert.equal(catalogResults(db, [], '#24')[0].batchId, 24);
+  assert.equal(catalogResults(db, [], '№ 2').length, 0);
+  assert.equal(catalogResults(db, [], 'СВЕКЛА')[0].dishes[0].name, 'Борщ');
+  assert.equal(catalogResults(db, [{ id: 3, name: 'Илья' }], 'иль')[0].employee.id, 3);
+});
+
+
+test('Точное название блюда выше частичного совпадения с названием продукта', () => {
+  const db = { products: [{ id: 1, name: 'Салат айсберг' }], batches: [], stock: [],
+    dishes: [{ id: 1, name: 'Салат', ingredients: [] }] };
+  assert.equal(catalogResults(db, [], 'Салат')[0].dish.id, 1);
 });
