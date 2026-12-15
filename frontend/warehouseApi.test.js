@@ -53,3 +53,18 @@ test('После сохранения блюда журнал и обзор ср
   const dishes = new Map(next.dishes.map(row => [row.id, row]));
   assert.equal(describeOperation(cook, new Map(), dishes).subject, 'Летний салат');
 });
+
+test('Иконка приготовления зависит от блюда, при отсутствии рисунка остаётся кастрюля', () => {
+  const dishes = new Map([
+    [7, { name: 'Салат', illustrationKey: 'salad' }],
+    [9, { name: 'Борщ', illustrationKey: 'borscht' }],
+    [10, { name: 'Суп', illustrationKey: null }],
+    [11, { name: 'Рагу', illustrationKey: 'unknown' }]
+  ]);
+  const icon = dishId => describeOperation({ ...cook, dishId }, new Map(), dishes).illustrationKey;
+  assert.equal(icon(7), 'salad');
+  assert.equal(icon(9), 'borscht');
+  for (const id of [10, 11, 12]) assert.equal(icon(id), null);
+  dishes.get(7).illustrationKey = 'cabbage';
+  assert.equal(icon(7), 'cabbage');
+});
