@@ -4,6 +4,7 @@ import { calendarDate, counted } from '../format.js';
 import { describeOperation, operationLabels } from '../operations.js';
 import Icon from '../components/Icon.jsx';
 import BatchTray from '../components/BatchTray.jsx';
+import KitchenPlan from '../components/KitchenPlan.jsx';
 import BatchCalendar from '../components/BatchCalendar.jsx';
 import OperationIcon from '../components/OperationIcon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
@@ -34,12 +35,12 @@ function AttentionBatches({ batches, products, snapshotDate }) {
   );
 }
 
-function StockSummary({ productCount, batches }) {
+function StockSummary({ productCount, batches, trayMemory }) {
   return (
     <section className="stock-summary">
       <h2>Состояние склада</h2>
       <p>{counted(productCount, 'продукт', 'продукта', 'продуктов')} · {counted(batches.length, 'партия', 'партии', 'партий')}</p>
-      <BatchTray batches={batches} />
+      <BatchTray batches={batches} memory={trayMemory} />
     </section>
   );
 }
@@ -56,7 +57,7 @@ function RecentOperations({ operations, products, dishes, timeZone }) {
         return (
           <li key={operation.id}>
             <OperationIcon type={operation.type} illustrationKey={illustrationKey} />
-            <div className="operation-subject"><strong>{operationLabels[operation.type]}</strong><small>{subject}</small></div>
+            <div className="operation-subject"><strong><a className="recent-link" href={'#/history?operation=' + operation.id}>{operationLabels[operation.type]}</a></strong><small>{subject}</small></div>
             <div className="operation-amount"><strong className="data-value">{amount}</strong><time dateTime={operation.createdAt}>{clock.format(new Date(operation.createdAt))}</time></div>
           </li>
         );
@@ -65,7 +66,7 @@ function RecentOperations({ operations, products, dishes, timeZone }) {
   );
 }
 
-export default function Overview({ model: { data, loadError, retrying, retry } }) {
+export default function Overview({ model: { data, demo, loadError, retrying, retry }, batchId, trayMemory }) {
 
   const products = new Map(data?.products.map(product => [product.id, product]));
   const batches = data?.batches.filter(batch => batch.quantityRemaining > 0);
@@ -79,9 +80,12 @@ export default function Overview({ model: { data, loadError, retrying, retry } }
         <LoadFailure error={loadError} retrying={retrying} message="Не удалось загрузить обзор." retry={retry} />
       ) : !data ? <p role="status">Загружаем обзор…</p> : (
         <div className="workspace-surface overview-grid">
-          <AttentionBatches batches={batches} products={products} snapshotDate={data.snapshotDate} />
+          <div className="overview-primary">
+            <KitchenPlan data={data} products={products} demo={demo} batchId={batchId} />
+            <AttentionBatches batches={batches} products={products} snapshotDate={data.snapshotDate} />
+          </div>
           <aside>
-            <StockSummary productCount={products.size} batches={batches} />
+            <StockSummary trayMemory={trayMemory} productCount={products.size} batches={batches} />
             <RecentOperations operations={data.operations} products={products} dishes={data.dishes} timeZone={data.timeZone} />
           </aside>
         </div>

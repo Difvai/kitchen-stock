@@ -117,3 +117,28 @@
   .stock-item:has(> summary:focus-visible)::details-content,
   .stock-item summary:focus-visible :is(.stock-tab, .stock-tab svg) { transition: none; }
 }
+
+.lot-actions { display: flex; flex-wrap: wrap; column-gap: 12px; margin-top: 8px; }
+.lot-actions a { display: inline-flex; align-items: center; min-height: 36px; font-size: 13px;
+  font-weight: 650; color: inherit; text-underline-offset: 3px; }
+.lot-actions a:focus-visible { outline-color: currentColor; }
+.lot-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-block: 18px; }
+.lot-tools select, .catalog-search, .lot-clear {
+  display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 6px 12px;
+  border-radius: 9px; color: var(--ink); background: var(--panel); border: 1px solid var(--control);
+  font-size: 14px; min-width: 0;
+}
+.catalog-search { flex: 1 1 230px; }
+.catalog-search svg { flex: none; color: var(--muted); }
+.catalog-search input { padding: 3px 0; border: 0; background: transparent; color: var(--ink); width: 100%; min-width: 0; }
+.catalog-search input::placeholder { color: var(--muted); }
+.catalog-search:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.catalog-search input:focus { outline: none; }
+.lot-note { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+.lot-clear:hover { background: var(--hover); }
+@media (max-width: 740px) {
+  .lot-tools select { flex: 1 1 145px; }
+  .lot-tools .catalog-search { flex-basis: 100%; }
+  .catalog-search input { font-size: 16px; }
+  .lot-actions a { min-height: 44px; }
+}

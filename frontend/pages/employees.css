@@ -156,3 +156,17 @@
   .employee-choice-list input:checked + .employee-choice { outline: 1px solid Highlight; }
   .employee-choice-list input:focus-visible + .employee-choice { outline-color: Highlight; }
 }
+
+.employee-row:has(.staff-stats) { flex-wrap: wrap; }
+.profile-toggle { padding: 0; background: transparent; border: none; text-align: left; }
+.profile-toggle svg { color: var(--muted); flex: none; }
+.profile-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
+.profile-toggle:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.staff-stats { width: 100%; min-width: 0; border-top: 1px solid var(--line); padding-block-start: 14px; }
+.staff-stats dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(126px,100%),1fr)); gap: 10px; margin-bottom: 10px; }
+.staff-stats dt, .staff-stats p { color: var(--muted); font-size: 13px; }
+.staff-stats dd { font-weight: 650; font-size: 22px; }
+@media (prefers-reduced-motion:no-preference) {
+  .staff-stats { animation: prep-print .25s ease-out; }
+  .profile-toggle svg { transition: transform 170ms; }
+}

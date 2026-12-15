@@ -5,21 +5,30 @@ import Icon from '../components/Icon.jsx';
 import OperationIcon from '../components/OperationIcon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
 import { useCurrentEmployee } from '../CurrentEmployee.jsx';
-import { calendarDate, calendarDayFormatter, counted } from '../format.js';
-import { authorId, filterHistory, historyAuthors } from '../historyAuthors.js';
+import { calendarDate, calendarDayFormatter, counted, quantity } from '../format.js';
+import Ingredient from '../components/Ingredient.jsx';
+import { batchTimeline, findOperations } from '../ledger.js';
+import { authorId, historyAuthors } from '../historyAuthors.js';
 import { describeMovement, describeOperation, operationLabels } from '../operations.js';
 import './workspace.css';
 import './history.css';
 
 function BatchNumber({ id }) {
-  return <span>Партия <span className="identifier">№ {id}</span></span>;
+  return <a className="batch-link" href={'#/history?batch=' + id}>Партия <span className="identifier">№ {id}</span></a>;
 }
 
 function HistoryFilters({ filters, onChange, authors, count }) {
   const employeeSelect = useRef(null);
-  const filtered = filters.employee !== '' || filters.type !== '';
+  const filtered = Object.values(filters).some(Boolean);
   return (
     <div className="history-filters" role="group" aria-label="Фильтры истории">
+      <label className="log-search">Поиск
+        <span className="catalog-search">
+          <Icon name="search" size={18} />
+          <input type="search" value={filters.search} placeholder="Продукт, блюдо, № партии"
+            onChange={event => onChange({ ...filters, search: event.target.value })} />
+        </span>
+      </label>
       <label>
         Сотрудник
         <select ref={employeeSelect} value={filters.employee}
@@ -42,7 +51,7 @@ function HistoryFilters({ filters, onChange, authors, count }) {
       </label>
       {filtered && (
         <button className="history-reset" type="button" onClick={() => {
-          onChange({ employee: '', type: '' });
+          onChange({ employee: '', type: '', search: '' });
           employeeSelect.current?.focus();
         }}>
           Сбросить фильтры
@@ -55,26 +64,69 @@ function HistoryFilters({ filters, onChange, authors, count }) {
   );
 }
 
-function MovementDetails({ movements, products }) {
+function MovementDetails({ operation, products, author, subject, expanded, clock }) {
+  const date = new Date(operation.createdAt);
   return (
-    <details className="history-movements">
-      <summary><Icon name="chevron" size={14} />Движения партий</summary>
-      <ul role="list">
-        {movements.map((movement, index) => {
-          const { subject, amount } = describeMovement(movement, products);
-          return (
-            <li key={movement.batchId + '-' + index}>
-              <span><strong>{subject}</strong><small><BatchNumber id={movement.batchId} /></small></span>
-              <strong className="data-value">{amount}</strong>
-            </li>
-          );
-        })}
-      </ul>
+    <details className="history-movements" open={expanded}>
+      <summary><Icon name="receipt" size={16} />Чек № {operation.id}<Icon name="chevron" size={14} /></summary>
+      <section className="order-slip" aria-label={'Чек № ' + operation.id}>
+        <div className="slip-meta"><b>KitchenStock</b><span className="identifier">№ {operation.id}</span></div>
+        <h3>{subject}</h3>
+        <div className="slip-meta">
+          <span>{operationLabels[operation.type]}{operation.type === 'cook' && ' · ' + counted(operation.portions, 'порция', 'порции', 'порций')}</span>
+          <time dateTime={operation.createdAt}>{date.toLocaleDateString('ru-RU', { timeZone: clock.resolvedOptions().timeZone })} · {clock.format(date)}</time>
+        </div>
+        <ul role="list">
+          {operation.movements.map((movement, index) => {
+            const line = describeMovement(movement, products);
+            return (
+              <li key={movement.batchId + '-' + index}>
+                <Ingredient name={line.subject}>
+                  <strong>{line.subject}</strong><small><BatchNumber id={movement.batchId} /></small>
+                </Ingredient>
+                <strong className="data-value">{line.amount}</strong>
+              </li>
+            );
+          })}
+        </ul>
+        {operation.reason && <p className="history-reason">{operation.reason}</p>}
+        <div className="slip-sign">
+          {author && <EmployeeAvatar name={author.name} avatarKey={author.avatarKey} />}
+          <span>{author?.name ?? 'Сотрудник не указан'}</span>
+          <i className="label-bars" aria-hidden="true" />
+        </div>
+      </section>
     </details>
   );
 }
 
-function OperationRow({ operation, products, dishes, clock, author }) {
+function Trace({ data, id }) {
+  const batch = data.batches.find(b => b.id === id);
+  const product = data.products.find(p => p.id === batch?.productId);
+  const events = batchTimeline(data, id);
+  const date = new Intl.DateTimeFormat('ru-RU', { timeZone: data.timeZone, day: 'numeric', month: 'short' });
+  return (
+    <section className="trace">
+      <div>
+        <h2><Ingredient name={product?.name} size={38}>{product?.name} · Партия № {id}</Ingredient></h2>
+        {batch && <p>Остаток {quantity(batch.quantityRemaining, product?.unit)} · Годна до {calendarDate(batch.expiryDate)}</p>}
+      </div>
+      <ol aria-label="Путь партии">
+        {events.map(row => (
+          <li key={row.id}>
+            <a href={'#/history?operation=' + row.id}>
+              <small>{date.format(new Date(row.createdAt))} · Чек № {row.id}</small>
+              <span>{row.label}</span>
+              <strong>{row.change > 0 ? '+' : '−'}{quantity(Math.abs(row.change), product?.unit)}</strong>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function OperationRow({ operation, products, dishes, clock, author, expanded }) {
   const { subject, amount, batchId, illustrationKey } = describeOperation(operation, products, dishes);
   return (
     <li className="history-entry" data-type={operation.type}>
@@ -93,14 +145,15 @@ function OperationRow({ operation, products, dishes, clock, author }) {
         <span>{author?.name ?? 'Не указан'}</span>
       </div>
       <strong className="history-amount data-value">{amount}</strong>
-      {batchId == null && operation.movements.length > 0 && (
-        <MovementDetails movements={operation.movements} products={products} />
+      {operation.movements.length > 0 && (
+        <MovementDetails operation={operation} products={products} author={author}
+          subject={subject} expanded={expanded} clock={clock} />
       )}
     </li>
   );
 }
 
-function OperationLog({ operations, products, dishes, timeZone, authors }) {
+function OperationLog({ operations, products, dishes, timeZone, authors, expandedId }) {
   const productById = new Map(products.map(product => [product.id, product]));
   const dishById = new Map(dishes.map(dish => [dish.id, dish]));
   const dayOf = calendarDayFormatter(timeZone);
@@ -120,19 +173,30 @@ function OperationLog({ operations, products, dishes, timeZone, authors }) {
       <ul className="history-entries" role="list">
         {entries.map(operation => (
           <OperationRow key={operation.id} operation={operation} products={productById} dishes={dishById} clock={clock}
-            author={authors.get(authorId(operation))} />
+            author={authors.get(authorId(operation))} expanded={operation.id === expandedId} />
         ))}
       </ul>
     </section>
   ));
 }
 
-export default function History({ model: { data, demo, loadError, refreshing, refreshFailed, retrying, retry } }) {
+export default function History({ model: { data, demo, loadError, refreshing, refreshFailed, retrying, retry }, params }) {
   const { employees } = useCurrentEmployee();
-  const [filters, setFilters] = useState({ employee: '', type: '' });
+  const [filters, setFilters] = useState(() => ({
+    employee: params.get('employee') ?? '', type: '', search: '',
+    batch: Number(params.get('batch')), product: Number(params.get('product')), id: Number(params.get('operation'))
+  }));
+  const [limit, setLimit] = useState(20);
   const operations = data?.operations ?? [];
   const authors = historyAuthors(employees, operations);
-  const matches = filterHistory(operations, filters);
+  const matches = data ? findOperations(data, filters, authors) : [];
+  function changeFilters(next) {
+    setFilters(next);
+    setLimit(20);
+    if ((filters.id || filters.product || filters.batch || params.get('employee')) && !Object.values(next).some(Boolean)) {
+      window.location.hash = '#/history';
+    }
+  }
 
   return (
     <div className="workspace-page history-page">
@@ -148,7 +212,11 @@ export default function History({ model: { data, demo, loadError, refreshing, re
           <p className="history-state" role="status">Загружаем историю…</p>
         ) : (
           <>
-            <HistoryFilters filters={filters} onChange={setFilters} authors={[...authors.values()]} count={matches.length} />
+            {Boolean(filters.batch) && <Trace data={data} id={filters.batch} />}
+            {Boolean(filters.product) && <h2 className="history-day-title">
+              {data.products.find(p => p.id === filters.product)?.name ?? 'Продукт № ' + filters.product}
+            </h2>}
+            <HistoryFilters filters={filters} onChange={changeFilters} authors={[...authors.values()]} count={matches.length} />
             {data.dishNamesUnavailable && matches.some(entry => entry.type === 'cook') && (
               <p role="status">Названия блюд временно недоступны. Показаны номера блюд.</p>
             )}
@@ -159,7 +227,10 @@ export default function History({ model: { data, demo, loadError, refreshing, re
               </div>
             ) : matches.length === 0 ? (
               <p className="history-state" role="status">По выбранным фильтрам операций нет.</p>
-            ) : <OperationLog {...data} operations={matches} authors={authors} />}
+            ) : <OperationLog {...data} operations={matches.slice(0, limit)} authors={authors} expandedId={filters.id} />}
+            {matches.length > limit && <button className="lot-clear log-more" type="button" onClick={() => setLimit(limit + 20)}>
+              Показать ещё · {matches.length - limit}
+            </button>}
           </>
         )}
       </div>

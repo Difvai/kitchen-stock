@@ -22,6 +22,7 @@ function App() {
   const main = useRef(null);
   const productEntryClick = useRef(false);
   const leaveGuard = useRef(null);
+  const trayMemory = useRef(null);
   const staff = useEmployees(demoMode);
   const warehouse = useWarehouse(staff.findEmployee, staff.retry, demoMode || pageId !== 'dishes');
 
@@ -82,32 +83,32 @@ function App() {
       && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
   }
 
+  const params = new URLSearchParams(query);
   let content;
   switch (pageId) {
     case 'overview':
-      content = <Overview model={model} />;
+      content = <Overview trayMemory={trayMemory} key={hash} model={model} batchId={Number(params.get('batch'))} />;
       break;
     case 'stock':
-      content = <Stock model={model} onAddProduct={rememberProductEntry} />;
+      content = <Stock key={hash} params={params} model={model} onAddProduct={rememberProductEntry} />;
       break;
     case 'deliveries': {
-      const params = new URLSearchParams(query);
       content = <Deliveries model={model} title={title} key={hash}
         productId={Number(params.get('product'))} startWithProduct={params.get('form') === 'product'}
         animateProductEntry={animateProductEntry} />;
       break;
     }
     case 'writeoffs':
-      content = <Writeoffs model={model} title={title} />;
+      content = <Writeoffs key={hash} batchId={Number(params.get('batch'))} model={model} title={title} />;
       break;
     case 'dishes':
-      content = <Dishes model={model} leaveGuard={leaveGuard} />;
+      content = <Dishes key={hash} params={params} model={model} leaveGuard={leaveGuard} />;
       break;
     case 'history':
-      content = <History model={model} />;
+      content = <History model={model} params={params} key={hash} />;
       break;
     case 'employees':
-      content = <Employees model={employees} />;
+      content = <Employees model={employees} warehouse={model} />;
       break;
     default:
       content = section ? (
@@ -125,7 +126,7 @@ function App() {
         event.preventDefault();
         main.current.focus();
       }}>К содержимому</a>
-      <Header activeId={pageId} demo={model.demo} />
+      <Header model={model} activeId={pageId} demo={model.demo} />
       <main className="container" ref={main} id="content" tabIndex={-1}>
         {model.refreshFailed && (
           <div className="load-error warehouse-refresh">

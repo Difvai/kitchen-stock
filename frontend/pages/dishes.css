@@ -207,7 +207,7 @@
   .dish-stage[data-editing="true"] .dish-glass { animation: dish-cover 460ms cubic-bezier(.76,0,.24,1); }
   .dish-detail, .dish-menu, .dish-preview, .recipe-row, .dish-team, .dish-error, .recipe-cook .warehouse-success { animation: dish-in 190ms ease-out; }
   .dish-stage[data-editing="true"] > :not(.dish-glass, dialog) { animation-delay: 155ms; animation-fill-mode: both; }
-  .dish-detail td span { display: inline-block; animation: dish-in 145ms ease-out; }
+  .dish-detail td:last-child > span { display: inline-block; animation: dish-in 145ms ease-out; }
   .recipe-cook .action-link svg { transition: transform 160ms ease-out; }
   .dish-stage button { transition: background-color 160ms, transform 130ms; }
   .dish-stage button:enabled:active { transform: scale(.98); }
@@ -232,7 +232,10 @@
   .recipe-row { grid-template-columns: minmax(0,1fr) auto; }
   .recipe-row .warehouse-field:first-child { grid-column: span 2; }
   .dish-detail :is(td,th) { font-size: 14px; }
-  .dish-detail tr > :first-child { width: 39%; }
+  .dish-detail tr > :first-child { width: 44%; }
+  .dish-detail .ingredient { gap: 7px; }
+  .dish-detail .ingredient img { width: 26px; height: 26px; }
+  .dish-detail td { overflow-wrap: anywhere; }
   .dish-detail header { gap: 4px; }
   .recipe-step { flex: 1; justify-content: space-between; }
   .dish-team button { font-size: 14px; gap: 6px; padding-inline: 7px; }

@@ -65,3 +65,13 @@
   .calendar-day-panel, .calendar-day::before, .calendar-day::after { border-color: CanvasText; }
   .calendar-date, .calendar-status h4 { color: CanvasText; }
 }
+
+.calendar-product { text-decoration: none; }
+.calendar-product:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.calendar-writeoff { color: var(--danger); text-decoration: none; font-size: 13px; font-weight: 600; padding-block: 9px; }
+.calendar-writeoff:hover { text-decoration: underline; }
+.calendar-batch:has(.calendar-writeoff) { grid-template-columns: minmax(0,1fr) minmax(64px,.34fr) auto; }
+@media (max-width: 970px) {
+  .calendar-batch:has(.calendar-writeoff) { grid-template-columns: minmax(0,1fr) auto; row-gap: 0; }
+  .calendar-writeoff { grid-column: 2; justify-self: end; padding-block: 4px 8px; }
+}
