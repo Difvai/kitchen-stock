@@ -10,7 +10,7 @@ import DishForm from './DishForm.jsx';
 import DishError from './DishError.jsx';
 import CookForm from './CookForm.jsx';
 
-export default function Dishes({ model }) {
+export default function Dishes({ model, leaveGuard }) {
     const [attempt, setAttempt] = useState(0);
     const [data, setData] = useState(null);
     const [error, setError] = useState(null);
@@ -77,6 +77,11 @@ export default function Dishes({ model }) {
         if (editing) stage.current?.querySelector('.page-heading')?.scrollIntoView({ block: 'nearest' });
     }, [editing]);
 
+    function cancel() {
+        if (leaveGuard.current) leaveGuard.current({ leave: () => close() });
+        else close();
+    }
+
     function close(saved) {
         setEditing(null);
         if (saved) {
@@ -103,7 +108,7 @@ export default function Dishes({ model }) {
         <div className="workspace-page dishes" ref={stage}>
             <PageHeading title="Блюда" action={data && (
                 <button type="button" className="action-link dish-navigation" data-back={Boolean(editing)} disabled={saving}
-                    onClick={() => editing ? close() : edit({})}>
+                    onClick={() => editing ? cancel() : edit({})}>
                     {editing ? <><Icon name="arrow" size={19} /> К списку блюд</>
                         : <><Icon name="plus" size={19} /> Добавить блюдо</>}
                 </button>
@@ -120,7 +125,7 @@ export default function Dishes({ model }) {
                     <div className="dish-glass" aria-hidden="true" />
                     {editing ? (
                         <DishForm dish={editing} products={[...data.productsById.values()]}
-                            saving={saving} setSaving={setSaving} onSaved={close} onCancel={() => close()} />
+                            saving={saving} setSaving={setSaving} onSaved={close} onCancel={cancel} leaveGuard={leaveGuard} />
                     ) : (
                         <>
                             <aside className="dish-menu" aria-label="Список блюд">

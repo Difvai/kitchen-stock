@@ -1,4 +1,5 @@
 import React from 'react';
+import DishIcon from './DishIcon.jsx';
 
 const symbols = {
   delivery: <>
@@ -30,6 +31,9 @@ const symbols = {
   </>
 };
 
-export default function OperationIcon({ type }) {
+export default function OperationIcon({ type, illustrationKey }) {
+  if (type === 'cook' && illustrationKey) {
+    return <span className="operation-icon"><DishIcon iconKey={illustrationKey} /></span>;
+  }
   return <svg className="operation-icon" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">{symbols[type]}</svg>;
 }
