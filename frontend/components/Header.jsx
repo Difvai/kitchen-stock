@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { sections } from '../navigation.js';
 import Icon from './Icon.jsx';
+import ThemeSwitch from './ThemeSwitch.jsx';
 import EmployeePicker from './EmployeePicker.jsx';
 import SectionIcon from './SectionIcon.jsx';
 import './section-nav.css';
@@ -63,6 +64,7 @@ export default function Header({ activeId, demo }) {
           <img src="/brand.svg" alt="" width="32" height="32" />KitchenStock
         </a>
         <div className="top-tools" onFocus={() => setOpen(false)}>
+          <ThemeSwitch />
           <EmployeePicker />
           {demo && <span className="demo-label">Демоданные</span>}
         </div>

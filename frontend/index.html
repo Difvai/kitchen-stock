@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#212322" />
+    <script>
+      // Apply the stored theme before the first paint, even on a slow connection.
+      try {
+        if (localStorage.getItem('kitchen-stock.theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+        }
+      } catch { /* Storage is optional. */ }
+    </script>
     <link rel="icon" href="/brand.svg" type="image/svg+xml" />
     <title>KitchenStock</title>
   </head>
