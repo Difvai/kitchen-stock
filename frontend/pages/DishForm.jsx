@@ -4,10 +4,11 @@ import { DishPreview } from '../components/DishIcon.jsx';
 import Icon from '../components/Icon.jsx';
 import { unitLabel } from '../format.js';
 import DishError from './DishError.jsx';
-import { recipeErrors } from '../dishValidation.js';
+import DishExitGuard from './DishExitGuard.jsx';
+import { hasRecipeChanges, recipeErrors } from '../dishValidation.js';
 import './warehouse-forms.css';
 
-export default function DishForm({ dish, products, saving, setSaving, onSaved, onCancel }) {
+export default function DishForm({ dish, products, saving, setSaving, onSaved, onCancel, leaveGuard }) {
   const [name, setName] = useState(dish.name ?? '');
   const [illustrationKey, setIllustrationKey] = useState(dish.illustrationKey ?? null);
   const [description, setDescription] = useState(dish.description ?? '');
@@ -19,6 +20,7 @@ export default function DishForm({ dish, products, saving, setSaving, onSaved, o
   const [error, setError] = useState(null);
   const [checked, setChecked] = useState(null);
   const errors = recipeErrors(name, ingredients);
+  const dirty = hasRecipeChanges(dish, { name, description, illustrationKey, ingredients });
   const title = useRef(null);
 
   useLayoutEffect(() => {
@@ -86,6 +88,9 @@ export default function DishForm({ dish, products, saving, setSaving, onSaved, o
 
   return (
     <>
+      {(dirty || saving) && (
+        <DishExitGuard guard={leaveGuard} saving={saving} isNew={!dish.id} />
+      )}
       <DishPreview name={name} iconKey={illustrationKey} onChange={setIllustrationKey} disabled={saving} />
       <section className="dish-detail delivery-pane">
         <h2 id="recipe-title" ref={title} tabIndex={-1}>
