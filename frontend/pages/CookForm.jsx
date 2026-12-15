@@ -7,7 +7,7 @@ import DishError from './DishError.jsx';
 import { portionError } from '../dishValidation.js';
 import './warehouse-forms.css';
 
-export default function CookForm({ dishId, available, save, onRefresh, portions, setPortions, blocked, label }) {
+export default function CookForm({ dishId, available, save, onRefresh, afterCook, portions, setPortions, blocked, label }) {
   const { employee, activeEmployees, status, choose } = useCurrentEmployee();
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState(null);
@@ -72,7 +72,7 @@ export default function CookForm({ dishId, available, save, onRefresh, portions,
       });
       setPortions('1');
       setMessage({ text: `Приготовлено порций: ${operation.portions}` });
-      onRefresh();
+      afterCook(dishId, operation.portions);
     } catch (failure) {
       setMessage({ text: failure.message, error: true });
       if (failure.status === 409) onRefresh();

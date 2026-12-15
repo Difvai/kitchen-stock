@@ -1,6 +1,8 @@
 import React from 'react';
 
 const paths = {
+  receipt: 'M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21zM8 8h8M8 12h6',
+  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zm-2 5 6 6',
   menu: 'M3 7h18M3 12h18M3 17h18',
   close: 'M5 5l14 14M19 5 5 19',
   chevron: 'm6 9 6 6 6-6',

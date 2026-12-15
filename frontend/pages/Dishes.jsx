@@ -1,8 +1,11 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Ingredient from '../components/Ingredient.jsx';
+import { UsageList } from '../components/KitchenPlan.jsx';
+import { preview } from '../kitchenPlan.js';
 import DishIcon from '../components/DishIcon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
 import Icon from '../components/Icon.jsx';
-import { counted, quantity } from '../format.js';
+import { counted, quantity, calendarDayFormatter } from '../format.js';
 import { readList } from '../http.js';
 import './workspace.css';
 import './dishes.css';
@@ -10,7 +13,7 @@ import DishForm from './DishForm.jsx';
 import DishError from './DishError.jsx';
 import CookForm from './CookForm.jsx';
 
-export default function Dishes({ model, leaveGuard }) {
+export default function Dishes({ model, leaveGuard, params }) {
     const [attempt, setAttempt] = useState(0);
     const [data, setData] = useState(null);
     const [error, setError] = useState(null);
@@ -18,7 +21,9 @@ export default function Dishes({ model, leaveGuard }) {
     const [saving, setSaving] = useState(false);
 
     const [query, setQuery] = useState('');
-    const [selected, setSelected] = useState(null);
+    const requested = Number(params.get('dish'));
+    const [selected, setSelected] = useState(requested);
+    const [followUp, setFollowUp] = useState(null);
     const [refreshing, setRefreshing] = useState(false);
     const returnToAdd = useRef(false);
     const stage = useRef(null);
@@ -30,9 +35,13 @@ export default function Dishes({ model, leaveGuard }) {
 
         async function load() {
             try {
-                const [dishes, products] = await Promise.all([
+                const [dishes, products, batches] = await Promise.all([
                     readList('dishes?include=availability', signal),
-                    readList('products', signal)
+                    readList('products', signal),
+                    readList('batches', signal).catch(error => {
+                        if (error.name === 'AbortError') throw error;
+                        return null;
+                    })
                 ]);
 
                 if (dishes.some(dish => dish.ingredients.length && !dish.availability)) {
@@ -41,7 +50,8 @@ export default function Dishes({ model, leaveGuard }) {
 
                 if (!signal.aborted) {
                     setData({
-                        dishes,
+                        dishes, batches,
+                        today: calendarDayFormatter('Europe/Moscow')(new Date()),
                         productsById: new Map(products.map(product => [product.id, product]))
                     });
                 }
@@ -67,6 +77,14 @@ export default function Dishes({ model, leaveGuard }) {
         item.name.toLowerCase().includes(query.trim().toLowerCase())
     ) ?? [];
     const dish = matches.find(item => item.id === selected) ?? matches[0];
+
+    function afterCook(id, count) {
+        const next = data.dishes.find(item => item.id === Number(params.get('next')));
+        const then = Number(params.get('then'));
+        setFollowUp(id === requested && count === Number(params.get('portions')) && next &&
+            Number.isSafeInteger(then) && then > 0 ? { next, then } : null);
+        retry();
+    }
 
     function edit(item) {
         returnToAdd.current = !item.id;
@@ -113,6 +131,13 @@ export default function Dishes({ model, leaveGuard }) {
                         : <><Icon name="plus" size={19} /> Добавить блюдо</>}
                 </button>
             )} />
+            {followUp && (
+                <a className="text-link prep-next" href={'#/dishes?dish=' + followUp.next.id + '&portions=' + followUp.then}>
+                    Следующее блюдо · {followUp.next.name} · {portionsLabel(followUp.then)} <Icon name="arrow" />
+                </a>
+            )}
+            {data && requested && !data.dishes.some(item => item.id === requested) ?
+                <p role="status">Блюдо больше недоступно. Выберите другое из списка.</p> : null}
             {error && (
                 <DishError>
                     {error.message}
@@ -154,7 +179,8 @@ export default function Dishes({ model, leaveGuard }) {
                             </aside>
                             {dish ? (
                                 <Recipe key={dish.id} dish={dish} products={data.productsById}
-                                    stock={dish.availability} model={model} retry={retry} blocked={refreshing || Boolean(error)}
+                                    batches={data.batches} today={data.today} initialCount={requested === dish.id ? Number(params.get('portions')) : 1}
+                                    stock={dish.availability} model={model} retry={retry} afterCook={afterCook} blocked={refreshing || Boolean(error)}
                                     edit={() => edit(dish)} />
                             ) : (
                                 <div className="dish-detail">
@@ -179,10 +205,11 @@ function portionsLabel(value) {
     return counted(value, 'порция', 'порции', 'порций');
 }
 
-function Recipe({ dish, stock, products, edit, model, retry, blocked }) {
-    const [portions, setPortions] = useState('1');
+function Recipe({ dish, stock, products, edit, model, retry, blocked, batches, today, initialCount, afterCook }) {
+    const [portions, setPortions] = useState(Number.isSafeInteger(initialCount) && initialCount > 0 ? String(initialCount) : '1');
     const count = Number(portions);
     const valid = Number.isSafeInteger(count) && count > 0;
+    const rows = batches && valid && count <= stock?.portions ? preview(dish, count, batches, today) : null;
     const missing = stock?.portions === 0
         ? stock.limitingProductIds.map(id => products.get(id)?.name).join(', ')
         : null;
@@ -206,7 +233,7 @@ function Recipe({ dish, stock, products, edit, model, retry, blocked }) {
                         const product = products.get(item.productId);
                         return (
                             <tr key={item.productId}>
-                                <td>{product?.name ?? 'Продукт № ' + item.productId}</td>
+                                <td><Ingredient name={product?.name ?? ('Продукт № ' + item.productId)} /></td>
                                 <td>{quantity(item.quantityPerPortion, product?.unit)}</td>
                                 <td><span key={count}>{valid ? quantity(item.quantityPerPortion * count, product?.unit) : '—'}</span></td>
                             </tr>
@@ -214,12 +241,23 @@ function Recipe({ dish, stock, products, edit, model, retry, blocked }) {
                     })}</tbody>
                 </table>
             )}
+            {rows && <details className="prep-sheet dish-plan">
+                <summary><Icon name="receipt" size={18} />Расход по партиям<Icon name="chevron" /></summary>
+                <UsageList rows={rows} products={products} />
+                <small>При подтверждении сервер проверит остатки ещё раз.</small>
+            </details>}
+            {!batches && <p role="status">Не удалось загрузить предварительный расход по партиям.</p>}
+            {missing && stock.limitingProductIds.map(id => (
+                <a className="text-link" key={id} href={'#/deliveries?product=' + id}>
+                    Новая поставка · {products.get(id)?.name} <Icon name="arrow" />
+                </a>
+            ))}
             <div className="dish-stock" data-warning={!stock?.portions}>
                 {missing ? 'Не хватает продуктов: ' + missing : stock?.portions ? 'Доступно ' + stockLabel(stock) : stockLabel(stock)}
             </div>
             {!model.demo && Number.isInteger(stock?.portions) && (
                 <CookForm dishId={dish.id} available={stock.portions} save={model.save}
-                    onRefresh={retry} portions={portions} setPortions={setPortions} blocked={blocked}
+                    onRefresh={retry} afterCook={afterCook} portions={portions} setPortions={setPortions} blocked={blocked}
                     label={valid ? 'Приготовить ' + counted(count, 'порцию', 'порции', 'порций') : 'Приготовить'} />
             )}
         </article>

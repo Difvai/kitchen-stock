@@ -25,7 +25,8 @@ export const warehouseApi = {
     // Keep the journal readable by dish ID if only the recipe directory is down.
     let dishes = [];
     let dishNamesUnavailable = false;
-    if (entries.some(entry => entry.type === 'cook')) {
+    if (entries.some(entry => entry.type === 'cook') ||
+        batches.some(batch => batch.quantityRemaining > 0 && batch.status === 'expiring')) {
       try {
         dishes = await readList('dishes', signal);
       } catch (error) {

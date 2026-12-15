@@ -82,16 +82,16 @@ function App() {
       && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
   }
 
+  const params = new URLSearchParams(query);
   let content;
   switch (pageId) {
     case 'overview':
-      content = <Overview model={model} />;
+      content = <Overview key={hash} model={model} batchId={Number(params.get('batch'))} />;
       break;
     case 'stock':
       content = <Stock model={model} onAddProduct={rememberProductEntry} />;
       break;
     case 'deliveries': {
-      const params = new URLSearchParams(query);
       content = <Deliveries model={model} title={title} key={hash}
         productId={Number(params.get('product'))} startWithProduct={params.get('form') === 'product'}
         animateProductEntry={animateProductEntry} />;
@@ -101,7 +101,7 @@ function App() {
       content = <Writeoffs model={model} title={title} />;
       break;
     case 'dishes':
-      content = <Dishes model={model} leaveGuard={leaveGuard} />;
+      content = <Dishes key={hash} params={params} model={model} leaveGuard={leaveGuard} />;
       break;
     case 'history':
       content = <History model={model} />;
