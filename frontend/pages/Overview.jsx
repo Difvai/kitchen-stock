@@ -53,10 +53,10 @@ function RecentOperations({ operations, products, dishes, timeZone }) {
       <SectionHeading title="Последние операции" href="#/history" link="Вся история" />
       {operations.length === 0 && <p className="empty-note">Операций пока нет.</p>}
       <ul>{operations.slice(0, 6).map(operation => {
-        const { subject, amount } = describeOperation(operation, products, dishById);
+        const { subject, amount, illustrationKey } = describeOperation(operation, products, dishById);
         return (
           <li key={operation.id}>
-            <OperationIcon type={operation.type} />
+            <OperationIcon type={operation.type} illustrationKey={illustrationKey} />
             <div className="operation-subject"><strong>{operationLabels[operation.type]}</strong><small>{subject}</small></div>
             <div className="operation-amount"><strong className="data-value">{amount}</strong><time dateTime={operation.createdAt}>{clock.format(new Date(operation.createdAt))}</time></div>
           </li>

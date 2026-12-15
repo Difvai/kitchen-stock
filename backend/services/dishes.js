@@ -1,6 +1,6 @@
 import { ApiError } from '../app.js';
 import { prisma } from '../db/client.js';
-import { calculateDishAvailability } from '../domain/availability.js';
+import { calculateDishAvailability, withDishAvailability } from '../domain/availability.js';
 import { getWarehouseToday } from './batch-status.js';
 
 const dishDetails = {
@@ -10,11 +10,22 @@ const dishDetails = {
   }
 };
 
-export function listDishes() {
-  return prisma.dish.findMany({
+export async function listDishes({ includeAvailability = false } = {}) {
+  const dishes = prisma.dish.findMany({
     orderBy: { id: 'asc' },
     include: dishDetails
   });
+  if (!includeAvailability) return dishes;
+
+  const today = getWarehouseToday();
+  const [recipes, batches] = await prisma.$transaction([
+    dishes,
+    prisma.batch.findMany({
+      where: { quantityRemaining: { gt: 0 }, expiryDate: { gte: today } },
+      select: { productId: true, expiryDate: true, quantityRemaining: true }
+    })
+  ]);
+  return withDishAvailability(recipes, batches, today);
 }
 
 async function requireRecipeProducts(tx, ingredients) {

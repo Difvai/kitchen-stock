@@ -274,3 +274,15 @@ test('dish API validates icons, preserves an omitted field and supports reset', 
     }
   }, { apiRoutes: routes });
 });
+
+test('GET /dishes включает доступность только по запросу каталога', async () => {
+  const dish = { id: 7, name: 'Салат', ingredients: [] };
+  const routes = createDishesRouter({
+    listDishes: ({ includeAvailability }) => [includeAvailability ? { ...dish, availability: null } : dish]
+  });
+  await withApiServer(async base => {
+    const url = base + '/api/dishes';
+    assert.deepEqual(await (await fetch(url)).json(), [dish]);
+    assert.deepEqual(await (await fetch(url + '?include=availability')).json(), [{ ...dish, availability: null }]);
+  }, { apiRoutes: routes });
+});
