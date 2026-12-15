@@ -1,3 +1,5 @@
+import { DeliveryMotion, WriteoffMotion } from '../components/PhysicalMotion.jsx';
+import { motionAllowed } from '../motion.js';
 import LotLabel from '../components/LotLabel.jsx';
 import LoadFailure from '../components/LoadFailure.jsx';
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
@@ -102,7 +104,10 @@ function DeliveryForm({ model, data, initialValues, draft, onPendingChange }) {
       notice={products.length > 0 && <EmployeePrompt />}
       empty={products.length === 0 && <p>Чтобы зарегистрировать поставку, добавьте продукт.</p>}
       success={batch => (
-        <p className="receipt-motion">Поставка зарегистрирована. Добавлена партия <span className="identifier">№ {batch.id}</span>.</p>
+        <React.Fragment key={batch.id}>
+          <DeliveryMotion label={'Партия № ' + batch.id}/>
+          <p>Поставка зарегистрирована. Добавлена партия <span className="identifier">№ {batch.id}</span>.</p>
+        </React.Fragment>
       )}>
       {(values, field) => {
         const product = products.find(row => row.id === Number(values.productId));
@@ -186,7 +191,7 @@ function DeliveryForms({ model, data, productId, startWithProduct, animateProduc
   }, [selection]);
 
   function switchForm(event) {
-    const animate = event.detail > 0;
+    const animate = event.detail > 0 && motionAllowed();
     setSelection(previous => ({
       form: previous?.form === 'product' ? 'delivery' : 'product',
       animate
@@ -295,8 +300,11 @@ function WriteoffForm({ model, data, batchId }) {
       success={operation => {
         const [movement] = operation.movements;
         return (
-          <p className="writeoff-motion">Списано <strong className="data-value">{quantity(-movement.quantityChange, products.get(movement.productId).unit)}</strong>{' '}
-            из партии <span className="identifier">№ {movement.batchId}</span>.</p>
+          <React.Fragment key={operation.id}>
+            <WriteoffMotion label={'Партия № ' + movement.batchId}/>
+            <p>Списано <strong className="data-value">{quantity(-movement.quantityChange, products.get(movement.productId).unit)}</strong>{' '}
+              из партии <span className="identifier">№ {movement.batchId}</span>.</p>
+          </React.Fragment>
         );
       }}>
       {(values, field) => {

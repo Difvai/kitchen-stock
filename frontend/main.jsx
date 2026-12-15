@@ -17,6 +17,7 @@ import useEmployees from './useEmployees.js';
 import './style.css';
 import Dishes from './pages/Dishes.jsx';
 import './theme.css';
+import './motion.css';
 
 function App() {
   const [{ pageId, query, hash, animateProductEntry }, setRoute] = useState(currentRoute);

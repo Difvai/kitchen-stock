@@ -14,11 +14,11 @@ import DishIcon from './DishIcon.jsx';
 import SectionIcon from './SectionIcon.jsx';
 import './quick-search.css';
 
-function ProductHit({ hit }) {
+function ProductHit({ hit, order }) {
   const { product, stock, batches, dishes } = hit;
   const amount = n => quantity(n, product.unit);
   return (
-    <section className="quick-product">
+    <section className="quick-product motion-search-hit" style={{ '--hit': order }}>
       <a className="quick-item" href={hit.batchId ? '#/history?batch=' + hit.batchId : '#/stock?product=' + product.id}>
         <Ingredient name={product.name} size={38}>{product.name}
           {hit.batchId ? <small>Путь партии № {hit.batchId}</small> :
@@ -117,22 +117,23 @@ function SearchDialog({ model, activeId, dismiss }) {
       <div className="quick-body" key={search}>
         {failed && <p role="status">Не удалось обновить справочник. Доступны разделы и ранее загруженные данные.</p>}
         {!failed && !model.demo && !fresh && <p role="status">Обновляем справочник…</p>}
-        {matches.map(hit => {
-          if (hit.product) return <ProductHit key={'p' + hit.product.id} hit={hit} />;
+        {matches.map((hit, index) => {
+          const order = Math.min(index, 7);
+          if (hit.product) return <ProductHit key={'p' + hit.product.id} hit={hit} order={order} />;
           if (hit.dish) return (
-            <a className="quick-item" key={'d' + hit.dish.id} href={'#/dishes?dish=' + hit.dish.id}>
+            <a className="quick-item motion-search-hit" style={{ '--hit': order }} key={'d' + hit.dish.id} href={'#/dishes?dish=' + hit.dish.id}>
               <DishIcon iconKey={hit.dish.illustrationKey} />{hit.dish.name}<small>Блюдо</small>
             </a>
           );
           return (
-            <a className="quick-item" key={'e' + hit.employee.id} href={'#/history?employee=' + hit.employee.id}>
+            <a className="quick-item motion-search-hit" style={{ '--hit': order }} key={'e' + hit.employee.id} href={'#/history?employee=' + hit.employee.id}>
               <EmployeeAvatar name={hit.employee.name} avatarKey={hit.employee.avatarKey} />
               {hit.employee.name}<small>История сотрудника</small>
             </a>
           );
         })}
         {pages.length > 0 && <p>Разделы</p>}
-        {pages.map(page => <a className="quick-item" key={page.id} href={'#/' + page.id}>
+        {pages.map((page, index) => <a className="quick-item motion-search-hit" style={{ '--hit': Math.min(matches.length + index, 7) }} key={page.id} href={'#/' + page.id}>
           <SectionIcon id={page.id} />{page.label}<Icon name="arrow" />
         </a>)}
         {!pages.length && !matches.length && (fresh || model.demo) && <p role="status">Ничего не найдено</p>}

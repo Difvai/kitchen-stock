@@ -2,6 +2,8 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { sections } from '../navigation.js';
 import Icon from './Icon.jsx';
 import QuickSearch from './QuickSearch.jsx';
+import { MotionSwitch } from './PhysicalMotion.jsx';
+import { motionAllowed } from '../motion.js';
 import ThemeSwitch from './ThemeSwitch.jsx';
 import EmployeePicker from './EmployeePicker.jsx';
 import SectionIcon from './SectionIcon.jsx';
@@ -26,7 +28,7 @@ export default function Header({ activeId, demo, model }) {
       const width = active.offsetWidth;
       bar.style.left = active.offsetLeft + 'px';
       bar.style.width = width + 'px';
-      if (!animate || !before.width || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!animate || !before.width || !motionAllowed()) return;
       const dx = before.left - bar.getBoundingClientRect().left;
       const stretch = Math.min(42, Math.abs(dx) * .32);
       bar.animate([
@@ -67,6 +69,7 @@ export default function Header({ activeId, demo, model }) {
         <div className="top-tools" onFocus={() => setOpen(false)}>
           <QuickSearch model={model} activeId={activeId} />
           <ThemeSwitch />
+          <MotionSwitch />
           <EmployeePicker />
           {demo && <span className="demo-label">Демоданные</span>}
         </div>

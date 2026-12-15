@@ -6,6 +6,8 @@ import Icon from '../components/Icon.jsx';
 import PageHeading from '../components/PageHeading.jsx';
 import { newProductHash } from '../navigation.js';
 import { calendarDate, counted, quantity } from '../format.js';
+import { StockAmount } from '../components/PhysicalMotion.jsx';
+import { rememberProductMotion } from '../motion.js';
 import ProductPhoto from '../components/ProductPhoto.jsx';
 import { batchStatus } from '../warehouseInput.js';
 import './workspace.css';
@@ -25,7 +27,7 @@ function BatchDate({ value }) {
   return <time dateTime={value}>{day}.{month}.{year}</time>;
 }
 
-function BatchCard({ batch, unit, canPlan }) {
+function BatchCard({ batch, product, canPlan }) {
   return (
     <li className={'batch-card batch-' + batch.status}>
       <strong className="batch-id">Партия <span className="identifier">№ {batch.id}</span></strong>
@@ -38,13 +40,13 @@ function BatchCard({ batch, unit, canPlan }) {
       </div>
       <span className="batch-status">{batchStatus[batch.status]}</span>
       <div className="batch-foot">
-        <span>Остаток <b className="data-value">{quantity(batch.quantityRemaining, unit)}</b></span>
+        <span>Остаток <b className="data-value">{quantity(batch.quantityRemaining, product.unit)}</b></span>
         <small>Поступила <BatchDate value={batch.receivedDate} /></small>
       </div>
       <div className="lot-actions">
         <a href={'#/history?batch=' + batch.id}>История</a>
         {canPlan && <a href={'#/overview?batch=' + batch.id}>Рецепты</a>}
-        <a href={'#/writeoffs?batch=' + batch.id}>Списать</a>
+        <a href={'#/writeoffs?batch=' + batch.id} onClick={event => rememberProductMotion(event, product.productId)}>Списать</a>
       </div>
     </li>
   );
@@ -68,15 +70,15 @@ function ProductRow({ product, batches, expand, planned }) {
         {measures.map(({ field, label }) => (
           <span className={'stock-amount ' + field} key={field}>
             <small>{label}</small>
-            <span key={product[field]} className={field === 'expiredQuantity' && product[field] > 0 ? 'data-value stock-counter status-expired' : 'data-value stock-counter'}>
-              {quantity(product[field], product.unit)}
-            </span>
+            <StockAmount amountKey={product.productId + ':' + field} value={product[field]} unit={product.unit} expired={field === 'expiredQuantity' && product[field] > 0}/>
           </span>
         ))}
       </summary>
+      <div className="stock-item-actions"><a className="text-link" href={'#/deliveries?product=' + product.productId}
+        onClick={event => rememberProductMotion(event, product.productId)}>Принять поставку продукта →</a></div>
       {batches.length > 0 ? (
         <ul className="batch-cards" aria-label={'Партии продукта «' + product.name + '»'}>
-          {batches.map(batch => <BatchCard key={batch.id} batch={batch} unit={product.unit} canPlan={planned.has(batch.id)} />)}
+          {batches.map(batch => <BatchCard key={batch.id} batch={batch} product={product} canPlan={planned.has(batch.id)} />)}
         </ul>
       ) : <p className="stock-no-batches">У этого продукта пока нет партий.</p>}
     </details>

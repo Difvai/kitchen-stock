@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
+import { animateProductArrival } from '../motion.js';
 import { getBatchStatus } from '../../backend/services/batch-status.js';
 import { isCalendarDate, isPositiveInteger, batchStatus } from '../warehouseInput.js';
 import { calendarDate, quantity } from '../format.js';
@@ -6,6 +7,13 @@ import Ingredient from './Ingredient.jsx';
 import './lot-label.css';
 
 export default function LotLabel({ product, values, batch, today, writeoff = false }) {
+  const photo = useRef(null);
+  useLayoutEffect(() => {
+    if (!product) return;
+    let cleanup;
+    const frame = requestAnimationFrame(() => { cleanup = animateProductArrival(photo.current?.querySelector('img'), product.id); });
+    return () => { cancelAnimationFrame(frame); cleanup?.(); };
+  }, [product?.id]);
   const expiry = writeoff ? batch?.expiryDate : values.expiryDate;
   const received = writeoff ? batch?.receivedDate : values.receivedDate;
   const valid = isCalendarDate(expiry) && isCalendarDate(received) && expiry >= received;
@@ -22,7 +30,7 @@ export default function LotLabel({ product, values, batch, today, writeoff = fal
           <span>{batch ? 'Партия № ' + batch.id : writeoff ? 'Списание' : 'Новая партия'}</span>
           <span>KitchenStock</span>
         </div>
-        <div className="label-product">
+        <div className="label-product" ref={photo}>
           <Ingredient name={product?.name} size={48}>
             {product?.name ?? (writeoff ? 'Выберите партию' : 'Выберите продукт')}
           </Ingredient>
