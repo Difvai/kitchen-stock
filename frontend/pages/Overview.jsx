@@ -52,7 +52,7 @@ function RecentOperations({ operations, products, dishes, timeZone }) {
     <section className="recent">
       <SectionHeading title="Последние операции" href="#/history" link="Вся история" />
       {operations.length === 0 && <p className="empty-note">Операций пока нет.</p>}
-      <ul>{operations.slice(0, 3).map(operation => {
+      <ul>{operations.slice(0, 6).map(operation => {
         const { subject, amount } = describeOperation(operation, products, dishById);
         return (
           <li key={operation.id}>
