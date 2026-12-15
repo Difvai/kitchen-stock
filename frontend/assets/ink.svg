@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 160" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="wash">
+      <stop stop-color="#65f5ed" stop-opacity=".12"/>
+      <stop offset=".28" stop-color="#16dfd2"/>
+      <stop offset=".6" stop-color="#52e4dd"/>
+      <stop offset=".83" stop-color="#20d9d3"/>
+      <stop offset="1" stop-color="#54efe8" stop-opacity=".2"/>
+    </linearGradient>
+    <filter id="bristles" x="-4%" y="-15%" width="108%" height="130%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".045 .45" numOctaves="3" seed="12" result="fibres"/>
+      <feDisplacementMap in="SourceGraphic" in2="fibres" scale="11" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <path id="stroke" d="M8 143C139 124 213 -41 430 55S749 121 891 8C734 183 571 156 422 91S211 98 8 143Z"/>
+    <path id="hair" d="M49 138Q223 -26 407 50T693 118Q577 124 405 52T49 138Z"/>
+  </defs>
+  <g filter="url(#bristles)">
+    <g fill="#131d21">
+      <path d="M182 148C333 -1 458 140 704 25C554 108 303 39 182 148M251 151Q379 42 503 98Q378 53 251 151"/>
+      <path d="M487 69C619 97 658 -2 771 39C664 4 631 105 487 69"/>
+      <use href="#hair" transform="translate(82 48) scale(.8 .75)"/>
+    </g>
+    <g fill="url(#wash)">
+      <use href="#stroke" opacity=".45" transform="translate(-12 14) scale(1 .98)"/>
+      <use href="#stroke"/>
+      <use href="#stroke" opacity=".58" transform="translate(45 -2) scale(.92 .94)"/>
+      <use href="#hair" transform="translate(0 -14)"/>
+      <use href="#hair" transform="translate(8 -9)"/>
+      <use href="#hair" transform="translate(894 169) rotate(180)"/>
+      <use href="#hair" transform="translate(894 174) rotate(180)"/>
+    </g>
+    <g fill="#fff" opacity=".48">
+      <use href="#hair" transform="translate(6 8)"/>
+      <use href="#hair" transform="translate(0 15)"/>
+      <use href="#hair" transform="translate(866 149) rotate(180)"/>
+    </g>
+  </g>
+  <g fill="#152022">
+    <circle cx="131" cy="55" r="1.6"/><circle cx="127" cy="63" r="1"/><circle cx="468" cy="29" r="3"/>
+    <circle cx="453" cy="26" r="1.4"/><circle cx="474" cy="40" r="1.7"/><circle cx="488" cy="37" r="1"/>
+    <circle cx="816" cy="113" r="2"/><circle cx="821" cy="125" r="1"/>
+  </g>
+  <g fill="#00bfb8">
+    <circle cx="108" cy="75" r="3"/><circle cx="98" cy="85" r="1.4"/><circle cx="85" cy="91" r="2"/>
+    <circle cx="783" cy="117" r="3"/><circle cx="770" cy="127" r="1.5"/><circle cx="804" cy="110" r="2"/>
+  </g>
+</svg>
