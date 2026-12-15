@@ -28,12 +28,12 @@ async function requireRecipeProducts(tx, ingredients) {
   }
 }
 
-export function createDish({ name, description, ingredients }) {
+export function createDish({ name, description, ingredients, illustrationKey }) {
   return prisma.$transaction(async tx => {
     await requireRecipeProducts(tx, ingredients);
 
     return tx.dish.create({
-      data: { name, description, ingredients: { create: ingredients } },
+      data: { name, description, illustrationKey, ingredients: { create: ingredients } },
       include: dishDetails
     });
   });

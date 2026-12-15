@@ -39,11 +39,12 @@ model Batch {
 }
 
 model Dish {
-  id          Int                @id @default(autoincrement())
-  name        String
-  description String
-  ingredients RecipeIngredient[]
-  operations  Operation[]
+  id              Int                @id @default(autoincrement())
+  name            String
+  description     String
+  illustrationKey String?
+  ingredients     RecipeIngredient[]
+  operations      Operation[]
 }
 
 model RecipeIngredient {
